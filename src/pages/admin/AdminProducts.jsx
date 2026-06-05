@@ -195,6 +195,7 @@ export default function AdminProducts() {
       category: row.categoria || row.category || 'Perfumes',
       gender: row.genero || row.gender || 'unisex',
       emoji: row.emoji || '✨',
+      image_url: row.imagen || row.image_url || row.foto || row.image || null,
       is_active: true,
       stock: Number(row.stock || 0),
       variants: [],
@@ -282,7 +283,8 @@ export default function AdminProducts() {
           </div>
           <div className="mt-3 bg-dark-600 rounded-lg p-3">
             <p className="text-nude/40 text-xs font-medium mb-1">Columnas esperadas en el CSV:</p>
-            <p className="text-nude/30 text-xs font-mono">nombre, marca, descripcion, precio, categoria, genero, emoji, stock</p>
+            <p className="text-nude/30 text-xs font-mono">nombre, marca, descripcion, precio, categoria, genero, emoji, stock, imagen</p>
+            <p className="text-nude/25 text-xs mt-1">La columna <span className="text-nude/40 font-mono">imagen</span> acepta URLs de fotos (opcional)</p>
           </div>
         </div>
       )}
