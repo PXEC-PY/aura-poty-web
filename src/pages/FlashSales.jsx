@@ -206,12 +206,18 @@ export default function FlashSales() {
       setLoading(false)
       return
     }
-    const { data, error } = await supabase
-      .from('flash_sales')
-      .select('*')
-      .order('created_at', { ascending: false })
-    if (!error && data) setItems(data)
-    setLoading(false)
+    try {
+      const { data, error } = await supabase
+        .from('flash_sales')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (!error && data) setItems(data)
+      else setItems(DEMO_FLASH)
+    } catch {
+      setItems(DEMO_FLASH)
+    } finally {
+      setLoading(false)
+    }
   }, [hasSupabase])
 
   useEffect(() => { fetchItems() }, [fetchItems])

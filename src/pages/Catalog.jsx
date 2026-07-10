@@ -43,13 +43,18 @@ export default function Catalog() {
   const fetchProducts = async () => {
     if (!import.meta.env.VITE_SUPABASE_URL) return
     setLoading(true)
-    const { data, error } = await supabase
-      .from('products').select('*').eq('is_active', true).order('created_at', { ascending: false })
-    if (!error && data?.length > 0) {
-      setProducts(data)
-      setAllProducts(data)
+    try {
+      const { data, error } = await supabase
+        .from('products').select('*').eq('is_active', true).order('created_at', { ascending: false })
+      if (!error && data?.length > 0) {
+        setProducts(data)
+        setAllProducts(data)
+      }
+    } catch {
+      // Supabase no disponible — se mantienen los productos demo
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const setFilter = (key, value) => {

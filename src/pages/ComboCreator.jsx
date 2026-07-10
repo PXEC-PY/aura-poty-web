@@ -368,8 +368,12 @@ export default function ComboCreator() {
 
   const fetchProducts = async () => {
     if (!import.meta.env.VITE_SUPABASE_URL) return
-    const { data, error } = await supabase.from('products').select('*').eq('is_active', true)
-    if (!error && data?.length > 0) setProducts(data)
+    try {
+      const { data, error } = await supabase.from('products').select('*').eq('is_active', true)
+      if (!error && data?.length > 0) setProducts(data)
+    } catch {
+      // Supabase no disponible — se mantienen los productos demo
+    }
   }
 
   const handleDragStart = (e) => setActiveProduct(e.active.data.current?.product)
