@@ -35,3 +35,5 @@ servidor/api/privado/config.php
 servidor/api/privado/codigo.php
 servidor/api/privado/fotos/*
 !servidor/api/privado/fotos/.gitkeep
+sistema/capturas
+sistema/emulador.log
