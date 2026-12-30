@@ -1,14 +1,21 @@
 // Prueba el APK en un Android simulado: datos, foto, venta en modo avión, cierre de golpe y borrado.
 // Lo corre .github/workflows/probar-apk.yml. Necesita un emulador prendido con el APK de prueba abierto.
-import { chromium } from 'playwright-core'
+import { _android } from 'playwright-core'
 import { execSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
 mkdirSync('capturas', { recursive: true })
 const A = 'adb '
 const sh=c=>execSync(A+c,{maxBuffer:5e7,timeout:120000}).toString(); let n=0
 const cap=t=>execSync(`${A} exec-out screencap -p > capturas/${++n}-${t}.png`)
-async function con(){for(let i=0;i<40;i++){try{const pid=sh('shell pidof com.pxec.aurapoty').trim(); sh(`forward tcp:9333 localabstract:webview_devtools_remote_${pid}`); const b=await chromium.connectOverCDP('http://localhost:9333',{timeout:60000}); const p=b.contexts()[0].pages()[0]; if(p){p.setDefaultTimeout(120000);return [b,p]}}catch(e){if(i%5==0)console.log('espero',e.message.split('\n')[0].slice(0,90))} await new Promise(r=>setTimeout(r,5000))} throw new Error('sin webview')}
-(async()=>{ let [b,p]=await con(); p.on('pageerror',e=>console.log('ERR',e.message)); const B=(t,x=true)=>p.getByRole('button',{name:t,exact:x}); const W=ms=>new Promise(r=>setTimeout(r,ms))
+async function con() {
+  const [aparato] = await _android.devices()
+  const vista = await aparato.webView({ pkg: 'com.pxec.aurapoty' }, { timeout: 120000 })
+  const pagina = await vista.page()
+  pagina.setDefaultTimeout(30000)
+  return [aparato, pagina]
+}
+setTimeout(()=>{console.log('FALLA: tardó demasiado');cap('falla');process.exit(1)},420000).unref()
+;(async()=>{ let [b,p]=await con(); p.on('pageerror',e=>console.log('ERR',e.message)); const B=(t,x=true)=>p.getByRole('button',{name:t,exact:x}); const W=ms=>new Promise(r=>setTimeout(r,ms))
 try{
  console.log('url',p.url(), await p.evaluate(()=>navigator.userAgent)); await p.getByText('Empecemos').waitFor(); await W(3000); cap('vacia')
  await B('Usar datos de prueba').click(); await B('Cargar datos de prueba').click(); await p.getByText('Datos de prueba cargados').waitFor(); console.log('datos ok')
@@ -29,4 +36,4 @@ try{
  await p.getByRole('button',{name:/^Producto en avión|Producto en avión/}).first().scrollIntoViewIfNeeded(); console.log('foto propia tras reabrir', await p.getByRole('button',{name:/Producto en avión/}).first().locator('img').evaluate(i=>i.naturalWidth)); cap('fotos')
  sh('shell cmd connectivity airplane-mode disable')
 }catch(e){console.log('FALLA',e.message.slice(0,600)); cap('falla'); process.exitCode = 1}
-process.exit()})()
+process.exit()})().catch((e)=>{console.log('FALLA',e.message);cap('falla');process.exit(1)})
