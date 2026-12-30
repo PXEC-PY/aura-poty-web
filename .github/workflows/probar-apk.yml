@@ -11,6 +11,8 @@ jobs:
   probar:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     defaults:
       run:
         working-directory: sistema
@@ -30,6 +32,7 @@ jobs:
           S=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $S/sdkmanager --licenses > /dev/null || true
           $S/sdkmanager --install "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" "platforms;android-37.0" > /dev/null
+          mkdir -p $ANDROID_AVD_HOME
           echo no | $S/avdmanager create avd -n tab -k "system-images;android-35;google_apis;x86_64" -d pixel_tablet
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
       - run: ./gradlew assembleDebug --console=plain
@@ -38,14 +41,19 @@ jobs:
         timeout-minutes: 15
         run: |
           mkdir -p capturas
-          trap 'timeout 30 adb logcat -d > capturas/registro.txt; timeout 30 adb emu kill' EXIT
+          trap 'timeout 30 adb logcat -d > capturas/registro.txt; grep -E "Capacitor|AndroidRuntime|FATAL" capturas/registro.txt | tail -40; tail -15 emulador.log; timeout 30 adb emu kill' EXIT
           nohup $ANDROID_HOME/emulator/emulator -avd tab -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -no-snapshot > emulador.log 2>&1 &
-          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 20
           adb install -r -g android/app/build/outputs/apk/debug/app-debug.apk
           adb shell am start -W -n com.pxec.aurapoty/.MainActivity
           npm install --no-save playwright-core
           timeout 480 node pruebas/apk.mjs
+      - name: Capturas en el registro
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          for f in capturas/*.png; do convert "$f" -resize 1400x -quality 70 "${f%.png}.jpg"; echo "CAPTURA $(basename ${f%.png})"; base64 -w 4000 "${f%.png}.jpg"; echo FIN; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: capturas, path: sistema/capturas }
