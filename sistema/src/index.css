@@ -1,0 +1,26 @@
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-700.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-nude-fondo text-tinta font-sans antialiased; }
+  button { @apply select-none; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid #76592b; outline-offset: 2px; }
+}
+@layer components {
+  .boton { @apply inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl font-semibold disabled:opacity-40 disabled:cursor-not-allowed active:scale-[.98] transition-transform; }
+  .boton-oro { @apply boton bg-gold text-tinta hover:bg-gold-light; }
+  .boton-claro { @apply boton bg-nude-light text-tinta border border-nude hover:bg-nude; }
+  .boton-negro { @apply boton bg-tinta text-white hover:bg-black; }
+  .tarjeta { @apply bg-white border border-nude-linea rounded-2xl; }
+  .titulo { @apply font-display font-bold text-3xl leading-tight; }
+  .campo { @apply w-full min-h-12 bg-white border border-gold-dark rounded-xl px-3 text-base; }
+  .etiqueta { @apply block text-sm font-medium text-tinta-media mb-1; }
+  .linea { @apply flex items-center justify-between gap-3 py-2.5 border-t border-nude-light first:border-t-0; }
+}
+/* El mapa no tiene que tapar los avisos ni las ventanas. */
+.leaflet-container { isolation: isolate; font: inherit; }
