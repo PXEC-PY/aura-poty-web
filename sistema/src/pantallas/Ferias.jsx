@@ -1,17 +1,18 @@
 import { Plus } from 'lucide-react'
 import { useApp } from '../estado.js'
 import { fecha, gs } from '../formato.js'
+import { ES_WEB } from '../modo.js'
 import { Vacio } from '../piezas/basicas.jsx'
 
 const ESTADO = { preparada: 'Preparada', abierta: 'Abierta', cerrada: 'Terminada' }
 
 export default function Ferias() {
   const { ferias, ir } = useApp()
-  const abrir = (f) => ir({ preparada: 'prepararFeria', abierta: 'modoFeria', cerrada: 'resumenFeria' }[f.estado], { id: f.id })
+  const abrir = (f) => ir(ES_WEB ? 'resumenFeria' : { preparada: 'prepararFeria', abierta: 'modoFeria', cerrada: 'resumenFeria' }[f.estado], { id: f.id })
   return (
     <>
-      <header className="flex items-center justify-between gap-3 mb-4"><h1 className="titulo">Ferias</h1><button type="button" className="boton-oro" onClick={() => ir('prepararFeria')}><Plus size={20} /> Nueva feria</button></header>
-      {!ferias.length && <div className="tarjeta"><Vacio>Todavía no hay ferias. Prepará la primera.</Vacio></div>}
+      <header className="flex items-center justify-between gap-3 mb-4"><h1 className="titulo">Ferias</h1>{!ES_WEB && <button type="button" className="boton-oro" onClick={() => ir('prepararFeria')}><Plus size={20} /> Nueva feria</button>}</header>
+      {!ferias.length && <div className="tarjeta"><Vacio>Todavía no hay ferias.{!ES_WEB && ' Prepará la primera.'}</Vacio></div>}
       <div className="grid gap-3">
         {ferias.map((f) => (
           <button type="button" key={f.id} onClick={() => abrir(f)} className="tarjeta p-5 text-left flex flex-wrap items-center gap-x-6 gap-y-2 hover:border-gold-dark">

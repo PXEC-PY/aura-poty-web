@@ -1,12 +1,22 @@
-// Conexión a SQLite. Las pantallas y las reglas usan solo consultar() y transaccion(),
-// así en la etapa 2 se cambia esta pieza por el SQLite nativo de Android sin tocar el resto.
-//
+// Conexión a SQLite en el navegador. Las pantallas y las reglas usan solo consultar() y
+// transaccion(). En la tablet la reemplaza tableta.js, con el SQLite de Android.
+
+// Todo pasa de a uno, en orden, para que dos toques seguidos no se mezclen.
+export function crearFila() {
+  let cola = Promise.resolve()
+  return (tarea) => {
+    const turno = cola.then(tarea)
+    cola = turno.catch(() => {})
+    return turno
+  }
+}
+
 // guardar(bytes) deja la base en disco. Una transacción recién se da por buena cuando
 // guardar() terminó: si falla, se vuelve a la última copia buena y se avisa el error.
 export function crearConexion(SQL, bytes, guardar = async () => {}) {
   let buenos = bytes || null
   let base = abrir(buenos)
-  let cola = Promise.resolve()
+  const enFila = crearFila()
 
   function abrir(b) {
     const nueva = b ? new SQL.Database(b) : new SQL.Database()
@@ -24,13 +34,6 @@ export function crearConexion(SQL, bytes, guardar = async () => {}) {
     } finally {
       st.free()
     }
-  }
-
-  // Todo pasa de a uno, en orden, para que dos toques seguidos no se mezclen.
-  function enFila(tarea) {
-    const turno = cola.then(tarea)
-    cola = turno.catch(() => {})
-    return turno
   }
 
   return {

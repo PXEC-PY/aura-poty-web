@@ -7,7 +7,9 @@
 @tailwind utilities;
 
 @layer base {
-  body { @apply bg-nude-fondo text-tinta font-sans antialiased; }
+  /* Lugar para la barra de estado y la de navegación de la tablet. */
+  :root { --arriba: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --abajo: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+  body { @apply bg-nude-fondo text-tinta font-sans antialiased; padding-top: var(--arriba); }
   button { @apply select-none; touch-action: manipulation; }
   :focus-visible { outline: 3px solid #76592b; outline-offset: 2px; }
 }
@@ -24,3 +26,7 @@
 }
 /* El mapa no tiene que tapar los avisos ni las ventanas. */
 .leaflet-container { isolation: isolate; font: inherit; }
+
+/* Catálogo en PDF */
+@page { size: A4; margin: 12mm; }
+@media print { body { background: #fff; } .hoja { padding: 0; max-width: none; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

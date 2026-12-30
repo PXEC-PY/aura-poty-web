@@ -1,0 +1,207 @@
+// Sincronización con el servidor. Primero se manda lo pendiente, después se trae lo nuevo.
+// - Cada fila lleva su id: mandar dos veces lo mismo no duplica nada.
+// - Del stock viajan solo los movimientos (+/-), nunca el número final.
+// - Lo que falta mandar nunca se pisa con lo que llega.
+export const TABLAS = {
+  negocios: ['nombre', 'casa_lugar', 'casa_lat', 'casa_lng', 'creado_en', 'actualizado_en'],
+  productos: ['id', 'nombre', 'marca', 'descripcion', 'precio', 'costo', 'categoria', 'genero', 'emoji', 'imagen', 'colores', 'activo', 'stock_minimo', 'creado_en', 'actualizado_en'],
+  ferias: ['id', 'nombre', 'sale_de', 'lugar', 'lat', 'lng', 'fecha', 'hora', 'estado', 'personas', 'gastos_confirmados', 'abierta_en', 'cerrada_en', 'creado_en', 'actualizado_en'],
+  gastos: ['id', 'feria_id', 'tipo', 'estimado', 'gastado', 'creado_en', 'actualizado_en'],
+  ventas: ['id', 'feria_id', 'total', 'efectivo', 'transferencia', 'anulada_en', 'creado_en', 'actualizado_en'],
+  venta_items: ['id', 'venta_id', 'producto_id', 'nombre', 'cantidad', 'precio', 'costo', 'creado_en'],
+  movimientos_stock: ['id', 'producto_id', 'cantidad', 'tipo', 'motivo', 'venta_id', 'creado_en'],
+}
+const NOMBRES = Object.keys(TABLAS)
+const claveDe = (tabla) => (tabla === 'negocios' ? 'negocio_id' : 'id')
+const FILAS_POR_LOTE = 400
+const VENTAS_POR_LOTE = 100
+
+export class ErrorServidor extends Error {
+  constructor(mensaje, { estado = 0, tipo = null } = {}) { super(mensaje); this.estado = estado; this.tipo = tipo }
+}
+
+export async function llamar(url, accion, { token, cuerpo, blob, metodo, params = {} } = {}) {
+  const destino = `${url}?${new URLSearchParams({ r: accion, ...params })}`
+  let r
+  try {
+    r = await fetch(destino, {
+      method: metodo || (cuerpo || blob ? 'POST' : 'GET'),
+      headers: { ...(token && { 'X-Aura-Token': token }), ...(cuerpo && { 'Content-Type': 'application/json' }), ...(blob && { 'Content-Type': 'image/webp' }) },
+      body: blob || (cuerpo ? JSON.stringify(cuerpo) : undefined),
+      signal: AbortSignal.timeout(45000),
+    })
+    if (r.ok && r.headers.get('content-type')?.startsWith('image/')) return await r.blob()
+  } catch {
+    throw new ErrorServidor('No se pudo llegar al servidor. No se perdió nada, probá de nuevo.')
+  }
+  const d = await r.json().catch(() => null)
+  if (!d) throw new ErrorServidor('Esa dirección no respondió como el servidor de Aura Poty.', { estado: r.status })
+  if (!r.ok) throw new ErrorServidor(d.error || 'El servidor tuvo un problema.', { estado: r.status, tipo: d.tipo })
+  return d
+}
+
+// "aurapoty.com/sistema" -> "https://aurapoty.com/sistema/api/"
+export function direccionApi(texto) {
+  let t = (texto || '').trim()
+  if (!t) throw new Error('Escribí la dirección del servidor')
+  const local = /^(https?:\/\/)?(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(t)
+  if (!/^https?:\/\//i.test(t)) t = `${local ? 'http' : 'https'}://${t}`
+  let u
+  try { u = new URL(t) } catch { throw new Error('Esa dirección no es válida') }
+  if (u.protocol !== 'https:' && !local) throw new Error('La dirección tiene que empezar con https://')
+  return { url: `${u.origin}${u.pathname.replace(/\/(api\/?)?$/, '')}/api/`, local }
+}
+
+export function crearSincronizador(db, negocioId, fotos) {
+  const N = negocioId
+  const leerConexion = async () => (await db.consultar('SELECT * FROM conexion WHERE negocio_id = ?', [N]))[0] || null
+
+  async function hayPendientes() {
+    for (const tabla of NOMBRES) if ((await sucias(tabla)).length) return true
+    return false
+  }
+
+  // El negocio recién creado (sin tocar) no se manda: pisaría el del servidor.
+  const sucias = (tabla) => db.consultar(`SELECT * FROM ${tabla} WHERE negocio_id = ? AND sincronizado = 0
+    ${tabla === 'negocios' ? 'AND actualizado_en <> creado_en' : ''} ORDER BY rowid`, [N])
+
+  async function conectar({ url, usuario, clave, aparato, tipo, reemplazar = false }) {
+    const s = await llamar(url, 'entrar', { cuerpo: { usuario, clave, aparato, tipo, reemplazar } })
+    const antes = await leerConexion()
+    await db.transaccion(async (t) => {
+      if (antes?.servidor_id !== s.servidor_id) {
+        if (tipo === 'consulta') await vaciar(t)
+        // Servidor nuevo: hay que mandarle todo desde el principio.
+        else for (const tabla of NOMBRES) await t.ejecutar(`UPDATE ${tabla} SET sincronizado = 0 WHERE negocio_id = ?`, [N])
+        await t.ejecutar('DELETE FROM conexion WHERE negocio_id = ?', [N])
+      }
+      await t.ejecutar(`INSERT INTO conexion (negocio_id, url, servidor_id, token, usuario) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (negocio_id) DO UPDATE SET url = excluded.url, token = excluded.token, usuario = excluded.usuario`, [N, url, s.servidor_id, s.token, s.usuario])
+    })
+  }
+
+  async function vaciar(t) {
+    for (const tabla of [...NOMBRES].reverse()) if (tabla !== 'negocios') await t.ejecutar(`DELETE FROM ${tabla} WHERE negocio_id = ?`, [N])
+  }
+
+  const olvidarToken = () => db.transaccion((t) => t.ejecutar('UPDATE conexion SET token = NULL WHERE negocio_id = ?', [N]))
+
+  async function salir({ borrarDatos = false } = {}) {
+    const c = await leerConexion()
+    if (c?.token) await llamar(c.url, 'salir', { token: c.token, metodo: 'POST' }).catch(() => {})
+    await olvidarToken()
+    if (borrarDatos) await db.transaccion(async (t) => { await vaciar(t); await t.ejecutar('DELETE FROM conexion WHERE negocio_id = ?', [N]) })
+  }
+
+  // ── Mandar ───────────────────────────────────────────────────────────────
+  async function lotes() {
+    const d = {}
+    for (const tabla of NOMBRES) d[tabla] = await sucias(tabla)
+    const r = []
+    const partir = (tabla, filas) => { for (let i = 0; i < filas.length; i += FILAS_POR_LOTE) r.push({ [tabla]: filas.slice(i, i + FILAS_POR_LOTE) }) }
+    for (const tabla of ['negocios', 'productos', 'ferias', 'gastos']) partir(tabla, d[tabla])
+    // Cada venta viaja entera, con sus productos y movimientos: nunca queda una a medias en el servidor.
+    const deVenta = new Map()
+    const juntar = (tabla, id, fila) => {
+      if (!deVenta.has(id)) deVenta.set(id, { ventas: [], venta_items: [], movimientos_stock: [] })
+      deVenta.get(id)[tabla].push(fila)
+    }
+    for (const v of d.ventas) juntar('ventas', v.id, v)
+    for (const i of d.venta_items) juntar('venta_items', i.venta_id, i)
+    for (const m of d.movimientos_stock) if (m.venta_id) juntar('movimientos_stock', m.venta_id, m)
+    partir('movimientos_stock', d.movimientos_stock.filter((m) => !m.venta_id))
+    const grupos = [...deVenta.values()]
+    for (let i = 0; i < grupos.length; i += VENTAS_POR_LOTE) {
+      const g = grupos.slice(i, i + VENTAS_POR_LOTE)
+      r.push(Object.fromEntries(['ventas', 'venta_items', 'movimientos_stock'].map((t) => [t, g.flatMap((x) => x[t])])))
+    }
+    return r
+  }
+
+  async function mandar(c) {
+    for (const lote of await lotes()) {
+      const cuerpo = Object.fromEntries(Object.entries(lote).map(([tabla, filas]) => [tabla, filas.map((f) => Object.fromEntries(TABLAS[tabla].map((k) => [k, f[k]])))]))
+      await llamar(c.url, 'enviar', { token: c.token, cuerpo })
+      await db.transaccion(async (t) => {
+        for (const [tabla, filas] of Object.entries(lote)) for (const f of filas) {
+          // Si se tocó mientras viajaba, sigue pendiente.
+          const conFecha = f.actualizado_en !== undefined
+          await t.ejecutar(`UPDATE ${tabla} SET sincronizado = 1 WHERE ${claveDe(tabla)} = ?${conFecha ? ' AND actualizado_en = ?' : ''}`,
+            [f[claveDe(tabla)], ...(conFecha ? [f.actualizado_en] : [])])
+        }
+      })
+    }
+  }
+
+  // ── Traer ────────────────────────────────────────────────────────────────
+  async function traer(c) {
+    const todo = Object.fromEntries(NOMBRES.map((t) => [t, []]))
+    let posicion = c.posicion
+    for (let mas = true; mas;) {
+      const d = await llamar(c.url, 'novedades', { token: c.token, params: { desde: posicion } })
+      for (const t of NOMBRES) todo[t].push(...d.tablas[t])
+      posicion = d.cursor
+      mas = d.hay_mas
+    }
+    // Primero las ferias cerradas, para que nunca haya dos abiertas a la vez.
+    todo.ferias.sort((a, b) => (a.estado === 'abierta') - (b.estado === 'abierta'))
+    await db.transaccion(async (t) => {
+      await t.ejecutar('PRAGMA defer_foreign_keys = ON')
+      for (const tabla of NOMBRES) {
+        const columnas = tabla === 'negocios' ? TABLAS[tabla] : [...TABLAS[tabla], 'negocio_id']
+        const fija = tabla === 'venta_items' || tabla === 'movimientos_stock'
+        for (const f of todo[tabla]) {
+          if (tabla === 'negocios') {
+            await t.ejecutar(`UPDATE negocios SET ${columnas.map((k) => `${k} = ?`).join(', ')}, sincronizado = 1
+              WHERE negocio_id = ? AND (sincronizado = 1 OR actualizado_en = creado_en)`, [...columnas.map((k) => f[k]), N])
+            continue
+          }
+          await t.ejecutar(`INSERT INTO ${tabla} (${columnas.join(', ')}, sincronizado) VALUES (${columnas.map(() => '?').join(', ')}, 1)
+            ON CONFLICT (id) DO UPDATE SET ${fija ? '' : `${TABLAS[tabla].slice(1).map((k) => `${k} = excluded.${k}`).join(', ')}, `}sincronizado = 1
+            ${fija ? '' : `WHERE ${tabla}.sincronizado = 1`}`, columnas.map((k) => (k === 'negocio_id' ? N : f[k])))
+        }
+      }
+      await t.ejecutar('UPDATE conexion SET posicion = ? WHERE negocio_id = ?', [posicion, N])
+    })
+  }
+
+  // ── Fotos ────────────────────────────────────────────────────────────────
+  const rutas = async () => (await db.consultar(`SELECT DISTINCT imagen FROM productos WHERE negocio_id = ? AND imagen LIKE 'fotos/%'`, [N])).map((x) => x.imagen)
+
+  async function mandarFotos(c) {
+    const todas = await rutas()
+    if (!todas.length) return
+    const { rutas: faltan } = await llamar(c.url, 'fotos_que_faltan', { token: c.token, cuerpo: { rutas: todas } })
+    for (const ruta of faltan) {
+      const blob = await fotos.leer(ruta)
+      if (blob) await llamar(c.url, 'foto', { token: c.token, blob, params: { ruta } })
+    }
+  }
+
+  async function traerFotos(c) {
+    for (const ruta of await rutas()) {
+      if (await fotos.leer(ruta)) continue
+      try {
+        await fotos.guardar(ruta, await llamar(c.url, 'foto', { token: c.token, params: { ruta } }))
+      } catch (e) {
+        if (e.estado !== 404) throw e // Esa foto todavía no subió desde la tablet.
+      }
+    }
+  }
+
+  async function sincronizar({ soloTraer = false } = {}) {
+    const c = await leerConexion()
+    if (!c?.token) throw new ErrorServidor('Hay que entrar con usuario y contraseña.', { estado: 401 })
+    try {
+      if (!soloTraer) { await mandar(c); await mandarFotos(c) }
+      await traer(c)
+      await traerFotos(c)
+      await db.transaccion((t) => t.ejecutar('UPDATE conexion SET ultima_vez = ? WHERE negocio_id = ?', [new Date().toISOString(), N]))
+    } catch (e) {
+      if (e.estado === 401) await olvidarToken()
+      throw e
+    }
+  }
+
+  return { conexion: leerConexion, conectar, salir, sincronizar, hayPendientes }
+}

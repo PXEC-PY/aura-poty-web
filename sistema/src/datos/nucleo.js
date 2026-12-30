@@ -107,7 +107,7 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
   })
 
   const historial = (productoId) => db.consultar(`
-    SELECT * FROM (SELECT *, rowid AS orden, SUM(cantidad) OVER (ORDER BY rowid) AS queda
+    SELECT * FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY creado_en, rowid) AS orden, SUM(cantidad) OVER (ORDER BY creado_en, rowid) AS queda
       FROM movimientos_stock WHERE producto_id = ? AND negocio_id = ?) ORDER BY orden DESC`, [productoId, N])
 
   // ── Ventas ───────────────────────────────────────────────────────────────

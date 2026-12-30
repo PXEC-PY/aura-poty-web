@@ -4,6 +4,7 @@ import { BotonSincronizar, useConexion } from '../App.jsx'
 import { avisos } from '../datos/nucleo.js'
 import { useApp } from '../estado.js'
 import { gs, MESES, periodoMes } from '../formato.js'
+import { ES_WEB } from '../modo.js'
 import { Foto, Vacio } from '../piezas/basicas.jsx'
 
 export default function Inicio() {
@@ -21,6 +22,7 @@ export default function Inicio() {
   const a = useMemo(() => avisos(productos), [productos])
   const mover = (n) => { const x = new Date(mes[0], mes[1] + n, 1); setMes([x.getFullYear(), x.getMonth()]) }
 
+  if (!productos.length && ES_WEB) return <section className="tarjeta p-8 max-w-xl"><h1 className="titulo mb-2">Todavía no hay datos</h1><p className="mb-5">Van a aparecer cuando la tablet sincronice.</p><BotonSincronizar /></section>
   if (!productos.length) return (
     <section className="tarjeta p-8 max-w-xl">
       <h1 className="titulo mb-2">Empecemos</h1>

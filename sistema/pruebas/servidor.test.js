@@ -1,0 +1,159 @@
+// Prueba contra un servidor de verdad, recién instalado y vacío:
+// AURA_API=http://localhost/aura/api/ AURA_USUARIO=... AURA_CLAVE=... npm test
+import initSqlJs from 'sql.js'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { crearNucleo, nuevoId, prepararBase } from '../src/datos/nucleo.js'
+import { cargarPrueba } from '../src/datos/prueba.js'
+import { crearSincronizador, direccionApi, llamar } from '../src/datos/sincronizar.js'
+import { crearConexion } from '../src/datos/sqlite.js'
+
+const { AURA_API: url, AURA_USUARIO: usuario, AURA_CLAVE: clave } = process.env
+const SQL = await initSqlJs()
+const N = 'aura-poty'
+
+async function aparato(tipo, extra = {}) {
+  const db = crearConexion(SQL, null)
+  await prepararBase(db, N, 'Aura Poty')
+  const caja = new Map()
+  const sinc = crearSincronizador(db, N, { leer: async (r) => caja.get(r), guardar: async (r, b) => { caja.set(r, b) } })
+  return { db, caja, sinc, n: crearNucleo(db, N), entrar: (x = {}) => sinc.conectar({ url, usuario, clave, aparato: `Prueba ${tipo}`, tipo, ...extra, ...x }) }
+}
+const foto = async (a) => ({
+  productos: (await a.n.productos()).map((p) => [p.id, p.nombre, p.stock, p.vendidos, p.imagen]),
+  ferias: (await a.n.ferias()).map((f) => [f.id, f.estado, f.ventas, f.ganancia, f.totalGastos, f.unidades]),
+  casa: (await a.n.negocio()).casa_lat,
+})
+const token = async (a) => (await a.sinc.conexion()).token
+
+it('entiende la dirección que se escribe', () => {
+  expect(direccionApi('sistema.aurapoty.com').url).toBe('https://sistema.aurapoty.com/api/')
+  expect(direccionApi('https://aurapoty.com/sistema/').url).toBe('https://aurapoty.com/sistema/api/')
+  expect(direccionApi('localhost/aura').url).toBe('http://localhost/aura/api/')
+  expect(direccionApi('192.168.0.5/aura/api').url).toBe('http://192.168.0.5/aura/api/')
+  expect(() => direccionApi('http://aurapoty.com')).toThrow('https')
+})
+
+describe.skipIf(!url)('con servidor', () => {
+  let tablet, web
+  it('la tablet manda todo y la web ve lo mismo', async () => {
+    tablet = await aparato('vende')
+    await cargarPrueba(tablet.db)
+    const ruta = `fotos/${nuevoId()}.webp`
+    tablet.caja.set(ruta, new Blob([readFileSync(new URL('../public/demo/p1.webp', import.meta.url))], { type: 'image/webp' }))
+    await tablet.n.guardarProducto({ nombre: "Ñandutí 'raro' 🌸", precio: 99000, costo: 1, categoria: 'Yerbero', stock_minimo: 0, imagen: ruta, colores: [{ nombre: 'Rojo', hex: '#f00' }] }, { stockInicial: 7 })
+    await expect(tablet.entrar({ clave: 'cualquiera-mal' })).rejects.toThrow('incorrectos')
+    await tablet.entrar()
+    await tablet.sinc.sincronizar()
+    expect(await tablet.sinc.hayPendientes()).toBe(false)
+    expect(await tablet.n.pendientes()).toBe(0)
+    web = await aparato('consulta')
+    await web.entrar()
+    await web.sinc.sincronizar({ soloTraer: true })
+    expect(await foto(web)).toEqual(await foto(tablet))
+    expect((await foto(web)).casa).toBe(-25.34)
+    expect(web.caja.get(ruta).size).toBe(tablet.caja.get(ruta).size)
+    const [p] = await tablet.n.productos()
+    expect((await web.n.historial(p.id)).map((m) => m.queda)).toEqual((await tablet.n.historial(p.id)).map((m) => m.queda))
+  })
+  it('se corta la respuesta: al reenviar no se duplica nada', async () => {
+    const [p] = await tablet.n.productos()
+    const id = await tablet.n.registrarVenta({ id: nuevoId(), items: [{ productoId: p.id, cantidad: 2, precio: p.precio }], efectivo: 2 * p.precio, transferencia: 0 })
+    const real = globalThis.fetch
+    globalThis.fetch = async (...a) => { const r = await real(...a); if (String(a[0]).includes('r=enviar')) throw new Error('corte'); return r }
+    await expect(tablet.sinc.sincronizar()).rejects.toThrow('No se perdió nada')
+    globalThis.fetch = real
+    expect(await tablet.n.pendientes()).toBe(1)
+    await tablet.sinc.sincronizar()
+    await web.sinc.sincronizar({ soloTraer: true })
+    expect(await foto(web)).toEqual(await foto(tablet))
+    expect((await web.n.productos()).find((x) => x.id === p.id).stock).toBe(p.stock - 2)
+    // Borrar la venta devuelve el stock también del otro lado.
+    await tablet.n.anularVenta(id)
+    await tablet.sinc.sincronizar()
+    await web.sinc.sincronizar({ soloTraer: true })
+    expect((await web.n.productos()).find((x) => x.id === p.id).stock).toBe(p.stock)
+  })
+  it('lo que se toca mientras sincroniza queda pendiente y no se pisa', async () => {
+    const [p] = await tablet.n.productos()
+    await tablet.n.guardarProducto({ ...p, precio: 1000 })
+    const real = globalThis.fetch
+    globalThis.fetch = async (...a) => {
+      if (String(a[0]).includes('r=enviar')) { globalThis.fetch = real; await new Promise((ok) => setTimeout(ok, 5)); await tablet.n.guardarProducto({ ...p, precio: 2000 }) }
+      return real(...a)
+    }
+    await tablet.sinc.sincronizar()
+    expect((await tablet.n.productos()).find((x) => x.id === p.id).precio).toBe(2000)
+    expect(await tablet.sinc.hayPendientes()).toBe(true)
+    await tablet.sinc.sincronizar()
+    await web.sinc.sincronizar({ soloTraer: true })
+    expect((await web.n.productos()).find((x) => x.id === p.id).precio).toBe(2000)
+  })
+  it('la web no puede mandar nada, y sin permiso no se ve nada', async () => {
+    await expect(llamar(url, 'enviar', { token: await token(web), cuerpo: {} })).rejects.toThrow('solo puede consultar')
+    await expect(llamar(url, 'novedades', { token: 'x' })).rejects.toThrow('volver a entrar')
+    await expect(llamar(url, 'foto', { token: await token(web), params: { ruta: 'fotos/../../config.php' } })).rejects.toThrow('no válida')
+  })
+  it('rechaza lotes malos enteros', async () => {
+    const t = await token(tablet), a = new Date().toISOString(), [p] = await tablet.n.productos()
+    const venta = { id: nuevoId(), feria_id: null, total: 10, efectivo: 10, transferencia: 0, anulada_en: null, creado_en: a, actualizado_en: a }
+    const item = { id: nuevoId(), venta_id: venta.id, producto_id: p.id, nombre: 'x', cantidad: 1, precio: 9, costo: 1, creado_en: a }
+    await expect(llamar(url, 'enviar', { token: t, cuerpo: { ventas: [venta] } })).rejects.toThrow('incompleta')
+    await expect(llamar(url, 'enviar', { token: t, cuerpo: { ventas: [venta], venta_items: [item] } })).rejects.toThrow('incompleta')
+    await expect(llamar(url, 'enviar', { token: t, cuerpo: { ventas: [{ ...venta, total: 10.5 }] } })).rejects.toThrow('no válido')
+    await expect(llamar(url, 'foto', { token: t, blob: new Blob(['<?php echo 1;']), params: { ruta: `fotos/${nuevoId()}.webp` } })).rejects.toThrow('WebP')
+    await web.sinc.sincronizar({ soloTraer: true })
+    expect((await web.db.consultar('SELECT id FROM ventas WHERE id = ?', [venta.id])).length).toBe(0)
+  })
+  it('tablet nueva: pide confirmar, recupera todo y la vieja queda afuera sin perder lo suyo', async () => {
+    const f = await tablet.n.guardarFeria({ nombre: 'Feria abierta', fecha: '2026-12-30', estimados: {} })
+    await tablet.n.empezarFeria(f)
+    await tablet.sinc.sincronizar()
+    const nueva = await aparato('vende')
+    await expect(nueva.entrar()).rejects.toMatchObject({ tipo: 'otro_aparato' })
+    await nueva.entrar({ reemplazar: true })
+    await nueva.sinc.sincronizar()
+    expect(await foto(nueva)).toEqual(await foto(tablet))
+    const [p] = await tablet.n.productos()
+    await tablet.n.registrarVenta({ id: nuevoId(), feriaId: f, items: [{ productoId: p.id, cantidad: 1, precio: p.precio }], efectivo: p.precio, transferencia: 0 })
+    await expect(tablet.sinc.sincronizar()).rejects.toThrow('volver a entrar')
+    expect(await tablet.n.pendientes()).toBe(1)
+    await nueva.n.registrarVenta({ id: nuevoId(), feriaId: f, items: [{ productoId: p.id, cantidad: 1, precio: p.precio }], efectivo: p.precio, transferencia: 0 })
+    await nueva.n.terminarFeria(f)
+    await nueva.sinc.sincronizar()
+    await tablet.entrar({ reemplazar: true })
+    await tablet.sinc.sincronizar()
+    expect((await tablet.n.productos()).find((x) => x.id === p.id).stock).toBe(p.stock - 2)
+    expect((await tablet.n.ferias()).find((x) => x.id === f)).toMatchObject({ estado: 'cerrada', unidades: 2 })
+  })
+  it('muchas ventas viajan en varias páginas', async () => {
+    const [p] = await tablet.n.productos()
+    await tablet.db.transaccion(async (t) => {
+      for (let i = 0; i < 1300; i++) {
+        const v = nuevoId(), a = new Date(1767000000000 + i * 1000).toISOString()
+        await t.ejecutar('INSERT INTO ventas (id, negocio_id, total, efectivo, transferencia, creado_en, actualizado_en) VALUES (?, ?, 5, 5, 0, ?, ?)', [v, N, a, a])
+        await t.ejecutar(`INSERT INTO venta_items (id, negocio_id, venta_id, producto_id, nombre, cantidad, precio, costo, creado_en) VALUES (?, ?, ?, ?, 'x', 1, 5, 1, ?)`, [nuevoId(), N, v, p.id, a])
+        await t.ejecutar(`INSERT INTO movimientos_stock (id, negocio_id, producto_id, cantidad, tipo, venta_id, creado_en) VALUES (?, ?, ?, -1, 'venta', ?, ?)`, [nuevoId(), N, p.id, v, a])
+      }
+    })
+    await tablet.sinc.sincronizar()
+    const otra = await aparato('consulta')
+    await otra.entrar()
+    await otra.sinc.sincronizar({ soloTraer: true })
+    expect(await foto(otra)).toEqual(await foto(tablet))
+  }, 60000)
+  it('cambiar la contraseña cierra los demás aparatos', async () => {
+    await expect(llamar(url, 'clave', { token: await token(tablet), cuerpo: { actual: clave, nueva: 'corta' } })).rejects.toThrow('10 caracteres')
+    await llamar(url, 'clave', { token: await token(tablet), cuerpo: { actual: clave, nueva: clave } })
+    await expect(web.sinc.sincronizar({ soloTraer: true })).rejects.toThrow('volver a entrar')
+    await tablet.sinc.sincronizar()
+    await tablet.sinc.salir()
+    await expect(tablet.sinc.sincronizar()).rejects.toThrow('usuario')
+  })
+  it('frena a quien prueba contraseñas', async () => {
+    const x = await aparato('consulta')
+    let ultimo
+    for (let i = 0; i < 9; i++) ultimo = await x.entrar({ clave: `mal-mal-mal-${i}` }).catch((e) => e.message)
+    expect(ultimo).toContain('Demasiados intentos')
+  }, 30000)
+})

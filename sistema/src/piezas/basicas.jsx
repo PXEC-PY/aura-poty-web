@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useFoto } from '../datos/fotos.js'
 import { miles } from '../formato.js'
 
@@ -45,7 +46,7 @@ export function Ventana({ titulo, alCerrar, children, ancho = 'max-w-lg' }) {
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = ''; antes?.focus?.() }
   }, [])
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 bg-tinta/60 flex items-center justify-center p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) alCerrar() }}>
       <div ref={caja} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} className={`bg-white rounded-2xl w-full ${ancho} max-h-[92vh] overflow-y-auto p-6 outline-none`}>
         <div className="flex items-start justify-between gap-4 mb-4">
@@ -54,7 +55,8 @@ export function Ventana({ titulo, alCerrar, children, ancho = 'max-w-lg' }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

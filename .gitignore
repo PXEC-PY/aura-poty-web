@@ -27,3 +27,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Servidor de Aura Poty: nada de esto va al repo
+/paquete
+/CODIGO.txt
+servidor/api/privado/config.php
+servidor/api/privado/codigo.php
+servidor/api/privado/fotos/*
+!servidor/api/privado/fotos/.gitkeep

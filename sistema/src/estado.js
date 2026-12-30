@@ -2,25 +2,40 @@ import toast from 'react-hot-toast'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { nuevoId } from './datos/nucleo.js'
+import { ES_WEB } from './modo.js'
 
 export const useApp = create((set, get) => ({
-  db: null, nucleo: null, negocio: null, productos: [], ferias: [], pendientes: 0,
+  db: null, nucleo: null, sinc: null, conexion: null, sincronizando: false, negocio: null, productos: [], ferias: [], pendientes: 0,
   pantalla: { nombre: 'inicio' },
   ir: (nombre, extra = {}) => { set({ pantalla: { nombre, ...extra } }); window.scrollTo(0, 0) },
-  iniciar: async ({ db, nucleo }) => {
-    set({ db, nucleo })
+  iniciar: async ({ db, nucleo, sinc }) => {
+    set({ db, nucleo, sinc })
     await get().recargar()
     // Si quedó una feria abierta (se bloqueó, se apagó), se vuelve directo a ella.
+    if (ES_WEB) { if (get().conexion?.token) get().sincronizar(); return }
     const abierta = get().ferias.find((f) => f.estado === 'abierta')
     if (abierta) set({ pantalla: { nombre: 'modoFeria', id: abierta.id } })
   },
   recargar: async () => {
-    const { nucleo } = get()
-    const [negocio, productos, ferias, pendientes] = await Promise.all([nucleo.negocio(), nucleo.productos(), nucleo.ferias(), nucleo.pendientes()])
-    set({ negocio, productos, ferias, pendientes })
+    const { nucleo, sinc } = get()
+    const [negocio, productos, ferias, pendientes, conexion] = await Promise.all([nucleo.negocio(), nucleo.productos(), nucleo.ferias(), nucleo.pendientes(), sinc.conexion()])
+    set({ negocio, productos, ferias, pendientes, conexion })
+  },
+  sincronizar: async () => {
+    if (get().sincronizando) return
+    set({ sincronizando: true })
+    try {
+      await get().sinc.sincronizar({ soloTraer: ES_WEB })
+      toast.success(ES_WEB ? 'Datos al día' : 'Todo sincronizado')
+    } catch (e) {
+      toast.error(e.message, { duration: 6000 })
+    }
+    await get().recargar()
+    set({ sincronizando: false })
   },
   // Hace un cambio, refresca los datos y avisa si algo falla. Devuelve true si salió bien.
   hacer: async (fn, aviso) => {
+    if (ES_WEB) return false // La web solo consulta. El servidor también lo controla.
     try {
       await fn(get().nucleo)
       await get().recargar()

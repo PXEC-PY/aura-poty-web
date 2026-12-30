@@ -2,9 +2,11 @@ import { Camera, History, Pencil, Plus, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { prepararFoto } from '../datos/fotos.js'
+import { EN_TABLETA } from '../datos/tableta.js'
 import { CATEGORIAS, GENEROS } from '../datos/nucleo.js'
 import { useApp } from '../estado.js'
 import { fechaHora, gs, miles } from '../formato.js'
+import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
 import { Buscador, Categorias, filtrar } from '../piezas/Caja.jsx'
 
@@ -30,7 +32,7 @@ export default function Productos({ nuevo, ver }) {
     <>
       <header className="flex items-center justify-between gap-3 mb-4">
         <h1 className="titulo">Productos</h1>
-        <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>
+        {!ES_WEB && <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>}
       </header>
       <Buscador valor={texto} alCambiar={setTexto} />
       <Categorias valor={categoria} alCambiar={setCategoria} />
@@ -41,7 +43,7 @@ export default function Productos({ nuevo, ver }) {
         <table className="w-full text-right tabular-nums">
           <thead className="text-sm text-tinta-media"><tr>
             <th scope="col" className="text-left font-medium p-3">Producto</th>
-            {['Costo', 'Precio', 'Ganás', 'Vendidos', 'Stock'].map((t) => <th scope="col" key={t} className="font-medium p-2">{t}</th>)}
+            {['Costo', 'Precio', 'Ganás', 'Vendidos', 'Stock'].map((t) => <th scope="col" key={t} className={`font-medium p-2 ${['Precio', 'Stock'].includes(t) ? '' : 'hidden sm:table-cell'}`}>{t}</th>)}
             <th scope="col"><span className="sr-only">Acciones</span></th>
           </tr></thead>
           <tbody>
@@ -49,14 +51,14 @@ export default function Productos({ nuevo, ver }) {
               <tr key={p.id} className={`border-t border-nude-light ${p.activo ? '' : 'text-tinta-suave'}`}>
                 <td className="text-left p-3"><div className="flex items-center gap-3"><Foto producto={p} className="w-12 h-12 rounded-lg shrink-0" />
                   <div><p className="font-medium leading-tight">{p.nombre}</p><p className="text-sm text-tinta-media">{[p.marca, p.categoria, !p.activo && 'Inactivo'].filter(Boolean).join(' · ')}</p></div></div></td>
-                <td className="p-2">{miles(p.costo)}</td>
+                <td className="p-2 hidden sm:table-cell">{miles(p.costo)}</td>
                 <td className="p-2">{miles(p.precio)}</td>
-                <td className={`p-2 font-semibold ${p.precio < p.costo ? 'text-alerta' : 'text-sage-tinta'}`}>{p.precio < p.costo ? '− ' : ''}{miles(p.precio - p.costo)}</td>
-                <td className="p-2">{p.vendidos}</td>
+                <td className={`hidden sm:table-cell p-2 font-semibold ${p.precio < p.costo ? 'text-alerta' : 'text-sage-tinta'}`}>{p.precio < p.costo ? '− ' : ''}{miles(p.precio - p.costo)}</td>
+                <td className="p-2 hidden sm:table-cell">{p.vendidos}</td>
                 <td className={`p-2 font-semibold ${p.stock <= p.stock_minimo ? 'text-alerta' : ''}`}>{p.stock}</td>
                 <td className="p-2 whitespace-nowrap">
-                  <button type="button" className="boton-claro px-3 mr-1" onClick={() => setStockDe(p.id)}><History size={18} /> Stock</button>
-                  <button type="button" aria-label={`Editar ${p.nombre}`} className="boton px-3 hover:bg-nude-light" onClick={() => setEditar(p)}><Pencil size={18} /></button>
+                  <button type="button" className="boton-claro px-3 mr-1" onClick={() => setStockDe(p.id)}><History size={18} /> <span className="sr-only sm:not-sr-only">Stock</span></button>
+                  {!ES_WEB && <button type="button" aria-label={`Editar ${p.nombre}`} className="boton px-3 hover:bg-nude-light" onClick={() => setEditar(p)}><Pencil size={18} /></button>}
                 </td>
               </tr>
             ))}
@@ -98,9 +100,10 @@ function Editar({ producto, alCerrar }) {
   return (
     <Ventana titulo={d.id ? 'Editar producto' : 'Nuevo producto'} alCerrar={alCerrar} ancho="max-w-2xl">
       <form onSubmit={guardar} className="grid sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2 flex items-center gap-4">
+        <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
           <Foto producto={d} className="w-24 h-24 rounded-xl" />
-          <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> {d.imagen ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" className="sr-only" onChange={foto} /></label>
+          {EN_TABLETA && <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> Sacar foto<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={foto} /></label>}
+          <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> {EN_TABLETA ? 'Elegir foto' : d.imagen ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" className="sr-only" onChange={foto} /></label>
           {d.imagen && <button type="button" className="underline p-2" onClick={() => setD((x) => ({ ...x, imagen: null }))}>Quitar</button>}
         </div>
         <Campo etiqueta="Nombre" className="sm:col-span-2"><input className="campo" value={d.nombre} onChange={poner('nombre')} required /></Campo>
@@ -154,8 +157,9 @@ function Stock({ producto: p, alCerrar }) {
   }
   return (
     <Ventana titulo={p.nombre} alCerrar={alCerrar} ancho="max-w-2xl">
+      {ES_WEB && <p className="mb-2">Precio {gs(p.precio)}, costo {gs(p.costo)}. Se vendieron {p.vendidos}.</p>}
       <p className="mb-4">Hay <strong className="text-2xl" data-prueba="stock">{p.stock}</strong> en stock. El mínimo es {p.stock_minimo}.</p>
-      <div className="grid grid-cols-2 gap-2 mb-4">
+      {!ES_WEB && <><div className="grid grid-cols-2 gap-2 mb-4">
         {[['compra', 'Llegó mercadería'], ['ajuste', 'Corregir stock']].map(([k, t]) => <button type="button" key={k} aria-pressed={modo === k} onClick={() => { setModo(k); setCantidad(null) }} className={`min-h-12 rounded-xl border-2 font-medium ${modo === k ? 'border-gold-tinta bg-nude-light' : 'border-nude-linea'}`}>{t}</button>)}
       </div>
       <form onSubmit={guardar} className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end mb-5">
@@ -163,7 +167,7 @@ function Stock({ producto: p, alCerrar }) {
         {modo === 'compra' ? <Campo etiqueta="Costo por unidad (Gs.)"><Monto valor={costo} alCambiar={setCosto} /></Campo>
           : <Campo etiqueta="Motivo"><input className="campo" placeholder="Conteo, rotura, pérdida…" value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>}
         <button type="submit" className="boton-oro">Guardar</button>
-      </form>
+      </form></>}
       <h3 className="font-semibold mb-1">Historial</h3>
       <table className="w-full text-sm tabular-nums">
         <thead className="text-tinta-media text-left"><tr><th scope="col" className="font-medium py-2">Fecha</th><th scope="col" className="font-medium">Qué pasó</th><th scope="col" className="font-medium text-right">Cambio</th><th scope="col" className="font-medium text-right">Queda</th></tr></thead>

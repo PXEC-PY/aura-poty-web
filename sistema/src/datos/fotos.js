@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
 import { guardarFoto, leerFoto } from './disco.js'
 import { nuevoId } from './nucleo.js'
+import { publico } from '../modo.js'
+
+export { leerFoto }
 
 const LADO = 1000
 const urls = new Map()
+const esperando = new Set() // fotos en pantalla, por si la suya llega al sincronizar
+
+export async function guardarFotoNueva(ruta, blob) {
+  await guardarFoto(ruta, blob)
+  esperando.forEach((f) => f())
+}
 
 // Achica la foto a 1000 px y la pasa a WebP. Devuelve la ruta que se guarda en la base.
 export async function prepararFoto(archivo) {
@@ -21,17 +30,20 @@ export async function prepararFoto(archivo) {
 }
 
 export function useFoto(ruta) {
-  const directa = !ruta || ruta.startsWith('demo/') ? (ruta ? `/${ruta}` : null) : urls.get(ruta) ?? null
+  const directa = !ruta || ruta.startsWith('demo/') ? (ruta ? publico(ruta) : null) : urls.get(ruta) ?? null
   const [, avisar] = useState(0)
   useEffect(() => {
     if (!ruta || ruta.startsWith('demo/') || urls.has(ruta)) return
     let vivo = true
-    leerFoto(ruta).then((blob) => {
+    const buscar = () => leerFoto(ruta).then((blob) => {
       if (!blob) return
       if (!urls.has(ruta)) urls.set(ruta, URL.createObjectURL(blob))
+      esperando.delete(buscar)
       if (vivo) avisar((x) => x + 1)
     }).catch(() => {})
-    return () => { vivo = false }
+    esperando.add(buscar)
+    buscar()
+    return () => { vivo = false; esperando.delete(buscar) }
   }, [ruta])
   return directa
 }

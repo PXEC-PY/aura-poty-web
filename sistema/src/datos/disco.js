@@ -1,5 +1,7 @@
-// Guardado en el navegador para la etapa 1 (IndexedDB): la base SQLite entera y las fotos.
-// En la etapa 2 las fotos pasan a archivos en la tablet; la base guarda la misma ruta.
+// Dónde se guardan las cosas. En el navegador, IndexedDB: la base SQLite entera y las fotos.
+// En la tablet, archivos (tableta.js). La base guarda la misma ruta de foto en los dos casos.
+import * as tableta from './tableta.js'
+
 let conexion
 function abrir() {
   conexion ??= new Promise((ok, mal) => {
@@ -23,9 +25,9 @@ async function operar(almacen, modo, fn) {
 
 export const leerBase = () => operar('base', 'readonly', (a) => a.get('sqlite'))
 export const guardarBase = (bytes) => operar('base', 'readwrite', (a) => a.put(bytes, 'sqlite'))
-export const leerFoto = (ruta) => operar('fotos', 'readonly', (a) => a.get(ruta))
-export const guardarFoto = (ruta, blob) => operar('fotos', 'readwrite', (a) => a.put(blob, ruta))
-export async function borrarTodo() {
+export const leerFoto = tableta.EN_TABLETA ? tableta.leerFoto : (ruta) => operar('fotos', 'readonly', (a) => a.get(ruta))
+export const guardarFoto = tableta.EN_TABLETA ? tableta.guardarFoto : (ruta, blob) => operar('fotos', 'readwrite', (a) => a.put(blob, ruta))
+export const borrarTodo = tableta.EN_TABLETA ? tableta.borrarTodo : async () => {
   await operar('fotos', 'readwrite', (a) => a.clear())
   await operar('base', 'readwrite', (a) => a.clear())
 }

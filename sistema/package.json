@@ -1,16 +1,22 @@
 {
   "name": "aura-poty-sistema",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "paquete": "node scripts/paquete.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "@fontsource/cormorant-garamond": "^6.0.2",
     "@fontsource/poppins": "^6.0.0",
     "leaflet": "^1.9.4",
@@ -22,6 +28,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.7.1",
     "postcss": "^8.5.35",

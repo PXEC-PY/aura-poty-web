@@ -2,7 +2,7 @@
 // - negocio_id en todas las tablas.
 // - Guaraníes enteros (INTEGER), sin decimales.
 // - El stock NO se guarda como número: es la suma de movimientos_stock.
-// - sincronizado = 0 marca lo que falta mandar al servidor (etapa 3).
+// - sincronizado = 0 marca lo que falta mandar al servidor.
 export const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS negocios (
     negocio_id TEXT PRIMARY KEY,
@@ -102,6 +102,16 @@ export const ESQUEMA = [
     venta_id TEXT REFERENCES ventas(id),
     creado_en TEXT NOT NULL,
     sincronizado INTEGER NOT NULL DEFAULT 0
+  )`,
+  // Con qué servidor habla este aparato y hasta dónde ya recibió (posicion).
+  `CREATE TABLE IF NOT EXISTS conexion (
+    negocio_id TEXT PRIMARY KEY REFERENCES negocios(negocio_id),
+    url TEXT NOT NULL,
+    servidor_id TEXT NOT NULL,
+    token TEXT,
+    usuario TEXT NOT NULL,
+    posicion INTEGER NOT NULL DEFAULT 0,
+    ultima_vez TEXT
   )`,
   `CREATE INDEX IF NOT EXISTS mov_producto ON movimientos_stock (producto_id)`,
   `CREATE INDEX IF NOT EXISTS items_venta ON venta_items (venta_id)`,
