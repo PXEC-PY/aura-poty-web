@@ -24,7 +24,7 @@ function Tira({ titulo, productos, alElegir }) {
       <h3 className="font-display font-light text-white text-lg sm:text-xl mb-4">{titulo}</h3>
       <div className="flex gap-3 overflow-x-auto snap-x scrollbar-hide -mx-5 px-5 sm:-mx-8 sm:px-8 pb-1">
         {productos.map(p => (
-          <button key={p.id} type="button" onClick={() => alElegir(p)} className="group shrink-0 w-36 sm:w-44 snap-start scroll-ml-5 text-left rounded-2xl overflow-hidden bg-white/[0.05] border border-white/10 hover:border-arena/60 transition-colors">
+          <button key={p.id} type="button" onClick={() => alElegir(p)} className="group shrink-0 w-36 sm:w-44 snap-start scroll-ml-5 sm:scroll-ml-8 text-left rounded-2xl overflow-hidden bg-white/[0.05] border border-white/10 hover:border-arena/60 transition-colors">
             <span className="foto relative block aspect-square overflow-hidden">
               {p.image_url ? <img src={p.image_url} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <span className="grid place-items-center h-full text-4xl">{p.emoji || '✨'}</span>}
               {p.normal_price && <span className="absolute top-2 left-2 bg-arena text-dark-900 text-xs font-bold px-2 py-1 rounded-full">-{Math.round((1 - p.price / p.normal_price) * 100)}%</span>}
@@ -104,7 +104,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
           <button type="button" onClick={onClose} aria-label="Cerrar" className={redondo}><X size={20} /></button>
         </div>
 
-        <div ref={cuerpo} className="relative overflow-y-auto flex-1 p-5 sm:p-8 pb-8">
+        <div ref={cuerpo} style={{ colorScheme: 'dark', scrollbarWidth: 'thin' }} className="relative overflow-y-auto flex-1 p-5 sm:p-8 pb-8">
           <div className="grid lg:grid-cols-[1.05fr_1fr] gap-6 lg:gap-10">
             <div className="foto relative aspect-square lg:max-h-[62vh] w-full rounded-3xl overflow-hidden border border-white/10">
               {foto ? <img key={foto} src={foto} alt={elegida ? `${p.name}, ${elegida}` : p.name} className="w-full h-full object-cover animate-fade-in" /> : <span className="grid place-items-center h-full text-8xl">{p.emoji || '✨'}</span>}
@@ -128,7 +128,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                       return (
                         <button key={o.nombre} type="button" aria-pressed={marcada} onClick={() => setVariante(o.clave)} className={`w-[4.75rem] rounded-2xl p-1 border transition-colors ${marcada ? 'border-arena bg-arena/15' : 'border-white/15 hover:border-white/40'}`}>
                           <span className="block aspect-square rounded-xl overflow-hidden" style={{ background: o.hex }}>{o.foto && <img src={o.foto} alt="" className="w-full h-full object-cover" />}</span>
-                          <span className={`block text-xs leading-tight py-1.5 truncate first-letter:uppercase ${marcada ? 'text-arena font-medium' : 'text-white/80'}`}>{o.nombre}</span>
+                          <span className={`block text-xs leading-tight py-1.5 text-center line-clamp-2 first-letter:uppercase ${marcada ? 'text-arena font-medium' : 'text-white/80'}`}>{o.nombre}</span>
                         </button>
                       )
                     })}

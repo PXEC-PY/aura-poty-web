@@ -49,7 +49,14 @@ function productos_de_la_web(string $n): array
 /** /producto/perfume-yara-1a2b3c4d5e6f: el nombre es para la gente y Google, el final dice cuál es. */
 function direccion(array $p): string
 {
-    $t = strtr(mb_strtolower(trim($p['nombre'] . ' ' . $p['marca'])), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', 'ã' => 'a', 'õ' => 'o', 'ẽ' => 'e', 'ĩ' => 'i', 'ũ' => 'u', 'ỹ' => 'y', 'ç' => 'c']);
+    $t = strtr(mb_strtolower(con_marca($p['nombre'], $p['marca'])), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', 'ã' => 'a', 'õ' => 'o', 'ẽ' => 'e', 'ĩ' => 'i', 'ũ' => 'u', 'ỹ' => 'y', 'ç' => 'c']);
     $t = substr(trim((string) preg_replace('/[^a-z0-9]+/', '-', $t), '-'), 0, 70);
     return '/producto/' . trim($t, '-') . '-' . substr(str_replace('-', '', $p['id']), 0, 12);
+}
+
+/** "Crema corporal" + "Origem". Si el nombre ya trae la marca, no se repite. */
+function con_marca(string $nombre, ?string $marca, string $entre = ' '): string
+{
+    $marca = trim((string) $marca);
+    return $marca === '' || mb_stripos($nombre, $marca) !== false ? trim($nombre) : trim($nombre) . $entre . $marca;
 }

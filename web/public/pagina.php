@@ -50,7 +50,7 @@ if ($ruta === '/') {
 } elseif (preg_match('#^/producto/[a-z0-9-]*?([0-9a-f]{12})$#D', $ruta, $m)) {
     foreach ($productos as $p) if (str_starts_with(str_replace('-', '', $p['id']), $m[1])) {
         if ($p['url'] !== $ruta) { header('Location: ' . $p['url'], true, 301); exit; } // Le cambiaron el nombre.
-        $completo = trim($p['name'] . ($p['brand'] ? ' ' . $p['brand'] : ''));
+        $completo = con_marca($p['name'], $p['brand']);
         $detalle = trim((string) $p['description']);
         $t = ['titulo' => "$completo en Paraguay | Aura Poty", 'h1' => $p['name'], 'intro' => $detalle,
             'descripcion' => mb_strimwidth("$completo a {$gs($p['price'])}. " . ($detalle !== '' ? "$detalle " : '') . 'Pedilo por WhatsApp, con envíos a todo el Paraguay.', 0, 158, '…')];
@@ -80,7 +80,7 @@ if (!$t) {
 $enlaces = '';
 foreach ($lista as $p) {
     $enlaces .= '<li><a href="' . $h($p['url']) . '" class="block rounded-2xl bg-dark-700 border border-white/10 p-3 text-white text-sm">'
-        . $h(trim($p['name'] . ($p['brand'] ? ', ' . $p['brand'] : ''))) . '<span class="block text-gold font-semibold mt-1">' . $gs($p['price']) . '</span></a></li>';
+        . $h(con_marca($p['name'], $p['brand'], ', ')) . '<span class="block text-gold font-semibold mt-1">' . $gs($p['price']) . '</span></a></li>';
 }
 $menu = '';
 foreach ($textos['categorias'] as $nombre => $c) $menu .= '<a href="/catalogo/' . $h($c['slug']) . '" class="text-white/70 text-sm">' . $h($nombre) . '</a> ';
