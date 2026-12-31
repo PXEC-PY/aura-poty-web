@@ -249,6 +249,7 @@ export function crearSincronizador(db, negocioId, fotos) {
     }
     await historial.terminar(registro, 'bien')
     // Los datos ya llegaron. Si el histórico no sale ahora, sale en la próxima.
+    alAvanzar?.(0.98, 'Guardando el historial…')
     await historial.compartir((accion, x) => llamar(c.url, accion, { token: c.token, ...x }), { soloTraer }).catch(console.error)
   }
 
