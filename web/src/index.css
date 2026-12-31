@@ -144,6 +144,24 @@
 .resplandor {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--luz) 40%, transparent), color-mix(in srgb, var(--luz) 12%, transparent) 62%, transparent);
 }
+/* Escenario de los productos: luz de arriba, pared con textura y una tarima con borde dorado. */
+.escenario {
+  background:
+    radial-gradient(60% 46% at 50% 74%, rgba(232, 208, 165, .30), transparent 72%),
+    conic-gradient(from 180deg at 50% -18%, transparent 152deg, rgba(255, 240, 214, .17) 171deg, rgba(255, 244, 224, .26) 180deg, rgba(255, 240, 214, .17) 189deg, transparent 208deg),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 15px),
+    linear-gradient(#2c2722, #1b1815 62%, #12100e);
+}
+.tarima {
+  background: linear-gradient(90deg, #3a322a, #75634c 42%, #8f7a5d 52%, #5a4b3a 78%, #2f2821);
+  border-radius: 50% / 34%;
+  box-shadow: 0 14px 22px rgba(0, 0, 0, .6);
+}
+.tarima::before {
+  content: ''; position: absolute; inset: 0 0 38%; border-radius: 50%;
+  background: radial-gradient(60% 80% at 50% 42%, #cdb48c, #85704f 70%, #5d4d39);
+  box-shadow: 0 0 0 1px rgba(233, 208, 160, .55);
+}
 .entra {
   animation: entra 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }

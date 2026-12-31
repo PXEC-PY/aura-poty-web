@@ -31,10 +31,15 @@ function productos_de_la_web(string $n): array
             (SELECT COALESCE(SUM(m.cantidad), 0) FROM movimientos_stock m WHERE m.negocio_id = p.negocio_id AND m.producto_id = p.id) AS stock
             FROM productos p WHERE p.negocio_id = ? AND p.activo = 1 AND p.precio > 0 ORDER BY p.creado_en DESC, p.nombre', [$n])->fetchAll() as $p) {
         $colores = array_filter(json_decode($p['colores'], true) ?: [], fn ($c) => is_array($c) && is_string($c['nombre'] ?? null));
+        // Si la foto de portada es la de un color, ese color es el elegido al abrir y no se repite en la lista.
+        $portada = null;
+        foreach ($colores as $k => $c) if ($p['imagen'] && ($c['imagen'] ?? null) === $p['imagen']) { $portada = $c['nombre']; unset($colores[$k]); break; }
+        $tipo = array_values(array_filter(array_column($colores, 'tipo'), 'is_string'))[0] ?? 'Color';
         $productos[$p['id']] = [
             'id' => $p['id'], 'url' => direccion($p), 'name' => $p['nombre'], 'brand' => $p['marca'], 'description' => $p['descripcion'], 'price' => (int) $p['precio'],
             'category' => $p['categoria'], 'gender' => $p['genero'], 'emoji' => $p['emoji'], 'image_url' => $foto($p['imagen']),
             'stock' => max(0, min(20, (int) $p['stock'])), // Alcanza para saber si hay. El número exacto no se publica.
+            'main_option' => $portada, 'option_type' => $tipo,
             'variants' => array_values(array_map(fn ($c) => ['id' => $c['nombre'], 'color_name' => $c['nombre'], 'color_hex' => $c['hex'] ?? '#cccccc', 'image_url' => $foto($c['imagen'] ?? null), 'title' => $c['titulo'] ?? null], $colores)),
         ];
     }

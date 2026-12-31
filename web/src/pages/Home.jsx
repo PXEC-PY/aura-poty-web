@@ -99,11 +99,15 @@ export default function Home() {
             {arriba.map((p, i) => {
               const r = recorteDe(p)
               return (
-                <Link key={p.id} to={p.url} style={{ '--i': i }} className="asoma group relative overflow-hidden shrink-0 w-[42vw] max-w-[190px] lg:w-auto lg:max-w-none snap-start scroll-ml-4 rounded-3xl bg-dark-700 border border-white/10 hover:border-arena/60 transition-colors p-4 flex flex-col">
-                  <div className="resplandor absolute w-[130%] aspect-square -left-[15%] -top-[20%] opacity-80 group-hover:opacity-100 transition-opacity" />
-                  <img src={r?.src || p.image_url} alt={p.name} className={`relative h-28 md:h-32 w-full group-hover:scale-105 transition-transform duration-500 ${r ? 'object-contain drop-shadow-[0_14px_16px_rgba(8,2,12,0.5)]' : 'object-cover rounded-2xl'}`} />
-                  <p className="relative text-white text-sm leading-snug line-clamp-2 mt-4 mb-1.5">{p.name}</p>
-                  <p className="relative text-arena text-sm font-semibold mt-auto">Gs. {p.price.toLocaleString('es-PY')}</p>
+                <Link key={p.id} to={p.url} style={{ '--i': i }} className="asoma group relative overflow-hidden shrink-0 w-[46vw] max-w-[210px] lg:w-auto lg:max-w-none snap-start scroll-ml-4 rounded-3xl bg-dark-700 border border-white/10 hover:border-arena/60 transition-colors flex flex-col">
+                  <div className="escenario relative h-44 md:h-48 overflow-hidden">
+                    {r && <span className="tarima absolute left-[12%] right-[12%] bottom-[7%] h-[17%]" />}
+                    <img src={r?.src || p.image_url} alt={p.name} className={`absolute group-hover:scale-105 transition-transform duration-500 origin-bottom ${r ? 'left-[15%] w-[70%] bottom-[16%] h-[68%] object-contain object-bottom drop-shadow-[0_6px_7px_rgba(8,2,12,0.55)]' : 'inset-0 w-full h-full object-cover'}`} />
+                  </div>
+                  <div className="p-4 pt-3.5 flex flex-col flex-1">
+                    <p className="text-white text-sm leading-snug line-clamp-2 mb-1.5">{p.name}</p>
+                    <p className="text-arena text-sm font-semibold mt-auto">Gs. {p.price.toLocaleString('es-PY')}</p>
+                  </div>
                 </Link>
               )
             })}

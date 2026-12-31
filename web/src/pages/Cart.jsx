@@ -19,7 +19,7 @@ export default function Cart() {
   const whatsappText = () => {
     const lines = items.map(i => {
       const displayName = i.variant_title || i.name
-      const colorTag = i.color_name && !i.variant_title ? ` (Color: ${i.color_name})` : ''
+      const colorTag = i.color_name && !i.variant_title ? ` (${i.option_type || "Color"}: ${i.color_name})` : ''
       return `• ${displayName}${colorTag} x${i.quantity} — Gs. ${(i.price * i.quantity).toLocaleString('es-PY')}`
     })
     const containerLine = container

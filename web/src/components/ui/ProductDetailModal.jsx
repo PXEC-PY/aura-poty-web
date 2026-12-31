@@ -289,9 +289,9 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               {showSwatches && (
                 <div className="border-t border-white/5 pt-4">
                   <p className="text-white/40 text-xs uppercase tracking-widest mb-3">
-                    Color:{' '}
+                    {currentProduct.option_type || 'Color'}:{' '}
                     <span className="text-white/80 normal-case tracking-normal font-medium">
-                      {selectedVariant?.color_name || 'Principal'}
+                      {selectedVariant?.color_name || currentProduct.main_option || 'a elección'}
                     </span>
                   </p>
                   <div className="flex flex-wrap gap-3">
@@ -308,7 +308,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                           <img src={currentProduct.image_url} alt="Principal" className="w-full h-full object-cover" />
                         </div>
                         <span className={`text-xs leading-none ${selectedVariant === null ? 'text-arena font-medium' : 'text-white/40'}`}>
-                          Principal
+                          {currentProduct.main_option || 'Todos'}
                         </span>
                       </button>
                     )}

@@ -41,7 +41,7 @@ export default function ProductCard({ product }) {
   }
 
   const displayName = selectedVariant?.title || product.name
-  const displaySub = selectedVariant && !selectedVariant.title ? selectedVariant.color_name : null
+  const displaySub = selectedVariant && !selectedVariant.title ? selectedVariant.color_name : product.main_option || null
 
   return (
     <>
@@ -103,7 +103,7 @@ export default function ProductCard({ product }) {
               {hasMainImage && variants.length > 0 && (
                 <button
                   onClick={(e) => handleSelectVariant(e, null)}
-                  title="Color principal"
+                  title={product.main_option || 'Todos'}
                   className={`w-6 h-6 rounded-md overflow-hidden transition-all duration-150 ${
                     selectedVariant === null
                       ? 'ring-2 ring-arena ring-offset-1 ring-offset-dark-700 scale-110'

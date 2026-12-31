@@ -55,17 +55,18 @@ if ($ruta === '/') {
         $t = ['titulo' => "$completo en Paraguay | Aura Poty", 'h1' => $p['name'], 'intro' => $detalle,
             'descripcion' => mb_strimwidth("$completo a {$gs($p['price'])}. " . ($detalle !== '' ? "$detalle " : '') . 'Pedilo por WhatsApp, con envíos a todo el Paraguay.', 0, 158, '…')];
         if ($p['image_url']) $imagen = SITIO . str_replace('.webp', '.jpg', $p['image_url']);
+        $opciones = array_values(array_filter([$p['main_option'], ...array_column($p['variants'], 'color_name')]));
         $fotos = array_values(array_unique(array_filter([$p['image_url'], ...array_column($p['variants'], 'image_url')])));
         $cat = $textos['categorias'][$p['category']] ?? null;
         $grafo[] = array_filter(['@type' => 'Product', 'name' => $p['name'], 'description' => $detalle ?: null, 'sku' => $p['id'], 'category' => $p['category'],
-            'image' => array_map(fn ($f) => SITIO . $f, $fotos) ?: null, 'brand' => $p['brand'] ? ['@type' => 'Brand', 'name' => $p['brand']] : null, 'color' => implode(', ', array_column($p['variants'], 'color_name')) ?: null,
+            'image' => array_map(fn ($f) => SITIO . $f, $fotos) ?: null, 'brand' => $p['brand'] ? ['@type' => 'Brand', 'name' => $p['brand']] : null, 'color' => in_array($p['option_type'], ['Color', 'Tono'], true) ? implode(', ', $opciones) ?: null : null,
             'offers' => ['@type' => 'Offer', 'url' => SITIO . $ruta, 'priceCurrency' => 'PYG', 'price' => $p['price'], 'itemCondition' => 'https://schema.org/NewCondition',
                 'availability' => 'https://schema.org/' . ($p['stock'] ? 'InStock' : 'OutOfStock'), 'seller' => ['@id' => SITIO . '/#tienda']]]);
         $pasos = [['Inicio', '/'], ['Catálogo', '/catalogo'], ...($cat ? [[$p['category'], '/catalogo/' . $cat['slug']]] : []), [$p['name'], $ruta]];
         $grafo[] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn ($x, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $x[0], 'item' => SITIO . $x[1]], $pasos, array_keys($pasos))];
         $cuerpo = ($p['image_url'] ? '<img src="' . $h($p['image_url']) . '" alt="' . $h($completo) . '" width="400" height="400" class="rounded-3xl my-6" />' : '')
             . '<p class="text-gold font-semibold text-lg">' . $gs($p['price']) . ($p['stock'] ? '' : ' (agotado)') . '</p>'
-            . ($p['variants'] ? '<p class="text-white/70">Colores: ' . $h(implode(', ', array_column($p['variants'], 'color_name'))) . '</p>' : '');
+            . ($p['variants'] ? '<p class="text-white/70">' . $h(['Color' => 'Colores', 'Sabor' => 'Sabores', 'Tono' => 'Tonos', 'Aroma' => 'Aromas'][$p['option_type']] ?? 'Modelos') . ': ' . $h(implode(', ', $opciones)) . '</p>' : '');
         $lista = array_slice(array_filter($productos, fn ($x) => $x['category'] === $p['category'] && $x['id'] !== $p['id']), 0, 8);
         break;
     }
