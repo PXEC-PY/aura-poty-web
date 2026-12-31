@@ -18,6 +18,8 @@ setTimeout(()=>{console.log('FALLA: tardó demasiado');cap('falla');process.exit
 ;(async()=>{ let [b,p]=await con(); p.on('pageerror',e=>console.log('ERR',e.message)); const B=(t,x=true)=>p.getByRole('button',{name:t,exact:x}); const W=ms=>new Promise(r=>setTimeout(r,ms))
 try{
  console.log('url',p.url(), await p.evaluate(()=>navigator.userAgent)); await p.getByText('Empecemos').waitFor(); await W(3000); cap('vacia')
+ // Cómo responde el servidor de verdad a esta máquina, por si el paso que sigue falla.
+ console.log('servidor real:', execSync(`curl -s -m 20 -o /dev/null -D - -X OPTIONS 'https://sistema.aurapoty.com/api/?r=entrar' -H 'Origin: https://localhost' -H 'Access-Control-Request-Method: POST' | grep -iE '^HTTP|allow-origin|cf-mit|^server' || true`).toString().replace(/\s+/g,' '))
  // Llega al servidor de verdad, por HTTPS, con un usuario que no existe: no guarda ni baja nada.
  await p.getByRole('navigation').getByRole('button',{name:'Ajustes'}).click(); await B('Conectar').first().click(); await p.getByLabel('Usuario').fill('prueba-apk'); await p.getByLabel('Contraseña').fill('no-es-una-clave'); await B('Entrar').click(); await p.getByText('Usuario o contraseña incorrectos').waitFor(); console.log('servidor real responde'); await W(500); cap('servidor')
  await B('Cerrar ventana').click(); await p.getByRole('navigation').getByRole('button',{name:'Inicio'}).click()
