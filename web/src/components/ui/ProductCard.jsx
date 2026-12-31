@@ -1,5 +1,6 @@
-import { ShoppingCart, Heart } from 'lucide-react'
+import { ShoppingCart, Heart, Bell } from 'lucide-react'
 import { useState } from 'react'
+import { avisame } from '../../lib/constants'
 import { useCartStore } from '../../store/useCartStore'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
 import toast from 'react-hot-toast'
@@ -153,14 +154,17 @@ export default function ProductCard({ product }) {
             </span>
           </div>
 
-          <button
+          {soldOut ? (
+            <a href={avisame(displayName)} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center gap-2 border border-white/25 hover:border-arena text-white/85 hover:text-arena text-xs font-semibold py-3 rounded-xl transition-colors">
+              <Bell size={14} className="shrink-0" /> <span>Avisame<span className="hidden sm:inline"> cuando vuelva</span></span>
+            </a>
+          ) : <button
             onClick={handleAddToCart}
-            disabled={soldOut}
-            className="disabled:opacity-40 disabled:pointer-events-none w-full flex items-center justify-center gap-2 bg-arena/10 hover:bg-arena border border-arena/30 hover:border-arena text-arena hover:text-dark-900 text-xs font-semibold py-3 rounded-xl transition-all duration-200 active:scale-95"
+            className="w-full flex items-center justify-center gap-2 bg-arena/10 hover:bg-arena border border-arena/30 hover:border-arena text-arena hover:text-dark-900 text-xs font-semibold py-3 rounded-xl transition-all duration-200 active:scale-95"
           >
             <ShoppingCart size={14} />
-            {soldOut ? 'Agotado' : 'Agregar al carrito'}
-          </button>
+            Agregar al carrito
+          </button>}
         </div>
       </div>
 

@@ -41,6 +41,7 @@ export default function Footer() {
                 { to: '/', label: 'Inicio' },
                 { to: '/catalogo', label: 'Catálogo' },
                 { to: '/combo', label: 'Creá tu Combo' },
+                { to: '/envios', label: 'Envíos, pagos y cambios' },
                 { to: '/carrito', label: 'Carrito' },
               ].map(link => (
                 <Link key={link.to} to={link.to}

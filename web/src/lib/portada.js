@@ -1,10 +1,8 @@
+import textos from './textos.json'
+
 // Qué se destaca en la portada: solo maquillaje y cuidado de la piel, con stock y con foto. Lo agotado sale solo.
-const ZONAS_POR_NOMBRE = [
-  ['labios', /glo+s|\blip\b|labial|balsamo|jelly/],
-  ['ojos', /sombra|rimel|mascara de pesta|pestan|delineador/],
-  ['rostro', /rubor|blush|polvo|\bbase\b|primer|iluminador|corrector|esponja/],
-  ['piel', /crema|facial|protector|jabon|mascar+il+a|exfoliante|serum|locion/],
-]
+// Las reglas están en textos.json porque pagina.php usa las mismas para las páginas de Google.
+const ZONAS_POR_NOMBRE = Object.entries(textos.zonas).map(([z, { patron }]) => [z, new RegExp(patron)])
 export const ZONAS = {
   labios: { nombre: 'Labios', desc: 'Gloss, bálsamos y labiales', recorte: 'balsamos' },
   ojos: { nombre: 'Ojos', desc: 'Sombras, rímel y pestañas', recorte: 'paleta-sombras' },

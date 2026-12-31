@@ -27,10 +27,10 @@ export default function Catalog() {
   const [showFilters, setShowFilters] = useState(false)
 
   const activeCategory = categoriaDe(categoria) || BASE_CATEGORIES.find(c => c === searchParams.get('cat')) || 'Todos'
-  const meta = CATEGORY_META[activeCategory] || TEXTOS.catalogo
+  const zona = [categoria, searchParams.get('zona')].find(z => Object.hasOwn(ZONAS, z ?? '')) ?? null
+  const meta = TEXTOS.zonas[zona] || CATEGORY_META[activeCategory] || TEXTOS.catalogo
   const abierto = producto && products.find(p => p.url === `/producto/${producto}`)
   useTitulo(abierto ? `${abierto.name}${abierto.brand && !sinTildes(abierto.name).includes(sinTildes(abierto.brand)) ? ` ${abierto.brand}` : ''} en Paraguay | Aura Poty` : producto ? null : meta.titulo)
-  const zona = ZONAS[searchParams.get('zona')] ? searchParams.get('zona') : null
   const activeGender = searchParams.get('gender') || 'Todos'
 
   const setFilter = (key, value) => {
@@ -63,8 +63,8 @@ export default function Catalog() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="mb-10">
-          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">{zona ? ZONAS[zona].nombre : meta.h1}</h1>
-          <p className="text-white/65 mt-3 max-w-2xl">{zona ? `${ZONAS[zona].desc}, con envíos a todo el Paraguay.` : meta.intro}</p>
+          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">{meta.h1}</h1>
+          <p className="text-white/65 mt-3 max-w-2xl">{meta.intro}</p>
           <p className="text-white/60 mt-3 text-sm">{status === 'ready' ? `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
         </div>
 

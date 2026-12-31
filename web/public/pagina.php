@@ -19,6 +19,16 @@ try {
     error_log('Aura Poty, página: ' . $e);
 }
 
+/** La misma regla que zonaDe() en web/src/lib/portada.js. */
+function zona_de(array $p, array $zonas): ?string
+{
+    $n = strtr(mb_strtolower($p['name']), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
+    if (!in_array($p['category'], ['Maquillaje', 'Skincare', 'Cuidado personal'], true) || preg_match('/toallita|cabello|bincha|vincha/', $n)) return null;
+    foreach ($zonas as $z => $c) if (preg_match("/{$c['patron']}/", $n)) return $z;
+    return null;
+}
+
+$zonas = $textos['zonas'] ?? [];
 $tienda = ['@type' => 'OnlineStore', '@id' => SITIO . '/#tienda', 'name' => 'Aura Poty', 'alternateName' => ['AuraPoty', 'aurapoty', 'Aura Poty Paraguay'], 'url' => SITIO . '/', 'logo' => SITIO . '/logo.jpeg', 'image' => SITIO . '/logo.jpeg',
     'description' => $textos['inicio']['descripcion'], 'areaServed' => ['@type' => 'Country', 'name' => 'Paraguay'], 'currenciesAccepted' => 'PYG', 'sameAs' => ['https://instagram.com/aurapoty_py'],
     'contactPoint' => ['@type' => 'ContactPoint', 'telephone' => '+595994442400', 'contactType' => 'customer service', 'areaServed' => 'PY', 'availableLanguage' => 'es']];
@@ -38,10 +48,18 @@ if ($ruta === '/') {
 } elseif (in_array($ruta, ['/catalogo', '/ofertas', '/combo'], true)) {
     $t = $textos[substr($ruta, 1)] ?? $textos['inicio'];
     if ($ruta === '/catalogo') $lista = $productos;
+} elseif ($ruta === '/envios' && isset($textos['envios'])) {
+    $t = $textos['envios'];
+    foreach ($t['secciones'] as [$p, $r]) $cuerpo .= '<h2 class="text-white font-medium mt-6">' . $h($p) . '</h2><p class="text-white/70">' . $h($r) . '</p>';
 } elseif ($ruta === '/carrito') {
     $t = ['titulo' => 'Tu carrito | Aura Poty', 'h1' => 'Tu carrito', 'descripcion' => '', 'intro' => ''];
     $indexar = false;
 } elseif (preg_match('#^/catalogo/([a-z-]{1,40})$#D', $ruta, $m)) {
+    if (isset($zonas[$m[1]])) {
+        $t = $zonas[$m[1]] + ['descripcion' => $zonas[$m[1]]['intro']];
+        $lista = array_filter($productos, fn ($p) => zona_de($p, $zonas) === $m[1]);
+        $indexar = (bool) $lista;
+    }
     foreach ($textos['categorias'] as $nombre => $c) if ($c['slug'] === $m[1]) {
         $t = $c + ['descripcion' => $c['intro']];
         $lista = array_filter($productos, fn ($p) => $p['category'] === $nombre);
@@ -85,6 +103,8 @@ foreach ($lista as $p) {
 }
 $menu = '';
 foreach ($textos['categorias'] as $nombre => $c) $menu .= '<a href="/catalogo/' . $h($c['slug']) . '" class="text-white/70 text-sm">' . $h($nombre) . '</a> ';
+foreach ($zonas as $z => $c) $menu .= '<a href="/catalogo/' . $h($z) . '" class="text-white/70 text-sm">' . $h($c['h1']) . '</a> ';
+$menu .= '<a href="/envios" class="text-white/70 text-sm">Envíos, pagos y cambios</a> ';
 $previa = '<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 min-h-screen"><h1 class="font-display text-4xl md:text-5xl text-white font-light">' . $h($t['h1']) . '</h1>'
     . '<p class="text-white/65 mt-3 max-w-2xl">' . $h($t['intro']) . "</p>$cuerpo" . ($enlaces ? "<ul class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mt-8 list-none\">$enlaces</ul>" : '')
     . '<nav class="flex flex-wrap gap-4 mt-10"><a href="/catalogo" class="text-gold text-sm">Catálogo</a> ' . $menu . '</nav></main>';

@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import Catalog from './pages/Catalog'
 import ComboCreator from './pages/ComboCreator'
 import Cart from './pages/Cart'
+import Envios from './pages/Envios'
 import FlashSales from './pages/FlashSales'
 import { useProductsStore } from './store/useProductsStore'
 
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/producto/:producto" element={<PublicLayout><Catalog /></PublicLayout>} />
         <Route path="/ofertas" element={<PublicLayout><FlashSales /></PublicLayout>} />
         <Route path="/combo" element={<PublicLayout><ComboCreator /></PublicLayout>} />
+        <Route path="/envios" element={<PublicLayout><Envios /></PublicLayout>} />
         <Route path="/carrito" element={<PublicLayout><Cart /></PublicLayout>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
