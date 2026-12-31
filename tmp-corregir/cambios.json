@@ -1,0 +1,409 @@
+{
+ "5d96589c": {
+  "nombre": "Arqueador de pestañas",
+  "descripcion": "Arqueador de pestañas de metal con mangos de color, en su estuche. Elegí el color del mango.",
+  "tipo": "Color",
+  "portada": [
+   "Rosado",
+   "#f07fb0"
+  ],
+  "opciones": [
+   [
+    "Verde agua",
+    "#6fd6bf"
+   ]
+  ],
+  "antes": [
+   "celeste"
+  ]
+ },
+ "eabee244": {
+  "nombre": "Bálsamo labial Miss Halet",
+  "descripcion": "Bálsamo labial en barra, chico y fácil de llevar en la cartera. Elegí el color del envase.",
+  "tipo": "Color",
+  "opciones": [
+   [
+    "Rojo",
+    "#b90d12"
+   ],
+   [
+    "Fucsia",
+    "#c9114f"
+   ],
+   [
+    "Rosa",
+    "#ee6fa3"
+   ],
+   [
+    "Naranja",
+    "#e8541a"
+   ],
+   [
+    "Amarillo",
+    "#eaa70c"
+   ]
+  ],
+  "antes": [
+   "rojo",
+   "rosado",
+   "rosa",
+   "naranja",
+   "amarillo"
+  ]
+ },
+ "57a68b50": {
+  "nombre": "Base líquida Ice Glow",
+  "marca": "D'Hermosa",
+  "tipo": "Tono",
+  "opciones": [
+   [
+    "N° 1",
+    "#d9b48c"
+   ],
+   [
+    "N° 4",
+    "#cf9f7f"
+   ],
+   [
+    "N° 5",
+    "#bd8a63"
+   ],
+   [
+    "N° 6",
+    "#a86a42"
+   ]
+  ],
+  "antes": [
+   "Tono 1",
+   "Tono 4",
+   "Tono 5",
+   "Tono 6"
+  ]
+ },
+ "4c5a4e5c": {
+  "nombre": "Vincha para skincare",
+  "descripcion": "Vincha elástica y suave, con moño. Sujeta el pelo mientras te lavás la cara, te ponés cremas o te maquillás.",
+  "tipo": "Color",
+  "opciones": [
+   [
+    "Rojo",
+    "#dd1410"
+   ],
+   [
+    "Rosado",
+    "#f5747c"
+   ],
+   [
+    "Lila",
+    "#bcaee6"
+   ],
+   [
+    "Fucsia",
+    "#f0307f"
+   ]
+  ],
+  "antes": [
+   "rojo",
+   "rosado",
+   "celeste",
+   "rosa"
+  ]
+ },
+ "6df7ea12": {
+  "nombre": "Crema corporal Origem",
+  "marca": "Origem",
+  "descripcion": "Crema hidratante y desodorante para el cuerpo, en envase de 360 ml. Viene en tres aromas.",
+  "tipo": "Aroma",
+  "portada": [
+   "Cereza y avellana",
+   "#d8131b"
+  ],
+  "opciones": [
+   [
+    "Vainilla",
+    "#f2b92b"
+   ],
+   [
+    "Coco",
+    "#4fb51f"
+   ]
+  ],
+  "antes": [
+   "amarillo",
+   "verde"
+  ]
+ },
+ "90829b51": {
+  "nombre": "Exfoliante corporal Sherbet",
+  "marca": "Wokali",
+  "descripcion": "Exfoliante corporal en crema, en pote de 350 ml. Se masajea sobre la piel húmeda y se enjuaga. Viene en tres aromas.",
+  "tipo": "Aroma",
+  "portada": [
+   "Aguacate",
+   "#7fa650"
+  ],
+  "opciones": [
+   [
+    "Damasco",
+    "#f0a13a"
+   ],
+   [
+    "Aloe vera",
+    "#3f8f3a"
+   ]
+  ],
+  "antes": [
+   "naranja",
+   "verde"
+  ]
+ },
+ "dd0ce70a": {
+  "nombre": "Espuma de limpieza facial Sadoer",
+  "descripcion": "Limpiador facial en espuma con cepillo en la tapa, para masajear mientras te lavás la cara. Viene en cuatro variedades.",
+  "tipo": "Modelo",
+  "portada": [
+   "Vitamina C",
+   "#e08a1e"
+  ],
+  "opciones": [
+   [
+    "Aguacate",
+    "#3e7f35"
+   ],
+   [
+    "Frutilla",
+    "#d01c22"
+   ],
+   [
+    "Vitamina B5",
+    "#6fbf2a"
+   ]
+  ],
+  "antes": [
+   "verde",
+   "rojo",
+   "verde"
+  ]
+ },
+ "b55379c5": {
+  "nombre": "Mascarilla para puntos negros",
+  "descripcion": "Mascarilla de carbón para la nariz, de las que se despegan. Se aplica, se deja secar y se retira.",
+  "opciones": [],
+  "antes": [
+   "negro"
+  ]
+ },
+ "e5ee17f3": {
+  "nombre": "Kit de ducha con neceser",
+  "marca": "V.V.Love",
+  "descripcion": "Set de baño con crema para el cuerpo, loción y bruma perfumada, todo dentro de un neceser a juego. Ideal para regalar.",
+  "tipo": "Color",
+  "portada": [
+   "Rosa",
+   "#ea7fa5"
+  ],
+  "opciones": [
+   [
+    "Rojo",
+    "#d9222c"
+   ],
+   [
+    "Amarillo",
+    "#eea320"
+   ]
+  ],
+  "antes": [
+   "rojo",
+   "amarillo"
+  ]
+ },
+ "f6be0b38": {
+  "nombre": "Labial líquido My Love con llavero",
+  "descripcion": "Brillo labial de larga duración, con cadenita y estrella para llevarlo de llavero.",
+  "tipo": "Color",
+  "portada": [
+   "Rojo oscuro",
+   "#9c0f1c"
+  ],
+  "opciones": [
+   [
+    "Rosa",
+    "#e33a72"
+   ],
+   [
+    "Rojo",
+    "#c81a20"
+   ]
+  ],
+  "antes": [
+   "rosa",
+   "rojo"
+  ]
+ },
+ "17904501": {
+  "nombre": "Toallitas húmedas mini D-nee",
+  "descripcion": "Paquete chico de toallitas húmedas, para llevar en la cartera o la mochila.",
+  "tipo": "Color",
+  "portada": [
+   "Amarillo",
+   "#f2c044"
+  ],
+  "opciones": [
+   [
+    "Celeste",
+    "#86cdd2"
+   ],
+   [
+    "Rosado",
+    "#f2a3b1"
+   ]
+  ],
+  "antes": [
+   "celeste",
+   "rosado"
+  ]
+ },
+ "174729be": {
+  "nombre": "Toallitas húmedas mini Comsoft",
+  "descripcion": "Paquete chico de toallitas húmedas, para llevar en la cartera o la mochila. Trae 8 unidades.",
+  "tipo": "Modelo",
+  "portada": [
+   "Bebé",
+   "#dfe8f5"
+  ],
+  "opciones": [
+   [
+    "Osito",
+    "#f7f0cf"
+   ]
+  ],
+  "antes": [
+   "blanco"
+  ]
+ },
+ "42b610d4": {
+  "nombre": "Toallitas húmedas mini Hello Panda",
+  "descripcion": "Paquete chico de toallitas húmedas, para llevar en la cartera o la mochila. Trae 8 unidades."
+ },
+ "9e4a6700": {
+  "nombre": "Bálsamo labial hidratante 10 ml",
+  "marca": "D'Hermosa",
+  "descripcion": "Bálsamo hidratante para labios en pomo de 10 ml."
+ },
+ "2b6f57a4": {
+  "nombre": "Labial mate en barra",
+  "marca": "D'Hermosa",
+  "descripcion": "Labial en formato lápiz grueso con acabado mate."
+ },
+ "146d9e0b": {
+  "nombre": "Bálsamo labial con color Rhode",
+  "descripcion": "Bálsamo labial con péptidos y un toque de color. Pomo de 10 ml, con caja."
+ },
+ "bc5827b6": {
+  "nombre": "Esponjas para maquillaje x4",
+  "marca": "Sweet Beauty",
+  "descripcion": "Caja con 4 esponjas para base, corrector o polvo. Se usan secas o húmedas."
+ },
+ "6e9ff4e0": {
+  "descripcion": "Crema facial nutritiva 5 en 1, sin sensación grasosa."
+ },
+ "19965aec": {
+  "nombre": "Crema facial antiarrugas 7 en 1",
+  "descripcion": "Crema facial antiarrugas ultra ligera, sin sensación grasosa. Pote de 100 ml."
+ },
+ "c11a3703": {
+  "nombre": "Crema antimanchas Clarant B3",
+  "marca": "Pond's",
+  "descripcion": "Crema facial para emparejar el tono, pensada para piel balanceada a grasa. Pote de 100 g."
+ },
+ "507df426": {
+  "nombre": "Cera para cabello en barra",
+  "marca": "Eelhoe",
+  "descripcion": "Cera en barra para acomodar los pelitos sueltos y fijar el peinado. Trae 40 g."
+ },
+ "eb8a6610": {
+  "nombre": "Rímel transparente",
+  "marca": "Karité",
+  "descripcion": "Gel transparente con cepillo, para peinar y fijar pestañas y cejas sin dar color."
+ },
+ "3491af18": {
+  "nombre": "Crema exfoliante corporal de arroz",
+  "descripcion": "Exfoliante corporal de arroz para una limpieza profunda. Botella de 300 g."
+ },
+ "7d9fac1d": {
+  "nombre": "Crema hidratante Disaar con ácido hialurónico",
+  "descripcion": "Crema facial hidratante con ácido hialurónico y ceramidas. Pote de 100 g."
+ },
+ "d493e41a": {
+  "descripcion": "Prebase en barra: se pasa sobre la cara limpia antes de la base. Trae 8 g y es fácil de llevar."
+ },
+ "1a094920": {
+  "nombre": "Protector solar Disaar con vitamina C, SPF 50",
+  "descripcion": "Protector solar facial SPF 50 PA+++ con vitamina C, resistente al agua. Pomo de 50 g."
+ },
+ "70d57c81": {
+  "nombre": "Aceite labial Glow Jelly Oil con llavero",
+  "marca": "Kiss Beauty",
+  "descripcion": "Aceite labial con brillo, en pomo con argolla para llevarlo de llavero."
+ },
+ "6114a648": {
+  "nombre": "Perfume Yara fucsia",
+  "marca": "Lattafa",
+  "descripcion": "Perfume árabe para mujer, de la línea Yara de Lattafa."
+ },
+ "6966abf7": {
+  "nombre": "Perfume Asad Bourbon",
+  "marca": "Lattafa",
+  "descripcion": "Perfume árabe para hombre, de la línea Asad de Lattafa."
+ },
+ "7947a153": {
+  "nombre": "Perfume Yara amarillo (Tous)",
+  "marca": "Lattafa",
+  "descripcion": "Perfume árabe para mujer, de la línea Yara de Lattafa. El que se hizo viral por su aroma a mango."
+ },
+ "2370e8e2": {
+  "nombre": "Perfume Meryam hombre 30 ml",
+  "descripcion": "Eau de parfum para hombre en frasco de 30 ml con spray, con caja."
+ },
+ "36514413": {
+  "nombre": "Perfume Asad en tubito 35 ml",
+  "marca": "Asad",
+  "descripcion": "Eau de parfum para hombre en formato tubito de 35 ml con spray, cómodo para llevar."
+ },
+ "dafc2b81": {
+  "descripcion": "Basurero para colgar en el auto. Mantiene todo limpio y ocupa poco lugar."
+ },
+ "10de4a03": {
+  "descripcion": "Basurero para colgar en el auto. Mantiene todo limpio y ocupa poco lugar."
+ },
+ "cc38867b": {
+  "descripcion": "Basurero para colgar en el auto. Mantiene todo limpio y ocupa poco lugar."
+ },
+ "5a3f7c28": {
+  "descripcion": "Basurero para colgar en el auto. Mantiene todo limpio y ocupa poco lugar."
+ },
+ "664e5050": {
+  "descripcion": "Yerbero de 500 g con cierre. Práctico para viajes, la oficina o el tereré de todos los días."
+ },
+ "21bc495b": {
+  "descripcion": "Yerbero de 500 g con cierre. Práctico para viajes, la oficina o el tereré de todos los días."
+ },
+ "6c5fe04c": {
+  "descripcion": "Yerbero de 500 g con cierre. Práctico para viajes, la oficina o el tereré de todos los días."
+ },
+ "44e3ad03": {
+  "descripcion": "Yerbero de 500 g con cierre. Práctico para viajes, la oficina o el tereré de todos los días."
+ },
+ "949a049d": {
+  "descripcion": "Neceser con cierre y bolsillo al frente. Para maquillaje, cremas o artículos de viaje."
+ },
+ "efb4f3f5": {
+  "descripcion": "Neceser con cierre y bolsillo al frente. Para maquillaje, cremas o artículos de viaje."
+ },
+ "345ee143": {
+  "descripcion": "Neceser con cierre y bolsillo al frente. Para maquillaje, cremas o artículos de viaje."
+ },
+ "23e0038f": {
+  "descripcion": "Neceser con cierre y bolsillo al frente. Para maquillaje, cremas o artículos de viaje."
+ }
+}
