@@ -60,7 +60,7 @@ try {
   sh('shell pm clear com.pxec.aurapoty'); internet(true); await abrir()
   await ir('Ajustes'); await B('Conectar').first().click()
   await p.getByLabel('Dirección del servidor').fill('localhost:8090'); await p.getByLabel('Usuario').fill('prueba'); await p.getByLabel('Contraseña').fill('clave-larga-1'); await B('Entrar').click()
-  await p.getByText('Listo, quedó sincronizado').waitFor(); await B('Cerrar').click()
+  await p.getByText('Listo, quedó sincronizado').waitFor(); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click()
   await ir('Productos'); await p.getByText('Producto 9').first().waitFor(); await W(1500); cap('productos')
   igual('fotos bajadas', await p.locator('main img').evaluateAll((l) => l.filter((i) => i.naturalWidth > 0).length), 9)
 
@@ -111,7 +111,7 @@ try {
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('No se pudo terminar').waitFor(); cap('corte'); console.log('ok se cortó a la mitad')
   modo = 'colgar'; envios = 0; await B('Probar de nuevo').click(); while (!envios) await W(200)
   await abrir(); modo = 'normal'; await p.getByText('solo en esta tablet').waitFor(); console.log('ok cerrada a mitad de sincronizar: sigue pendiente')
-  await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Listo, quedó sincronizado').waitFor(); await W(500); cap('listo'); await B('Cerrar').click()
+  await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Listo, quedó sincronizado').waitFor(); await W(500); cap('listo'); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click()
   igual('avisos de pendientes', await p.getByText('solo en esta tablet').count(), 0)
   igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `8 1 ${total}`)
   igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 83)
@@ -121,7 +121,7 @@ try {
   igual('feria en el servidor', sql('SELECT estado, COUNT(*) FROM ferias GROUP BY estado'), 'cerrada 1')
   // Aviso de versión nueva.
   writeFileSync('/tmp/servidor/api/privado/app.txt', '9.9\n')
-  await p.getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Hay una versión nueva de la app (9.9)').waitFor(); await W(300); cap('version'); await B('Cerrar').click(); console.log('ok avisa la versión nueva')
+  await p.getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Hay una versión nueva de la app (9.9)').waitFor(); await W(300); cap('version'); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click(); console.log('ok avisa la versión nueva')
   // Catálogo en PDF, sin internet, hasta el menú de compartir de Android.
   internet(false); await W(3000); await ir('Catálogo'); await W(1500); cap('catalogo')
   await B('Compartir PDF').click()
