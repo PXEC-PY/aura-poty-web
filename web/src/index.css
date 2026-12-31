@@ -34,6 +34,10 @@
   }
 }
 
+/* Entrada de los productos y las secciones al bajar (lib/useAsoma.js). */
+.por-asomar { opacity: 0; transform: translateX(-38px) translateY(14px) scale(.96); }
+.por-asomar.asomado { opacity: 1; transform: none; transition: opacity .6s ease-out, transform .75s cubic-bezier(.2, .9, .3, 1.15); }
+
 @layer components {
   .btn-arena {
     @apply bg-arena text-dark-900 font-semibold px-6 py-3 rounded-full
