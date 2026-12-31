@@ -61,8 +61,10 @@ jobs:
           adb shell am start -W -n com.pxec.aurapoty/.MainActivity
           npm install --no-save playwright-core
           timeout 480 node pruebas/apk.mjs
-          timeout 840 node pruebas/apk-sincronizar.mjs || { tail -20 /tmp/php.log; exit 1; }
-          timeout 480 bash pruebas/apk-final.sh
+          mal=0
+          timeout 840 node pruebas/apk-sincronizar.mjs || { tail -20 /tmp/php.log; mal=1; }
+          timeout 480 bash pruebas/apk-final.sh || mal=1
+          exit $mal
       - name: Capturas en el registro
         if: always()
         run: |
