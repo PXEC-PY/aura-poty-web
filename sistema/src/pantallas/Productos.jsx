@@ -1,4 +1,4 @@
-import { Camera, History, Pencil, Plus, Tag, X } from 'lucide-react'
+import { Camera, History, Pencil, Plus, X, Zap } from 'lucide-react'
 import { hexDe, problema, tipoDe, TIPOS } from '../datos/opciones.js'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -20,10 +20,10 @@ const ORDEN = {
   vendidos: ['Más vendidos', (a, b) => b.vendidos - a.vendidos],
 }
 
-export default function Productos({ nuevo, ver }) {
+export default function Productos({ nuevo, ver, relampago }) {
   const puede = usePuedeCargar()
   const rol = useApp((s) => s.rol)
-  const [ofertas, setOfertas] = useState(false)
+  const [ofertas, setOfertas] = useState(!!relampago)
   const productos = useApp((s) => s.productos)
   const [texto, setTexto] = useState('')
   const [categoria, setCategoria] = useState('Todos')
@@ -38,7 +38,7 @@ export default function Productos({ nuevo, ver }) {
       <header className="flex items-center justify-between gap-3 mb-4">
         <h1 className="titulo">Productos</h1>
         <div className="flex flex-wrap justify-end gap-2">
-          {ES_WEB && rol === 'admin' && <button type="button" className="boton-claro" onClick={() => setOfertas(true)}><Tag size={20} /> Ofertas</button>}
+          {ES_WEB && rol === 'admin' && <button type="button" className="boton-claro" onClick={() => setOfertas(true)}><Zap size={20} /> Ofertas relámpago</button>}
           {puede && <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>}
         </div>
       </header>

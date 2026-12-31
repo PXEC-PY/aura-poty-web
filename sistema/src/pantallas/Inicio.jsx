@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { BotonSincronizar, useConexion } from '../App.jsx'
 import { avisos } from '../datos/nucleo.js'
@@ -6,9 +6,11 @@ import { useApp } from '../estado.js'
 import { gs, MESES, periodoMes } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Foto, Vacio } from '../piezas/basicas.jsx'
+import { MINIMO, seVen } from '../datos/relampago.js'
+import { useOfertas } from './Ofertas.jsx'
 
 export default function Inicio() {
-  const { nucleo, productos, ferias, ir, sincronizando } = useApp()
+  const { nucleo, rol, productos, ferias, ir, sincronizando } = useApp()
   const hayInternet = useConexion()
   const hoy = new Date()
   const [mes, setMes] = useState([hoy.getFullYear(), hoy.getMonth()])
@@ -45,6 +47,7 @@ export default function Inicio() {
         </div>
         {hayInternet && <BotonSincronizar />}
       </header>
+      {ES_WEB && rol === 'admin' && <PocasOfertas />}
       {d && (
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
           <Dato t="Ventas" n={d.ventas} sub={`${d.unidades} ${d.unidades === 1 ? 'producto' : 'productos'}`} />
@@ -71,6 +74,20 @@ export default function Inicio() {
         </section>
       </div>
     </>
+  )
+}
+
+// Avisa a la dueña cuando quedan pocas ofertas relámpago en la web.
+function PocasOfertas() {
+  const { productos, ir } = useApp()
+  const { datos } = useOfertas()
+  if (!datos) return null
+  const hay = seVen(datos.ofertas, productos).length
+  if (hay >= MINIMO) return null
+  return (
+    <button type="button" className="w-full text-left tarjeta p-4 mb-4 flex items-center gap-3 border-2 !border-gold" onClick={() => ir('productos', { relampago: true })}>
+      <Zap className="text-gold-tinta shrink-0" /><span className="flex-1"><strong className="block">{hay === 0 ? 'No hay ofertas relámpago en la web' : hay === 1 ? 'Queda 1 oferta relámpago en la web' : `Quedan ${hay} ofertas relámpago en la web`}</strong>Ya preparamos las próximas, solo falta tu OK.</span><ChevronRight className="shrink-0" />
+    </button>
   )
 }
 

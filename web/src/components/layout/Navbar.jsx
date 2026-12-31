@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ShoppingCart, Menu, X, Sparkles, Heart, Clock, Search, Zap, MessageCircle } from 'lucide-react'
 import { useCartStore } from '../../store/useCartStore'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
+import { useProductsStore } from '../../store/useProductsStore'
 import { WHATSAPP } from '../../lib/constants'
 import FavoritesPanel from '../ui/FavoritesPanel'
 import RecentlyViewedPanel from '../ui/RecentlyViewedPanel'
@@ -14,6 +15,7 @@ export default function Navbar() {
   const [showRecent, setShowRecent] = useState(false)
   const location = useLocation()
   const count = useCartStore(s => s.count())
+  const hayOfertas = useProductsStore(s => s.offers.length > 0)
   const favCount = useFavoritesStore(s => s.count())
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function Navbar() {
   const links = [
     { to: '/', label: 'Inicio' },
     { to: '/catalogo', label: 'Catálogo' },
-    { to: '/ofertas', label: 'Ofertas' },
+    ...(hayOfertas ? [{ to: '/ofertas', label: 'Ofertas' }] : []),
     { to: '/combo', label: 'Creá tu Combo' },
   ]
 

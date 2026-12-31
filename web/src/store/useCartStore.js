@@ -63,12 +63,12 @@ export const useCartStore = create(
       },
 
       // Precio y stock de hoy para lo que ya estaba en el carrito.
-      refresh: (products, offers) => {
-        const now = new Map([...products, ...offers.map(o => ({ ...o, price: o.sale_price }))].map(p => [p.id, p]))
+      refresh: (products) => {
+        const now = new Map(products.map(p => [p.id, p]))
         const left = new Map()
         let changed = false
         const items = get().items.flatMap(i => {
-          const p = now.get(i.id)
+          const p = now.get(i.product_id || i.id)
           const free = p ? left.get(sameStock(p)) ?? p.stock : 0
           const quantity = Math.min(i.quantity, free)
           if (!p || quantity < 1) { changed = true; return [] }

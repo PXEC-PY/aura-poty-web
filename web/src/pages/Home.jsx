@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, MessageCircle, Package, Search, ShoppingBag, Sparkles, Truck } from 'lucide-react'
+import { ArrowRight, ChevronDown, MessageCircle, Package, Search, ShoppingBag, Sparkles, Truck, Zap } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
+import Cuenta from '../components/ui/Cuenta'
 import LoadError from '../components/ui/LoadError'
 import { CATEGORIES, rutaCategoria, TEXTOS, WHATSAPP } from '../lib/constants'
 import { destacados, paraGrilla, recorteDe, zonaDe, ZONAS } from '../lib/portada'
+import { condiciones } from '../lib/envio'
 import { useAsoma } from '../lib/useAsoma'
 import { useTitulo } from '../lib/useTitulo'
 import { useProductsStore } from '../store/useProductsStore'
@@ -36,10 +38,10 @@ function Banda({ to, foto, titulo, desc, accion, i = 0, pos = '50% 50%', ancha }
 const FOTOS = { labios: '50% 40%', ojos: '50% 45%', rostro: '50% 40%', piel: '50% 60%' }
 
 export default function Home() {
-  const { products, status } = useProductsStore()
+  const { products, offers, envio, status } = useProductsStore()
   const navigate = useNavigate()
   const [buscar, setBuscar] = useState('')
-  const fila = useAsoma(), secciones = useAsoma(), combo = useAsoma()
+  const fila = useAsoma(), relampago = useAsoma(), secciones = useAsoma(), combo = useAsoma()
   useTitulo(TEXTOS.inicio.titulo, '/')
 
   const arriba = useMemo(() => destacados(products), [products])
@@ -88,6 +90,30 @@ export default function Home() {
           </p>
         )}
       </section>
+
+      {offers.length > 0 && (
+        <section ref={relampago} aria-label="Ofertas relámpago" className={`relative ${ANCHO} pt-20 md:pt-28`}>
+          <div className="flex items-end justify-between gap-4 mb-7">
+            <div><h2 className={`${H2} flex items-center gap-3`}><Zap className="text-arena fill-current shrink-0" /> Ofertas relámpago</h2><p className="text-white/75 mt-2">Por pocos días, hasta agotar stock.</p></div>
+            {offers.length > 4 && <Link to="/ofertas" className="text-arena hover:text-arena-light text-sm font-medium inline-flex items-center gap-1.5 shrink-0 pb-1">Ver todas <ArrowRight size={15} /></Link>}
+          </div>
+          <div className={`grid grid-cols-2 ${offers.length === 3 ? 'md:grid-cols-3' : 'lg:grid-cols-4'} gap-3 md:gap-5`}>
+            {offers.slice(0, 4).map((o, i) => (
+              <Link key={o.id} to={o.url} style={{ '--i': i }} className="asoma group rounded-3xl overflow-hidden bg-dark-700 border border-arena/30 hover:border-arena transition-colors flex flex-col">
+                <div className="foto relative aspect-square overflow-hidden">
+                  <img src={o.image_url} alt={o.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <span className="absolute top-3 left-3 bg-arena text-dark-900 text-sm font-bold px-3 py-1 rounded-full">-{Math.round((1 - o.sale_price / o.price) * 100)}%</span>
+                </div>
+                <div className="p-3.5 sm:p-5 flex flex-col flex-1">
+                  <h3 className="text-white text-sm sm:text-base leading-snug line-clamp-2">{o.name}</h3>
+                  <p className="mt-2 mb-4 flex flex-wrap items-baseline gap-x-2"><strong className="text-arena text-lg sm:text-xl font-semibold">Gs. {o.sale_price.toLocaleString('es-PY')}</strong><s className="text-white/60 text-sm">Gs. {o.price.toLocaleString('es-PY')}</s></p>
+                  {o.ends_at && <div className="mt-auto"><Cuenta hasta={o.ends_at} /></div>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {(status === 'loading' || arriba.length > 0) && (
         <section ref={fila} aria-label="Productos en stock" className={`relative ${ANCHO} pt-20 md:pt-28`}>
@@ -145,7 +171,7 @@ export default function Home() {
             </li>
           ))}
         </ol>
-        <p className="mt-9 text-white/75 flex items-start gap-3"><Truck size={22} className="text-arena shrink-0" /> Enviamos a todo el país. El costo y el día de entrega los coordinamos según tu ciudad.</p>
+        <p className="mt-9 text-white/75 flex items-start gap-3"><Truck size={22} className="text-arena shrink-0" /> {envio && `Delivery gratis ${condiciones(envio)}, en ${envio.ciudades}. `}Enviamos a todo el país. El costo y el día de entrega los coordinamos según tu ciudad.</p>
       </section>
 
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-20 md:pt-28">

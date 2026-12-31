@@ -43,7 +43,7 @@ function Countdown({ endsAt, onExpire }) {
 
   return (
     <div className={`flex items-center gap-1.5 ${urgent ? 'text-red-400' : 'text-arena-light'}`}>
-      <Clock size={11} className={urgent ? 'animate-pulse' : ''} />
+      <Clock size={11} />
       <span className="font-mono font-bold text-xs tabular-nums">
         {h > 0 ? `${String(h).padStart(2, '0')}:` : ''}
         {String(m).padStart(2, '0')}:{String(s).padStart(2, '0')}
@@ -94,7 +94,7 @@ function FlashCard({ item, onExpire, onOpen }) {
         )}
 
         {!isExpired && discount && (
-          <div className="absolute top-2.5 right-2.5 bg-red-600 text-white text-xs font-black px-2 py-1 rounded-lg shadow-lg">
+          <div className="absolute top-2.5 right-2.5 bg-dark-900/85 text-arena text-xs font-bold px-2 py-1 rounded-lg shadow-lg">
             -{discount}%
           </div>
         )}
@@ -216,7 +216,7 @@ export default function FlashSales() {
           </div>
 
           <p className="text-nude/55 mt-4 max-w-lg text-sm leading-relaxed">
-            Descuentos explosivos por tiempo limitado. El cronómetro no para — ¡aprovechá antes de que se acabe!
+            Precios rebajados por pocos días, hasta agotar stock.
           </p>
 
           {!loading && activeItems.length > 0 && (
@@ -345,14 +345,7 @@ export default function FlashSales() {
       )}
       {selectedFlash && (
         <ProductDetailModal
-          product={{
-            ...selectedFlash,
-            price: selectedFlash.sale_price ?? selectedFlash.price,
-            description: selectedFlash.description ||
-              (selectedFlash.sale_price
-                ? `Precio original: Gs. ${Number(selectedFlash.price).toLocaleString('es-PY')} · Ahorrás ${Math.round((1 - selectedFlash.sale_price / selectedFlash.price) * 100)}%`
-                : undefined),
-          }}
+          product={allProducts.find(p => p.id === selectedFlash.id) || { ...selectedFlash, price: selectedFlash.sale_price }}
           onClose={() => setSelectedFlash(null)}
         />
       )}

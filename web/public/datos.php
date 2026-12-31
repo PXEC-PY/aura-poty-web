@@ -14,8 +14,14 @@ try {
         if (!$p || $o['precio'] >= $p['price'] || !$p['stock']) continue;
         $ofertas[] = ['id' => 'oferta-' . $o['id'], 'product_id' => $p['id'], 'sale_price' => (int) $o['precio'], 'ends_at' => $o['termina_en'], 'is_active' => true] + $p;
     }
+    // Delivery gratis: solo si un administrador lo activó en el sistema.
+    $envio = null;
+    try {
+        $e = json_decode((string) consulta("SELECT valor FROM ajustes_web WHERE negocio_id = ? AND clave = 'envio'", [$n])->fetchColumn(), true);
+        if ($e['activo'] ?? false) $envio = ['desde' => (int) $e['desde'], 'cosmeticos' => (int) $e['cosmeticos'], 'ciudades' => (string) $e['ciudades']];
+    } catch (PDOException) { /* El sistema todavía no tiene esa tabla. */ }
     header('Cache-Control: public, max-age=60');
-    echo json_encode(['productos' => array_values($productos), 'ofertas' => $ofertas], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode(['productos' => array_values($productos), 'ofertas' => $ofertas, 'envio' => $envio], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {
     error_log('Aura Poty, web: ' . $e);
     http_response_code(503);

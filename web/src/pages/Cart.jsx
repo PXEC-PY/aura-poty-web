@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
-import { Trash2, Plus, Minus, ShoppingCart, MessageCircle, ArrowLeft } from 'lucide-react'
+import { Trash2, Truck, Plus, Minus, ShoppingCart, MessageCircle, ArrowLeft } from 'lucide-react'
 import { useTitulo } from '../lib/useTitulo'
 import toast from 'react-hot-toast'
 import { useCartStore } from '../store/useCartStore'
+import { useProductsStore } from '../store/useProductsStore'
+import { estadoEnvio } from '../lib/envio'
 
 const getKey = (item) => item.cartKey || String(item.id)
 
@@ -15,6 +17,8 @@ export default function Cart() {
   const clearCart = useCartStore(s => s.clearCart)
   const container = useCartStore(s => s.container)
   const changed = useCartStore(s => s.changed)
+  const envio = useProductsStore(s => s.envio)
+  const delivery = estadoEnvio(envio, items)
 
   const whatsappText = () => {
     const lines = items.map(i => {
@@ -25,7 +29,7 @@ export default function Cart() {
     const containerLine = container
       ? `\n• ${container.label} — ${container.price > 0 ? `Gs. ${container.price.toLocaleString('es-PY')}` : 'Gratis'}`
       : ''
-    const text = `Hola Aura Poty! Quiero hacer un pedido:\n\n${lines.join('\n')}${containerLine}\n\nTotal: Gs. ${total.toLocaleString('es-PY')}`
+    const text = `Hola Aura Poty! Quiero hacer un pedido:\n\n${lines.join('\n')}${containerLine}\n\nTotal: Gs. ${total.toLocaleString('es-PY')}${delivery?.gratis ? `\nDelivery gratis en ${envio.ciudades}` : ''}`
     return encodeURIComponent(text)
   }
 
@@ -181,6 +185,13 @@ export default function Cart() {
                   </span>
                 </div>
               </div>
+
+              {delivery && (
+                <div className="mb-6 text-sm" role="status">
+                  <p className="text-white flex gap-2"><Truck size={18} className="text-arena shrink-0" /><span>{delivery.gratis ? <><strong className="text-arena">Tenés delivery gratis</strong> en {envio.ciudades}.</> : <>Te falta {delivery.falta} para el delivery gratis en {envio.ciudades}.</>}</span></p>
+                  <div className="h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden"><div className="h-full rounded-full bg-arena transition-[width] duration-500" style={{ width: `${Math.min(1, delivery.parte) * 100}%` }} /></div>
+                </div>
+              )}
 
               <a
                 href={`https://wa.me/595994442400?text=${whatsappText()}`}

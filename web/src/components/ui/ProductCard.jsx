@@ -32,6 +32,8 @@ export default function ProductCard({ product }) {
 
   const handleAddToCart = (e) => {
     e.stopPropagation()
+    // La portada muestra todos juntos: para elegir cuál, se abre el producto.
+    if (variants.length && !selectedVariant && !product.main_option) return setShowDetail(true)
     if (!addItem(product, selectedVariant)) return toast.error('No queda más stock de este producto')
     const label = selectedVariant?.title || selectedVariant?.color_name
     toast.success(`${product.name}${label ? ` — ${label}` : ''} agregado`, {
@@ -72,6 +74,7 @@ export default function ProductCard({ product }) {
               {soldOut ? 'Agotado' : product.stock === 1 ? 'Queda 1' : `Quedan ${product.stock}`}
             </span>
           )}
+          {product.normal_price && <span className="absolute bottom-2.5 left-2.5 text-xs font-bold px-2.5 py-1 rounded-full bg-arena text-dark-900">-{Math.round((1 - product.price / product.normal_price) * 100)}%</span>}
           <button
             onClick={(e) => { e.stopPropagation(); toggleFavorite(product) }}
             className={`absolute bottom-2 right-2 p-2.5 rounded-full backdrop-blur-sm border transition-all duration-200 active:scale-95 ${
@@ -146,6 +149,7 @@ export default function ProductCard({ product }) {
           <div className="flex items-center justify-between gap-2 mt-auto pt-1">
             <span className="text-arena font-bold text-base sm:text-lg leading-none">
               Gs. {product.price?.toLocaleString('es-PY')}
+              {product.normal_price && <s className="block text-white/60 text-xs font-normal mt-1.5">Gs. {product.normal_price.toLocaleString('es-PY')}</s>}
             </span>
           </div>
 

@@ -196,6 +196,8 @@ try {
         'GET ofertas' => ofertas(),
         'POST oferta_guardar' => oferta_guardar(),
         'POST oferta_sacar' => oferta_sacar(),
+        'POST oferta_no' => oferta_no(),
+        'POST envio_guardar' => envio_guardar(),
         'POST enviar' => (function () {
             $s = sesion_que_carga();
             $lote = cuerpo();

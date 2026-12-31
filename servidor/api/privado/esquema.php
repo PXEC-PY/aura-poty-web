@@ -84,4 +84,8 @@ return [
         id $id NOT NULL, $neg, producto_id $id NOT NULL, precio BIGINT NOT NULL, termina_en $instante,
         creado_en DATETIME NOT NULL, PRIMARY KEY (negocio_id, id), UNIQUE (negocio_id, producto_id),
         FOREIGN KEY (negocio_id, producto_id) REFERENCES productos (negocio_id, id) $fin",
+
+    // Lo que la dueña ajusta para la web: 'envio' (delivery gratis) y 'ofertas_no' (sugerencias rechazadas).
+    "CREATE TABLE IF NOT EXISTS ajustes_web (
+        $neg, clave VARCHAR(40) NOT NULL, valor TEXT NOT NULL, PRIMARY KEY (negocio_id, clave) $fin",
 ];
