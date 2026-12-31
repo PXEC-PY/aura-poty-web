@@ -1,0 +1,92 @@
+// En un Android simulado, contra un servidor de prueba en esta misma máquina: conectar, bajar productos y fotos,
+// feria sin internet, cierre de golpe, cortes al sincronizar. Lo corre .github/workflows/probar-apk.yml.
+import { _android } from 'playwright-core'
+import { execSync } from 'node:child_process'
+import http from 'node:http'
+import { mkdirSync, readFileSync } from 'node:fs'
+mkdirSync('capturas', { recursive: true })
+const API = 'http://localhost:8090/api/'
+const sh = (c) => execSync(`adb ${c}`, { maxBuffer: 5e7, timeout: 120000 }).toString()
+const cap = (t) => execSync(`adb exec-out screencap -p > capturas/s-${t}.png`)
+const W = (ms) => new Promise((r) => setTimeout(r, ms))
+const sql = (q) => execSync(`mysql -uaura -pprueba-local -h127.0.0.1 -N aura -e "${q}" 2>/dev/null`).toString().trim().replace(/\s+/g, ' ')
+const igual = (que, a, b) => { if (String(a) !== String(b)) throw new Error(`${que}: dio ${a}, tenía que dar ${b}`); console.log('ok', que, a) }
+
+// Intermediario entre la tablet y el servidor, para cortar cuando haga falta.
+let modo = 'normal', envios = 0
+http.createServer((q, s) => {
+  const partes = []
+  q.on('data', (d) => partes.push(d)).on('end', () => {
+    const r = http.request({ host: 'localhost', port: 8090, path: q.url, method: q.method, headers: q.headers }, (x) => {
+      const o = []
+      x.on('data', (d) => o.push(d)).on('end', () => {
+        if (q.url.includes('r=enviar') && q.method === 'POST') {
+          envios++
+          if (modo === 'cortar') { modo = 'normal'; return s.destroy() } // el servidor guardó, la respuesta no llega
+          if (modo === 'colgar') return // nunca contesta
+        }
+        s.writeHead(x.statusCode, x.headers); s.end(Buffer.concat(o))
+      })
+    })
+    r.on('error', () => s.destroy()); r.end(Buffer.concat(partes))
+  })
+}).listen(8099)
+
+const pedir = (r, b, t) => fetch(`${API}?r=${r}`, { method: 'POST', headers: { ...(t && { 'X-Aura-Token': t }) }, body: b }).then((x) => x.json())
+const { token } = await pedir('entrar', JSON.stringify({ usuario: 'prueba', clave: 'clave-larga-1', tipo: 'consulta', aparato: 'carga' }))
+const ya = new Date().toISOString(), productos = [], movimientos_stock = []
+for (let i = 1; i <= 9; i++) {
+  const imagen = `fotos/${crypto.randomUUID()}.webp`, id = crypto.randomUUID()
+  await pedir(`foto&ruta=${imagen}`, readFileSync(`public/demo/p${i}.webp`), token)
+  productos.push({ id, nombre: `Producto ${i}`, marca: 'Marca', descripcion: '', precio: i * 10000, costo: i * 6000, categoria: 'Maquillaje', genero: 'unisex', emoji: '✨', imagen, colores: '[]', activo: 1, stock_minimo: 1, creado_en: ya, actualizado_en: ya })
+  movimientos_stock.push({ id: crypto.randomUUID(), producto_id: id, cantidad: 10, tipo: 'inicial', motivo: null, venta_id: null, creado_en: ya })
+}
+await pedir('enviar', JSON.stringify({ productos, movimientos_stock }), token)
+
+let a, p
+async function abrir() {
+  await a?.close().catch(() => {})
+  sh('shell am force-stop com.pxec.aurapoty'); await W(1500); sh('shell am start -n com.pxec.aurapoty/.MainActivity'); await W(9000)
+  ;[a] = await _android.devices()
+  p = await (await a.webView({ pkg: 'com.pxec.aurapoty' }, { timeout: 120000 })).page()
+  p.setDefaultTimeout(30000); p.on('pageerror', (e) => { console.log('ERR', e.message); process.exitCode = 1 })
+}
+const B = (t, exact = true) => p.getByRole('button', { name: t, exact })
+const ir = (t) => p.getByRole('navigation').getByRole('button', { name: t }).click()
+const vendidos = (n) => p.waitForFunction((n) => document.querySelector('[data-prueba="vendidos"]')?.innerText === String(n), n)
+const internet = (si) => { sh(`shell cmd connectivity airplane-mode ${si ? 'disable' : 'enable'}`); si ? sh('reverse tcp:8090 tcp:8099') : execSync('adb reverse --remove-all') }
+setTimeout(() => { console.log('FALLA: tardó demasiado'); cap('falla'); process.exit(1) }, 540000).unref()
+try {
+  sh('shell pm clear com.pxec.aurapoty'); internet(true); await abrir()
+  await ir('Ajustes'); await B('Conectar').first().click()
+  await p.getByLabel('Dirección del servidor').fill('localhost:8090'); await p.getByLabel('Usuario').fill('prueba'); await p.getByLabel('Contraseña').fill('clave-larga-1'); await B('Entrar').click()
+  await p.getByText('Listo, quedó sincronizado').waitFor(); await B('Cerrar').click()
+  await ir('Productos'); await p.getByText('Producto 9').first().waitFor(); await W(1500); cap('productos')
+  igual('fotos bajadas', await p.locator('main img').evaluateAll((l) => l.filter((i) => i.naturalWidth > 0).length), 9)
+
+  internet(false); await W(3000)
+  await ir('Ferias'); await B('Nueva feria').click(); await p.getByLabel('Nombre de la feria').fill('Feria en Android'); await p.getByLabel('Stand o mesa').fill('50000'); await B('Empezar la feria').click()
+  let total = 0
+  const vender = async (n, i) => { await p.getByRole('button', { name: new RegExp(`Producto ${i}`) }).first().click(); await B(n % 2 ? 'Efectivo' : 'Transferencia').click(); await B('Vendido').click(); await vendidos(n); total += i * 10000 }
+  for (let n = 1; n <= 6; n++) await vender(n, n)
+  await abrir(); await vendidos(6); console.log('ok tras cerrar de golpe siguen las 6 ventas')
+  await vender(7, 7)
+  await B('Borrar').first().click(); await B('Sí, borrar').click(); await vendidos(6); total -= 70000
+  await W(1000); cap('feria')
+  await B('Terminar feria').click(); await B('Sí, terminar').click(); await B('Terminar la feria').click(); await B('Guardar').click()
+  await p.getByText('Al llegar a tu casa').waitFor(); await W(500); cap('aviso'); await B('Entendido').click()
+  await ir('Inicio'); await p.getByText('solo en esta tablet').waitFor()
+  await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('No se pudo terminar').waitFor(); await B('Más tarde').click(); console.log('ok sin internet avisa y no pierde nada')
+
+  internet(true); await W(8000); modo = 'cortar'
+  await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('No se pudo terminar').waitFor(); cap('corte'); console.log('ok se cortó a la mitad')
+  modo = 'colgar'; envios = 0; await B('Probar de nuevo').click(); while (!envios) await W(200)
+  await abrir(); modo = 'normal'; await p.getByText('solo en esta tablet').waitFor(); console.log('ok cerrada a mitad de sincronizar: sigue pendiente')
+  await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Listo, quedó sincronizado').waitFor(); await W(500); cap('listo'); await B('Cerrar').click()
+  igual('avisos de pendientes', await p.getByText('solo en esta tablet').count(), 0)
+  igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `7 1 ${total}`)
+  igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 84)
+  igual('feria en el servidor', sql('SELECT estado, COUNT(*) FROM ferias GROUP BY estado'), 'cerrada 1')
+  console.log('TODO BIEN')
+} catch (e) { console.log('FALLA', e.message.slice(0, 900)); cap('falla'); process.exitCode = 1 }
+process.exit()

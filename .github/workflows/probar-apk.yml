@@ -10,7 +10,7 @@ permissions:
 jobs:
   probar:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       ANDROID_AVD_HOME: /home/runner/.android/avd
     defaults:
@@ -35,10 +35,22 @@ jobs:
           mkdir -p $ANDROID_AVD_HOME
           echo no | $S/avdmanager create avd -n tab -k "system-images;android-35;google_apis;x86_64" -d pixel_tablet
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-      - run: ./gradlew assembleDebug --console=plain
-        working-directory: sistema/android
+      - name: Servidor de prueba (vacío, solo en esta máquina)
+        run: |
+          sudo systemctl start mysql
+          sudo mysql -uroot -proot -e "CREATE DATABASE aura CHARACTER SET utf8mb4; CREATE USER 'aura'@'%' IDENTIFIED BY 'prueba-local'; GRANT ALL ON aura.* TO 'aura'@'%'"
+          cp -r ../servidor /tmp/servidor
+          printf "<?php\nreturn 'AAAA-BBBB-CCCC';\n" > /tmp/servidor/api/privado/codigo.php
+          PHP_CLI_SERVER_WORKERS=6 nohup php -S 0.0.0.0:8090 -t /tmp/servidor > /tmp/php.log 2>&1 &
+          sleep 2
+          curl -s http://localhost:8090/instalar.php -d codigo=AAAA-BBBB-CCCC -d db_host=127.0.0.1 -d db_base=aura -d db_usuario=aura -d db_clave=prueba-local -d 'negocio=Aura Poty' -d usuario=prueba -d clave=clave-larga-1 | grep -E '<h1>|error"'
+      - name: Compilar (la final, con una firma descartable)
+        run: |
+          keytool -genkeypair -keystore /tmp/f.jks -storepass descartable -keypass descartable -alias aura -keyalg RSA -dname CN=prueba -validity 2
+          cd android && AURA_FIRMA=/tmp/f.jks AURA_FIRMA_CLAVE=descartable ./gradlew assembleDebug assembleRelease --console=plain
+          unzip -p app/build/outputs/apk/release/app-release.apk 'classes*.dex' | sha256sum
       - name: Probar
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           mkdir -p capturas
           trap 'timeout 30 adb logcat -d > capturas/registro.txt; grep -E "Capacitor|AndroidRuntime|FATAL" capturas/registro.txt | tail -40; tail -15 emulador.log; timeout 30 adb emu kill' EXIT
@@ -49,6 +61,8 @@ jobs:
           adb shell am start -W -n com.pxec.aurapoty/.MainActivity
           npm install --no-save playwright-core
           timeout 480 node pruebas/apk.mjs
+          timeout 600 node pruebas/apk-sincronizar.mjs || { tail -20 /tmp/php.log; exit 1; }
+          timeout 480 bash pruebas/apk-final.sh
       - name: Capturas en el registro
         if: always()
         run: |
