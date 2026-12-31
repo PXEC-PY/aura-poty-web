@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
@@ -9,6 +9,13 @@ import ComboCreator from './pages/ComboCreator'
 import Cart from './pages/Cart'
 import FlashSales from './pages/FlashSales'
 import { useProductsStore } from './store/useProductsStore'
+
+// Cada página empieza arriba. Los filtros del catálogo no mueven la pantalla.
+function Arriba() {
+  const pagina = useLocation().pathname.split('/')[1]
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pagina])
+  return null
+}
 
 function PublicLayout({ children }) {
   return (
@@ -31,10 +38,13 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <Arriba />
       <Toaster position="top-right" />
       <Routes>
         <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
         <Route path="/catalogo" element={<PublicLayout><Catalog /></PublicLayout>} />
+        <Route path="/catalogo/:categoria" element={<PublicLayout><Catalog /></PublicLayout>} />
+        <Route path="/producto/:producto" element={<PublicLayout><Catalog /></PublicLayout>} />
         <Route path="/ofertas" element={<PublicLayout><FlashSales /></PublicLayout>} />
         <Route path="/combo" element={<PublicLayout><ComboCreator /></PublicLayout>} />
         <Route path="/carrito" element={<PublicLayout><Cart /></PublicLayout>} />

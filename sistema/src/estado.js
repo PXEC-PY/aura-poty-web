@@ -7,6 +7,7 @@ import { ES_WEB } from './modo.js'
 
 export const useApp = create((set, get) => ({
   db: null, nucleo: null, sinc: null, conexion: null, sincronizando: false, negocio: null, productos: [], ferias: [], pendientes: 0,
+  avance: null, // Cómo va la sincronización de la tablet: parte (0 a 1), texto, error o listo.
   rol: null, porMandar: false, // Solo en la web: un administrador carga productos y stock, los demás consultan.
   pantalla: { nombre: 'inicio' },
   ir: (nombre, extra = {}) => { set({ pantalla: { nombre, ...extra } }); window.scrollTo(0, 0) },
@@ -25,16 +26,20 @@ export const useApp = create((set, get) => ({
   },
   sincronizar: async ({ callado = false } = {}) => {
     if (get().sincronizando) return
-    set({ sincronizando: true })
+    const mandadas = get().pendientes
+    set({ sincronizando: true, avance: ES_WEB ? null : { parte: 0, texto: 'Conectando…', desde: Date.now() } })
     try {
       if (ES_WEB) {
         const c = await get().sinc.conexion()
         if (c?.token) set({ rol: (await llamar(c.url, 'yo', { token: c.token }).catch((e) => { if (e.estado !== 401) throw e }))?.rol ?? null })
       }
-      await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar })
-      if (!callado) toast.success(ES_WEB ? 'Datos al día' : 'Todo sincronizado')
+      await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
+      if (!callado && ES_WEB) toast.success('Datos al día')
+      const quedan = !ES_WEB && await get().sinc.hayPendientes()
+      if (!ES_WEB) set({ avance: { parte: 1, listo: true, mandadas, quedan } })
     } catch (e) {
-      toast.error(e.message, { duration: 6000 })
+      if (ES_WEB) toast.error(e.message, { duration: 6000 })
+      else set({ avance: { ...get().avance, error: e.message } })
     }
     await get().recargar()
     set({ sincronizando: false })

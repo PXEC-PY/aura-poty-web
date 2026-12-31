@@ -1,3 +1,5 @@
+import { useTitulo } from '../lib/useTitulo'
+import { TEXTOS } from '../lib/constants'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Zap, Clock, ShoppingCart, Flame, ChevronLeft, ChevronRight } from 'lucide-react'
 import LoadError from '../components/ui/LoadError'
@@ -148,6 +150,7 @@ function FlashCard({ item, onExpire, onOpen }) {
 }
 
 export default function FlashSales() {
+  useTitulo(TEXTOS.ofertas.titulo)
   const offers = useProductsStore(s => s.offers)
   const status = useProductsStore(s => s.status)
   const loading = status === 'loading'

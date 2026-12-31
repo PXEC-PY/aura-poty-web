@@ -112,6 +112,12 @@ describe.skipIf(!url)('con servidor', () => {
     for (const lote of [{ negocios: [{ nombre: 'x' }] }, { ventas: [{}] }, { ferias: [{}] }, { movimientos_stock: [{ ...m, tipo: 'venta' }] }, { movimientos_stock: [{ ...m, venta_id: nuevoId() }] }]) {
       await expect(llamar(url, 'enviar', { token: t, cuerpo: lote })).rejects.toThrow('solo se cargan productos')
     }
+    await db.n.guardarProducto({ ...(await db.n.productos()).find((p) => p.id === id), costo: 30000 })
+    await db.n.cargarMercaderia(id, 2)
+    await db.sinc.sincronizar()
+    await db.sinc.sincronizar()
+    const { registro } = await llamar(url, 'administrar', { token: t })
+    for (const que of ['Cargó Desde la web', 'Costo de Desde la web: de 0 a 30000', 'Stock de Desde la web: +2']) expect(registro.filter((r) => r.que === que)).toHaveLength(1)
     const oferta = (x) => llamar(url, 'oferta_guardar', { token: t, cuerpo: { producto_id: id, precio: 40000, termina_en: null, ...x } })
     await expect(oferta({ precio: 50000 })).rejects.toThrow('menor')
     await expect(oferta({ precio: '1' })).rejects.toThrow('menor')
@@ -126,18 +132,47 @@ describe.skipIf(!url)('con servidor', () => {
       const crudo = await (await fetch(`${WEB}datos.php`)).text(), d = JSON.parse(crudo)
       expect(crudo).not.toMatch(/costo|cost|motivo|stock_minimo/)
       const p = d.productos.find((x) => x.id === id)
-      expect(p).toMatchObject({ price: 50000, stock: 4, image_url: `/${ruta}`, variants: [{ color_name: 'Rosa', image_url: `/${delColor}` }] })
-      expect(Object.keys(p).sort()).toEqual(['brand', 'category', 'description', 'emoji', 'gender', 'id', 'image_url', 'name', 'price', 'stock', 'variants'])
+      expect(p).toMatchObject({ price: 50000, stock: 6, image_url: `/${ruta}`, variants: [{ color_name: 'Rosa', image_url: `/${delColor}` }] })
+      expect(Object.keys(p).sort()).toEqual(['brand', 'category', 'description', 'emoji', 'gender', 'id', 'image_url', 'name', 'price', 'stock', 'url', 'variants'])
       expect(d.ofertas).toMatchObject([{ product_id: id, sale_price: 39000, name: 'Desde la web' }])
+      const pagina = await (await fetch(new URL(p.url, WEB))).text()
+      expect(pagina).toContain('<title>Desde la web en Paraguay | Aura Poty</title>')
+      expect(pagina).not.toMatch(/30000|costo/)
+      expect(await (await fetch(`${WEB}sitemap.xml`)).text()).toContain(p.url)
       const ver = async () => [(await fetch(WEB + ruta)).status, (await fetch(WEB + delColor)).status]
       expect(await ver()).toEqual([200, 200])
       await db.n.guardarProducto({ ...(await db.n.productos()).find((x) => x.id === id), activo: false })
       await db.sinc.sincronizar()
       expect(await ver()).toEqual([404, 404])
+      expect((await fetch(new URL(p.url, WEB))).status).toBe(404)
+      expect(await (await fetch(`${WEB}sitemap.xml`)).text()).not.toContain(p.url)
       expect(await (await fetch(`${WEB}datos.php?${Date.now()}`)).text()).not.toContain(id)
     }
     await llamar(url, 'oferta_sacar', { token: t, cuerpo: { id: ofertas[0].id } })
     expect((await llamar(url, 'ofertas', { token: t })).ofertas).toHaveLength(0)
+  })
+  it('durante una feria sin sincronizar, la notebook carga stock y al final todo suma', async () => {
+    const f = await tablet.n.guardarFeria({ nombre: 'Feria corta', fecha: '2026-12-29', estimados: {} })
+    const [p] = await tablet.n.productos()
+    await tablet.n.empezarFeria(f)
+    const vender = () => tablet.n.registrarVenta({ id: nuevoId(), feriaId: f, items: [{ productoId: p.id, cantidad: 1, precio: p.precio }], efectivo: p.precio, transferencia: 0 })
+    await vender()
+    await web.n.cargarMercaderia(p.id, 5)
+    await web.sinc.sincronizar()
+    await vender()
+    await tablet.n.terminarFeria(f)
+    // Se corta a la mitad: lo que falta sigue en la tablet, y el avance nunca retrocede.
+    const real = globalThis.fetch
+    globalThis.fetch = async (...a) => { if (String(a[0]).includes('r=novedades')) throw new Error('corte'); return real(...a) }
+    await expect(tablet.sinc.sincronizar()).rejects.toThrow('No se perdió nada')
+    globalThis.fetch = real
+    const partes = []
+    await tablet.sinc.sincronizar({ alAvanzar: (x) => partes.push(x) })
+    expect(partes).toEqual([...partes].sort((a, b) => a - b))
+    expect(await tablet.sinc.hayPendientes()).toBe(false)
+    await web.sinc.sincronizar()
+    for (const a of [tablet, web]) expect((await a.n.productos()).find((x) => x.id === p.id).stock).toBe(p.stock + 3)
+    expect((await web.n.ferias()).find((x) => x.id === f)).toMatchObject({ estado: 'cerrada', unidades: 2 })
   })
   it('rechaza lotes malos enteros', async () => {
     const t = await token(tablet), a = new Date().toISOString(), [p] = await tablet.n.productos()

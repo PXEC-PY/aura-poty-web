@@ -1,15 +1,20 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
 import LoadError from '../components/ui/LoadError'
-import { CATEGORIES as BASE_CATEGORIES } from '../lib/constants'
+import ProductDetailModal from '../components/ui/ProductDetailModal'
+import { CATEGORIES as BASE_CATEGORIES, CATEGORY_META, categoriaDe, rutaCategoria, TEXTOS } from '../lib/constants'
+import { useTitulo } from '../lib/useTitulo'
 import { useProductsStore } from '../store/useProductsStore'
 
 const CATEGORIES = ['Todos', ...BASE_CATEGORIES]
 const GENDERS = ['Todos', 'Femenino', 'Masculino', 'Unisex']
 
+// La categoría y el producto van en la dirección (/catalogo/perfumes, /producto/...), así cada uno se puede compartir y aparece en Google.
 export default function Catalog() {
+  const { categoria, producto } = useParams()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const products = useProductsStore(s => s.products)
   const status = useProductsStore(s => s.status)
@@ -17,15 +22,21 @@ export default function Catalog() {
   const [search, setSearch] = useState('')
   const [showFilters, setShowFilters] = useState(false)
 
-  const activeCategory = searchParams.get('cat') || 'Todos'
+  const activeCategory = categoriaDe(categoria) || BASE_CATEGORIES.find(c => c === searchParams.get('cat')) || 'Todos'
+  const meta = CATEGORY_META[activeCategory] || TEXTOS.catalogo
+  const abierto = producto && products.find(p => p.url === `/producto/${producto}`)
+  useTitulo(abierto ? `${abierto.name}${abierto.brand ? ` ${abierto.brand}` : ''} en Paraguay | Aura Poty` : producto ? null : meta.titulo)
   const activeGender = searchParams.get('gender') || 'Todos'
 
   const setFilter = (key, value) => {
     const params = new URLSearchParams(searchParams)
+    if (key === 'cat') { params.delete('cat'); return navigate({ pathname: value === 'Todos' ? '/catalogo' : rutaCategoria(value), search: params.toString() }, { preventScrollReset: true }) }
     if (value === 'Todos') params.delete(key)
     else params.set(key, value)
     setSearchParams(params)
   }
+
+  const cerrar = useCallback(() => navigate(rutaCategoria(abierto?.category), { replace: true }), [navigate, abierto?.category])
 
   const filtered = products.filter(p => {
     const matchCat = search || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase()
@@ -39,9 +50,9 @@ export default function Catalog() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="mb-10">
-          <p className="text-gold/70 text-xs tracking-widest uppercase mb-2">Descubrí</p>
-          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">Catálogo</h1>
-          <p className="text-white/40 mt-2 text-sm">{status === 'ready' ? `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
+          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">{meta.h1}</h1>
+          <p className="text-white/65 mt-3 max-w-2xl">{meta.intro}</p>
+          <p className="text-white/60 mt-3 text-sm">{status === 'ready' ? `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
         </div>
 
         {/* Search + Filter toggle */}
@@ -77,7 +88,7 @@ export default function Catalog() {
           <div className="bg-dark-700 border border-white/10 rounded-2xl p-5 mb-6 animate-slide-up">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <p className="text-white/50 text-xs uppercase tracking-wider mb-3">Categoria</p>
+                <p className="text-white/50 text-xs uppercase tracking-wider mb-3">Categoría</p>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORIES.map(cat => (
                     <button key={cat} onClick={() => setFilter('cat', cat)}
@@ -92,7 +103,7 @@ export default function Catalog() {
                 </div>
               </div>
               <div>
-                <p className="text-white/50 text-xs uppercase tracking-wider mb-3">Genero</p>
+                <p className="text-white/50 text-xs uppercase tracking-wider mb-3">Género</p>
                 <div className="flex flex-wrap gap-2">
                   {GENDERS.map(g => (
                     <button key={g} onClick={() => setFilter('gender', g)}
@@ -140,10 +151,12 @@ export default function Catalog() {
         ) : (
           <div className="text-center py-20">
             <p className="text-4xl mb-4">🔍</p>
-            <p className="text-white/40">No encontramos productos con esos filtros.</p>
+            <p className="text-white/60">No encontramos productos con esos filtros.</p>
           </div>
         )}
       </div>
+      {producto && status === 'ready' && !abierto && <p role="alert" className="fixed bottom-24 inset-x-4 mx-auto max-w-md z-50 text-center rounded-xl bg-dark-600 border border-gold/40 text-white p-4">Ese producto ya no está disponible.</p>}
+      {abierto && <ProductDetailModal key={abierto.id} product={abierto} onClose={cerrar} />}
     </div>
   )
 }

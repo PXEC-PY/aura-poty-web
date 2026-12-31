@@ -14,6 +14,13 @@ try {
         header('Cache-Control: no-store');
         exit;
     }
+    // En JPEG, para la vista previa al compartir: no todas las apps muestran WebP.
+    if (isset($_GET['jpg']) && ($img = @imagecreatefromwebp($archivo))) {
+        header('Content-Type: image/jpeg');
+        header('Cache-Control: public, max-age=31536000, immutable');
+        imagejpeg($img, null, 85);
+        exit;
+    }
     header('Content-Type: image/webp');
     header('Content-Length: ' . filesize($archivo));
     header('Cache-Control: public, max-age=31536000, immutable'); // Una foto nueva tiene otro nombre.

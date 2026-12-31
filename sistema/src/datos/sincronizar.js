@@ -118,8 +118,10 @@ export function crearSincronizador(db, negocioId, fotos) {
     return r
   }
 
-  async function mandar(c) {
-    for (const lote of await lotes()) {
+  async function mandar(c, avanzar) {
+    const todos = await lotes()
+    for (const [i, lote] of todos.entries()) {
+      avanzar(i / todos.length)
       const cuerpo = Object.fromEntries(Object.entries(lote).map(([tabla, filas]) => [tabla, filas.map((f) => Object.fromEntries(TABLAS[tabla].map((k) => [k, f[k]])))]))
       await llamar(c.url, 'enviar', { token: c.token, cuerpo })
       await db.transaccion(async (t) => {
@@ -169,20 +171,22 @@ export function crearSincronizador(db, negocioId, fotos) {
   const rutas = async () => [...new Set((await db.consultar('SELECT imagen, colores FROM productos WHERE negocio_id = ?', [N]))
     .flatMap((p) => [p.imagen, ...JSON.parse(p.colores).map((c) => c.imagen)]).filter((x) => x?.startsWith('fotos/')))]
 
-  async function mandarFotos(c) {
+  async function mandarFotos(c, avanzar) {
     const todas = await rutas()
     if (!todas.length) return
     const { rutas: faltan } = await llamar(c.url, 'fotos_que_faltan', { token: c.token, cuerpo: { rutas: todas } })
-    for (const ruta of faltan) {
+    for (const [i, ruta] of faltan.entries()) {
+      avanzar(i / faltan.length)
       const blob = await fotos.leer(ruta)
       if (blob) await llamar(c.url, 'foto', { token: c.token, blob, params: { ruta } })
     }
   }
 
-  async function traerFotos(c) {
-    const cola = await rutas()
+  async function traerFotos(c, avanzar) {
+    const cola = await rutas(), total = cola.length
     const una = async () => {
       for (let ruta; (ruta = cola.shift());) {
+        avanzar(1 - (cola.length + 1) / total)
         if (await fotos.leer(ruta)) continue
         try {
           await fotos.guardar(ruta, await llamar(c.url, 'foto', { token: c.token, params: { ruta } }))
@@ -194,14 +198,21 @@ export function crearSincronizador(db, negocioId, fotos) {
     await Promise.all(Array.from({ length: 5 }, una))
   }
 
-  async function sincronizar({ soloTraer = false, alTraer } = {}) {
+  async function sincronizar({ soloTraer = false, alTraer, alAvanzar = () => {} } = {}) {
     const c = await leerConexion()
     if (!c?.token) throw new ErrorServidor('Hay que entrar con usuario y contraseña.', { estado: 401 })
     try {
-      if (!soloTraer) { await mandar(c); await mandarFotos(c) }
+      // Cada paso ocupa un tramo de la barra.
+      const tramo = (desde, hasta, texto) => { alAvanzar(desde, texto); return (x) => alAvanzar(desde + (hasta - desde) * x, texto) }
+      if (!soloTraer) {
+        await mandar(c, tramo(0.02, 0.45, 'Mandando ventas y ferias…'))
+        await mandarFotos(c, tramo(0.45, 0.65, 'Mandando fotos…'))
+      }
+      const deFotos = tramo(0.65, 0.75, 'Trayendo lo nuevo…')
       await traer(c)
       await alTraer?.() // Los datos ya se pueden mostrar. Las fotos van apareciendo.
-      await traerFotos(c)
+      deFotos(1)
+      await traerFotos(c, tramo(0.75, 1, 'Trayendo fotos…'))
       await db.transaccion((t) => t.ejecutar('UPDATE conexion SET ultima_vez = ? WHERE negocio_id = ?', [new Date().toISOString(), N]))
     } catch (e) {
       if (e.estado === 401) await olvidarToken()

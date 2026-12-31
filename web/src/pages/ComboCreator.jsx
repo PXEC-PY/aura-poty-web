@@ -1,3 +1,4 @@
+import { useTitulo } from '../lib/useTitulo'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DndContext, useDraggable, useDroppable, DragOverlay } from '@dnd-kit/core'
@@ -7,7 +8,7 @@ import { useProductsStore } from '../store/useProductsStore'
 import LoadError from '../components/ui/LoadError'
 import toast from 'react-hot-toast'
 import ProductDetailModal from '../components/ui/ProductDetailModal'
-import { CATEGORIES } from '../lib/constants'
+import { CATEGORIES, TEXTOS } from '../lib/constants'
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024)
@@ -339,6 +340,7 @@ function BigDropZone({ items, onRemoveItem, isMobile }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function ComboCreator() {
+  useTitulo(TEXTOS.combo.titulo)
   const allProducts = useProductsStore(s => s.products)
   const status = useProductsStore(s => s.status)
   const products = allProducts.filter(p => p.stock > 0)
@@ -414,7 +416,7 @@ export default function ComboCreator() {
             <div className="lg:col-span-3">
               <h2 className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
                 <span className="w-6 h-6 rounded-full bg-gold text-dark-900 text-xs font-bold flex items-center justify-center">1</span>
-                Elegis los productos
+                Elegís los productos
                 <span className="text-white/30 text-xs font-normal ml-1">({filteredProducts.length} disponibles)</span>
               </h2>
 
@@ -509,7 +511,7 @@ export default function ComboCreator() {
           <div className="mt-10 animate-slide-up">
             <h2 className="text-white font-semibold text-sm mb-4 flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-gold text-dark-900 text-xs font-bold flex items-center justify-center">3</span>
-              Elegis el contenedor
+              Elegís el contenedor
               <span className="text-white/30 text-xs font-normal">(opcional)</span>
             </h2>
 

@@ -57,7 +57,7 @@ function revisar(string $tabla, mixed $fila): array
 }
 
 /** Guarda un lote de un aparato que vende. Mandarlo dos veces deja lo mismo que mandarlo una. */
-function guardar_lote(string $negocio, array $lote, bool $solo_productos = false): void
+function guardar_lote(string $negocio, array $lote, bool $solo_productos = false, ?callable $anotar = null): void
 {
     if ($solo_productos) {
         // Un administrador desde la web carga productos y stock. Las ventas y las ferias son solo de la tablet.
@@ -68,6 +68,7 @@ function guardar_lote(string $negocio, array $lote, bool $solo_productos = false
     }
     // Un solo envío por vez y por negocio: así los números de "cambio" salen en orden y nadie se saltea uno.
     $cambio = (int) consulta('SELECT ultimo_cambio FROM negocios WHERE negocio_id = ? FOR UPDATE', [$negocio])->fetchColumn();
+    $anotar ??= fn (string $que) => null;
     $ventas = [];
     foreach (TABLAS as $tabla => $columnas) {
         $filas = $lote[$tabla] ?? [];
@@ -80,6 +81,11 @@ function guardar_lote(string $negocio, array $lote, bool $solo_productos = false
             if ($hay) {
                 $nuevo = modificacion($tabla, $hay, $f);
                 if (!$nuevo) continue;
+                if ($tabla === 'productos') {
+                    if ($nuevo['precio'] !== $hay['precio']) $anotar("Precio de {$nuevo['nombre']}: de {$hay['precio']} a {$nuevo['precio']}");
+                    if ($nuevo['costo'] !== $hay['costo']) $anotar("Costo de {$nuevo['nombre']}: de {$hay['costo']} a {$nuevo['costo']}");
+                    if ((int) $nuevo['activo'] !== (int) $hay['activo']) $anotar(($nuevo['activo'] ? 'Activó ' : 'Desactivó ') . $nuevo['nombre']);
+                }
                 $nuevo['cambio'] = ++$cambio;
                 $sets = implode(', ', array_map(fn ($c) => "$c = ?", array_keys($nuevo)));
                 consulta("UPDATE $tabla SET $sets WHERE $donde", [...array_values($nuevo), ...$clave]);
@@ -88,6 +94,10 @@ function guardar_lote(string $negocio, array $lote, bool $solo_productos = false
                 if ($tabla === 'ventas') $ventas[$f['id']] = $f['total'];
                 if ($tabla === 'ventas' && $f['efectivo'] + $f['transferencia'] !== $f['total']) throw new Aviso('Una venta tiene un pago que no coincide con el total');
                 if ($tabla === 'venta_items' && $f['cantidad'] < 1) throw new Aviso('Una venta tiene una cantidad no válida');
+                if ($tabla === 'productos') $anotar("Cargó {$f['nombre']}");
+                if ($tabla === 'movimientos_stock' && in_array($f['tipo'], ['compra', 'ajuste'], true)) {
+                    $anotar(sprintf('Stock de %s: %+d', consulta('SELECT nombre FROM productos WHERE negocio_id = ? AND id = ?', [$negocio, $f['producto_id']])->fetchColumn(), $f['cantidad']) . ($f['motivo'] ? " ({$f['motivo']})" : ''));
+                }
                 $f += ['negocio_id' => $negocio, 'cambio' => ++$cambio];
                 consulta("INSERT INTO $tabla (" . implode(', ', array_keys($f)) . ') VALUES (' . implode(', ', array_fill(0, count($f), '?')) . ')', array_values($f));
             }

@@ -178,6 +178,7 @@ function Stock({ producto: p, alCerrar }) {
         {modo === 'compra' ? <Campo etiqueta="Costo por unidad (Gs.)"><Monto valor={costo} alCambiar={setCosto} /></Campo>
           : <Campo etiqueta="Motivo"><input className="campo" placeholder="Conteo, rotura, pérdida…" value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>}
         <button type="submit" className="boton-oro">Guardar</button>
+        {ES_WEB && modo === 'ajuste' && <p className="sm:col-span-3 text-sm">Si hubo una feria, primero sincronizá la tablet. Si no, lo vendido se descuenta dos veces.</p>}
       </form></>}
       <h3 className="font-semibold mb-1">Historial</h3>
       <table className="w-full text-sm tabular-nums">

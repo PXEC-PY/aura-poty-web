@@ -5,12 +5,6 @@ import { useFavoritesStore } from '../../store/useFavoritesStore'
 import toast from 'react-hot-toast'
 import ProductDetailModal from './ProductDetailModal'
 
-const genderBadge = {
-  femenino: { label: 'Femenino', className: 'bg-pink-500/20 text-pink-200 text-xs px-2 py-0.5 rounded-full border border-pink-500/30' },
-  masculino: { label: 'Masculino', className: 'bg-blue-500/20 text-blue-200 text-xs px-2 py-0.5 rounded-full border border-blue-500/30' },
-  unisex: { label: 'Unisex', className: 'bg-white/10 text-white/70 text-xs px-2 py-0.5 rounded-full border border-white/20' },
-}
-
 export default function ProductCard({ product }) {
   const addItem = useCartStore(s => s.addItem)
   const toggleFavorite = useFavoritesStore(s => s.toggleFavorite)
@@ -30,8 +24,6 @@ export default function ProductCard({ product }) {
   // (imagen principal + 1 variante, o 2+ variantes sin imagen principal)
   const totalColorOptions = variants.length + (hasMainImage && variants.length > 0 ? 1 : 0)
   const showSwatches = totalColorOptions >= 2
-
-  const badge = genderBadge[product.gender] || genderBadge.unisex
 
   const handleSelectVariant = (e, variant) => {
     e.stopPropagation()
@@ -53,7 +45,7 @@ export default function ProductCard({ product }) {
 
   return (
     <>
-      <div className="bg-dark-700 border border-white/10 rounded-2xl overflow-hidden group hover:border-gold/40 transition-all duration-300 flex flex-col">
+      <div className="bg-dark-700 border border-white/10 rounded-2xl md:rounded-3xl overflow-hidden group hover:border-gold/40 transition-all duration-300 flex flex-col">
 
         {/* Imagen — click abre modal */}
         <div
@@ -66,7 +58,8 @@ export default function ProductCard({ product }) {
               src={displayImage}
               alt={displayName}
               loading="lazy"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              decoding="async"
+              className={`${soldOut ? 'opacity-50 ' : ''}w-full h-full object-cover group-hover:scale-105 transition-transform duration-500`}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-4xl group-hover:scale-110 transition-transform duration-300">
@@ -74,37 +67,32 @@ export default function ProductCard({ product }) {
             </div>
           )}
 
-          <div className="absolute top-2 left-2">
-            <span className={badge.className}>{badge.label}</span>
-          </div>
-          {product.category && (
-            <div className="absolute top-2 right-2">
-              <span className="bg-dark-900/70 text-white/60 text-xs px-2 py-0.5 rounded-full backdrop-blur-sm">
-                {product.category}
-              </span>
-            </div>
+          {(soldOut || product.stock <= 3) && (
+            <span className={`absolute top-2.5 left-2.5 text-xs font-medium px-2.5 py-1 rounded-full ${soldOut ? 'bg-dark-900/85 text-white' : 'bg-gold text-dark-900'}`}>
+              {soldOut ? 'Agotado' : product.stock === 1 ? 'Queda 1' : `Quedan ${product.stock}`}
+            </span>
           )}
           <button
             onClick={(e) => { e.stopPropagation(); toggleFavorite(product) }}
-            className={`absolute bottom-2 right-2 p-1.5 rounded-full backdrop-blur-sm border transition-all duration-200 active:scale-95 ${
+            className={`absolute bottom-2 right-2 p-2.5 rounded-full backdrop-blur-sm border transition-all duration-200 active:scale-95 ${
               isFav
                 ? 'bg-rose-500/20 text-rose-400 border-rose-500/30'
-                : 'bg-dark-900/60 text-white/40 border-white/10 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10'
+                : 'bg-dark-900/60 text-white/80 border-white/10 hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10'
             }`}
-            title={isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+            aria-label={isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'}
           >
-            <Heart size={13} fill={isFav ? 'currentColor' : 'none'} />
+            <Heart size={16} fill={isFav ? 'currentColor' : 'none'} />
           </button>
         </div>
 
         {/* Info */}
         <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2">
-          <div className="cursor-pointer" onClick={() => setShowDetail(true)}>
-            <h3 className="text-white font-semibold text-sm line-clamp-2 group-hover:text-gold transition-colors">
-              {displayName}
+          <div>
+            <h3 className="text-white font-medium text-sm md:text-base leading-snug line-clamp-2 group-hover:text-gold transition-colors">
+              <a href={product.url} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setShowDetail(true) }}>{displayName}</a>
             </h3>
             {displaySub && <p className="text-white/40 text-xs mt-0.5">{displaySub}</p>}
-            {product.brand && <p className="text-white/40 text-xs mt-0.5">{product.brand}</p>}
+            {product.brand && <p className="text-white/60 text-xs mt-0.5">{product.brand}</p>}
           </div>
 
           {/* Swatches — solo si hay 2+ opciones de color */}
@@ -159,21 +147,12 @@ export default function ProductCard({ product }) {
             <span className="text-gold font-bold text-base sm:text-lg leading-none">
               Gs. {product.price?.toLocaleString('es-PY')}
             </span>
-            <button
-              onClick={() => setShowDetail(true)}
-              className="text-white/30 hover:text-gold transition-colors p-1"
-              title="Ver detalle"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-              </svg>
-            </button>
           </div>
 
           <button
             onClick={handleAddToCart}
             disabled={soldOut}
-            className="disabled:opacity-40 disabled:pointer-events-none w-full flex items-center justify-center gap-2 bg-gold/10 hover:bg-gold border border-gold/30 hover:border-gold text-gold hover:text-dark-900 text-xs font-semibold py-2.5 rounded-xl transition-all duration-200 active:scale-95"
+            className="disabled:opacity-40 disabled:pointer-events-none w-full flex items-center justify-center gap-2 bg-gold/10 hover:bg-gold border border-gold/30 hover:border-gold text-gold hover:text-dark-900 text-xs font-semibold py-3 rounded-xl transition-all duration-200 active:scale-95"
           >
             <ShoppingCart size={14} />
             {soldOut ? 'Agotado' : 'Agregar al carrito'}

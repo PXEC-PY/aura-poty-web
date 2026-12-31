@@ -113,7 +113,7 @@ function administrar(): array
         'usuarios' => consulta("SELECT id, usuario, rol, activo, clave_temporal, doble_clave IS NOT NULL AS doble FROM usuarios WHERE negocio_id = ? ORDER BY activo DESC, usuario", $n)->fetchAll(),
         'aparatos' => consulta("SELECT s.id, u.usuario, s.tipo, s.aparato, DATE_FORMAT(s.usado_en, $iso) AS usado_en, s.huella = ? AS este
             FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE s.negocio_id = ? ORDER BY s.usado_en DESC", [$s['huella'], $s['negocio_id']])->fetchAll(),
-        'registro' => consulta("SELECT id, usuario, que, ip, DATE_FORMAT(creado_en, $iso) AS creado_en FROM registro WHERE negocio_id = ? ORDER BY id DESC LIMIT 60", $n)->fetchAll(),
+        'registro' => consulta("SELECT id, usuario, que, ip, DATE_FORMAT(creado_en, $iso) AS creado_en FROM registro WHERE negocio_id = ? ORDER BY id DESC LIMIT 100", $n)->fetchAll(),
         'yo' => $s['usuario_id'],
     ];
 }

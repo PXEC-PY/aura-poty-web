@@ -194,7 +194,7 @@ try {
         'POST enviar' => (function () {
             $s = sesion_que_carga();
             $lote = cuerpo();
-            transaccion(fn () => guardar_lote($s['negocio_id'], $lote, $s['solo_productos']));
+            transaccion(fn () => guardar_lote($s['negocio_id'], $lote, $s['solo_productos'], fn (string $que) => anotar($s['negocio_id'], $s['usuario'], $que)));
             return ['bien' => true];
         })(),
         'GET novedades' => novedades(sesion()['negocio_id'], max(0, (int) ($_GET['desde'] ?? 0))),

@@ -18,6 +18,9 @@ setTimeout(()=>{console.log('FALLA: tardó demasiado');cap('falla');process.exit
 ;(async()=>{ let [b,p]=await con(); p.on('pageerror',e=>console.log('ERR',e.message)); const B=(t,x=true)=>p.getByRole('button',{name:t,exact:x}); const W=ms=>new Promise(r=>setTimeout(r,ms))
 try{
  console.log('url',p.url(), await p.evaluate(()=>navigator.userAgent)); await p.getByText('Empecemos').waitFor(); await W(3000); cap('vacia')
+ // Llega al servidor de verdad, por HTTPS, con un usuario que no existe: no guarda ni baja nada.
+ await p.getByRole('navigation').getByRole('button',{name:'Ajustes'}).click(); await B('Conectar').first().click(); await p.getByLabel('Usuario').fill('prueba-apk'); await p.getByLabel('Contraseña').fill('no-es-una-clave'); await B('Entrar').click(); await p.getByText('Usuario o contraseña incorrectos').waitFor(); console.log('servidor real responde'); await W(500); cap('servidor')
+ await B('Cerrar ventana').click(); await p.getByRole('navigation').getByRole('button',{name:'Inicio'}).click()
  await B('Usar datos de prueba').click(); await B('Cargar datos de prueba').click(); await p.getByText('Datos de prueba cargados').waitFor(); console.log('datos ok')
  await p.getByRole('navigation').getByRole('button',{name:'Inicio'}).click(); await p.getByText('Lo más vendido').waitFor(); await W(3000); cap('inicio')
  sh('shell cmd connectivity airplane-mode enable'); await W(4000); console.log('avion, onLine=',await p.evaluate(()=>navigator.onLine))

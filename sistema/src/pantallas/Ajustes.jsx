@@ -13,7 +13,7 @@ import DobleClave from '../piezas/DobleClave.jsx'
 import Mapa, { pedirUbicacion } from '../piezas/Mapa.jsx'
 
 export default function Ajustes() {
-  const { db, negocio, productos, hacer } = useApp()
+  const { db, sinc, conexion, negocio, productos, hacer } = useApp()
   const [casa, setCasa] = useState({ lugar: negocio.casa_lugar || 'Casa', lat: negocio.casa_lat, lng: negocio.casa_lng })
   const [cargando, setCargando] = useState(false)
   const [paso, setPaso] = useState(0)
@@ -41,7 +41,7 @@ export default function Ajustes() {
         <p className="mb-4">Los datos de prueba son inventados: 14 productos y 2 ferias terminadas. Al borrar todo, el sistema queda vacío.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="boton-oro" disabled={cargando || productos.length > 0} onClick={async () => { setCargando(true); await hacer(() => cargarPrueba(db), 'Datos de prueba cargados'); setCargando(false) }}>{cargando ? 'Cargando…' : 'Cargar datos de prueba'}</button>
-          <button type="button" className="boton-claro text-alerta" onClick={() => setPaso(1)}>Borrar todo</button>
+          <button type="button" className="boton-claro text-alerta" onClick={async () => (conexion && await sinc.hayPendientes() ? toast.error('Hay datos que todavía no se mandaron al servidor. Sincronizá primero, así no se pierde nada.', { duration: 7000 }) : setPaso(1))}>Borrar todo</button>
         </div>
         {productos.length > 0 && <p className="text-sm text-tinta-media mt-3">Para cargar los datos de prueba, el sistema tiene que estar vacío.</p>}
       </section></>}

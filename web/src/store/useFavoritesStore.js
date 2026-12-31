@@ -12,6 +12,7 @@ export const useFavoritesStore = create(
           name: product.name,
           brand: product.brand || null,
           price: product.price,
+          url: product.url,
           stock: product.stock ?? 0,
           product_id: product.product_id || null,
           image_url: product.image_url || null,

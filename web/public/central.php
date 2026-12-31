@@ -21,3 +21,30 @@ function negocio_de_la_web(): string
     if (count($n) !== 1) throw new RuntimeException('Hay que indicar de qué negocio es esta web');
     return $n[0];
 }
+
+/** Productos activos, por id. Nunca salen costos, ventas ni el stock exacto. */
+function productos_de_la_web(string $n): array
+{
+    $foto = fn ($r) => is_string($r) && preg_match('#^fotos/([0-9a-f-]{36})\.webp$#D', $r, $m) && is_file(CARPETA_FOTOS . "/$n/{$m[1]}.webp") ? "/$r" : null;
+    $productos = [];
+    foreach (consulta('SELECT p.id, p.nombre, p.marca, p.descripcion, p.precio, p.categoria, p.genero, p.emoji, p.imagen, p.colores,
+            (SELECT COALESCE(SUM(m.cantidad), 0) FROM movimientos_stock m WHERE m.negocio_id = p.negocio_id AND m.producto_id = p.id) AS stock
+            FROM productos p WHERE p.negocio_id = ? AND p.activo = 1 AND p.precio > 0 ORDER BY p.creado_en DESC, p.nombre', [$n])->fetchAll() as $p) {
+        $colores = array_filter(json_decode($p['colores'], true) ?: [], fn ($c) => is_array($c) && is_string($c['nombre'] ?? null));
+        $productos[$p['id']] = [
+            'id' => $p['id'], 'url' => direccion($p), 'name' => $p['nombre'], 'brand' => $p['marca'], 'description' => $p['descripcion'], 'price' => (int) $p['precio'],
+            'category' => $p['categoria'], 'gender' => $p['genero'], 'emoji' => $p['emoji'], 'image_url' => $foto($p['imagen']),
+            'stock' => max(0, min(20, (int) $p['stock'])), // Alcanza para saber si hay. El número exacto no se publica.
+            'variants' => array_values(array_map(fn ($c) => ['id' => $c['nombre'], 'color_name' => $c['nombre'], 'color_hex' => $c['hex'] ?? '#cccccc', 'image_url' => $foto($c['imagen'] ?? null), 'title' => $c['titulo'] ?? null], $colores)),
+        ];
+    }
+    return $productos;
+}
+
+/** /producto/perfume-yara-1a2b3c4d5e6f: el nombre es para la gente y Google, el final dice cuál es. */
+function direccion(array $p): string
+{
+    $t = strtr(mb_strtolower(trim($p['nombre'] . ' ' . $p['marca'])), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', 'ã' => 'a', 'õ' => 'o', 'ẽ' => 'e', 'ĩ' => 'i', 'ũ' => 'u', 'ỹ' => 'y', 'ç' => 'c']);
+    $t = substr(trim((string) preg_replace('/[^a-z0-9]+/', '-', $t), '-'), 0, 70);
+    return '/producto/' . trim($t, '-') . '-' . substr(str_replace('-', '', $p['id']), 0, 12);
+}

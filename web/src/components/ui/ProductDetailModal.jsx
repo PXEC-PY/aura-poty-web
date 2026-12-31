@@ -1,4 +1,4 @@
-import { X, ShoppingCart, Check, Heart, ChevronLeft, ChevronRight, Zap } from 'lucide-react'
+import { X, ShoppingCart, Check, Heart, ChevronLeft, ChevronRight, Zap, Share2 } from 'lucide-react'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useCartStore } from '../../store/useCartStore'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
@@ -131,6 +131,14 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
     onClose()
   }
 
+  const compartir = async () => {
+    const url = `https://aurapoty.com${currentProduct.url || '/ofertas'}`
+    try {
+      if (navigator.share) await navigator.share({ title: currentProduct.name, url })
+      else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado') }
+    } catch { /* La persona cerró el cuadro de compartir. */ }
+  }
+
   const handleOpenRelated = (rel) => {
     setCurrentProduct(rel)
   }
@@ -183,9 +191,13 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
             >
               <Heart size={18} fill={isFav ? 'currentColor' : 'none'} />
             </button>
+            <button onClick={compartir} aria-label="Compartir" className="text-white/70 hover:text-white bg-white/5 hover:bg-white/15 rounded-full p-2 transition-all">
+              <Share2 size={18} />
+            </button>
             <button
               onClick={onClose}
-              className="text-white/40 hover:text-white bg-white/5 hover:bg-white/15 rounded-full p-2 transition-all"
+              aria-label="Cerrar"
+              className="text-white/70 hover:text-white bg-white/5 hover:bg-white/15 rounded-full p-2 transition-all"
             >
               <X size={18} />
             </button>
@@ -268,7 +280,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               </div>
 
               {currentProduct.description && (
-                <p className="text-white/60 text-sm leading-relaxed border-t border-white/5 pt-4">
+                <p className="text-white/75 text-sm leading-relaxed border-t border-white/5 pt-4">
                   {currentProduct.description}
                 </p>
               )}

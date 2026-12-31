@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Trash2, Plus, Minus, ShoppingCart, MessageCircle, ArrowLeft } from 'lucide-react'
+import { useTitulo } from '../lib/useTitulo'
 import toast from 'react-hot-toast'
 import { useCartStore } from '../store/useCartStore'
 
 const getKey = (item) => item.cartKey || String(item.id)
 
 export default function Cart() {
+  useTitulo('Tu carrito | Aura Poty')
   const items = useCartStore(s => s.items)
   const removeItem = useCartStore(s => s.removeItem)
   const updateQuantity = useCartStore(s => s.updateQuantity)

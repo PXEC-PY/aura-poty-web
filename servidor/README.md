@@ -24,6 +24,16 @@ Desde `sistema/`: `npm install` y `npm run paquete`. Deja en `paquete/` todo lo 
 Copiar `paquete/` encima, sin borrar `api/privado/config.php` ni `api/privado/fotos/`. Las tablas se
 actualizan solas la primera vez que alguien entra. Antes, hacer una copia de la base.
 
+## Copias de la base
+
+`api/privado/respaldar.php` hace una copia comprimida y guarda las últimas 30. En cPanel, un cron por día:
+
+```
+php /home/CUENTA/aura-sistema/api/privado/respaldar.php /home/CUENTA/aura-respaldos
+```
+
+La carpeta va fuera de la web. Cada tanto conviene bajar una copia a otro lado, junto con `config.php`.
+
 ## Usuarios
 
 Se manejan en la web, en Ajustes, y solo los ve un administrador.

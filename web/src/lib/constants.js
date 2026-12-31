@@ -1,11 +1,8 @@
-export const CATEGORIES = ['Perfumes', 'Maquillaje', 'Skincare', 'Cuidado personal', 'Neceser', 'Basurero para autos', 'Yerbero']
+import textos from './textos.json'
 
-export const CATEGORY_META = {
-  Perfumes:             { emoji: '🌸', desc: 'Fragancias arabes y occidentales' },
-  Maquillaje:           { emoji: '💄', desc: 'Labiales, gloss, base y mas' },
-  Skincare:             { emoji: '✨', desc: 'Cremas, serums y protector solar' },
-  'Cuidado personal':   { emoji: '🧴', desc: 'Cuidado e higiene personal' },
-  Neceser:              { emoji: '👜', desc: 'Neceseres y organizadores de belleza' },
-  'Basurero para autos':{ emoji: '🚗', desc: 'Basureros y accesorios para el auto' },
-  Yerbero:              { emoji: '🌿', desc: 'Yerberos y mates' },
-}
+export const TEXTOS = textos
+export const CATEGORY_META = textos.categorias
+export const CATEGORIES = Object.keys(CATEGORY_META)
+export const categoriaDe = (slug) => CATEGORIES.find(c => CATEGORY_META[c].slug === slug)
+export const rutaCategoria = (c) => (CATEGORY_META[c] ? `/catalogo/${CATEGORY_META[c].slug}` : '/catalogo')
+export const WHATSAPP = 'https://wa.me/595994442400'

@@ -1,0 +1,41 @@
+{
+  "inicio": {
+    "titulo": "Aura Poty | Perfumes, maquillaje y skincare online en Paraguay",
+    "h1": "Perfumes, maquillaje y skincare en Paraguay",
+    "descripcion": "Tienda online de perfumes árabes, maquillaje, skincare y regalos en Paraguay. Elegí en la web, pedí por WhatsApp y recibí en todo el país.",
+    "intro": "Somos una tienda 100 % online. Elegís en la web, pedís por WhatsApp y te lo enviamos a cualquier punto del Paraguay."
+  },
+  "catalogo": {
+    "titulo": "Catálogo de perfumes, maquillaje y skincare | Aura Poty",
+    "h1": "Catálogo",
+    "descripcion": "Todos los productos de Aura Poty con precios en guaraníes: perfumes, maquillaje, skincare, neceseres y más. Envíos a todo el Paraguay.",
+    "intro": "Precios en guaraníes y stock al día. Envíos a todo el Paraguay."
+  },
+  "ofertas": {
+    "titulo": "Ofertas en perfumes y belleza en Paraguay | Aura Poty",
+    "h1": "Ofertas",
+    "descripcion": "Ofertas por tiempo limitado en perfumes, maquillaje y skincare. Pedí por WhatsApp, con envíos a todo el Paraguay.",
+    "intro": "Productos con precio rebajado por tiempo limitado."
+  },
+  "combo": {
+    "titulo": "Armá tu combo de regalo de belleza | Aura Poty Paraguay",
+    "h1": "Creá tu combo de regalo",
+    "descripcion": "Armá un regalo con perfumes, maquillaje y skincare: elegís los productos, ves el total al instante y pedís por WhatsApp. Envíos a todo el Paraguay.",
+    "intro": "Elegís los productos, ves el precio total al instante y lo pedís por WhatsApp."
+  },
+  "categorias": {
+    "Perfumes": { "slug": "perfumes", "emoji": "🌸", "desc": "Fragancias árabes y occidentales", "titulo": "Perfumes árabes en Paraguay, precios y stock | Aura Poty", "h1": "Perfumes árabes y occidentales", "intro": "Perfumes para mujer, hombre y unisex, con precio en guaraníes. Pedís por WhatsApp y te lo enviamos a todo el Paraguay." },
+    "Maquillaje": { "slug": "maquillaje", "emoji": "💄", "desc": "Labiales, gloss, bases y más", "titulo": "Maquillaje online en Paraguay: labiales, gloss y bases | Aura Poty", "h1": "Maquillaje", "intro": "Labiales, gloss, bases, máscaras de pestañas y accesorios de maquillaje, con envíos a todo el Paraguay." },
+    "Skincare": { "slug": "skincare", "emoji": "✨", "desc": "Cremas, sérums y protector solar", "titulo": "Skincare en Paraguay: cremas, sérums y protector solar | Aura Poty", "h1": "Skincare y cuidado facial", "intro": "Cremas faciales, limpiadores, sérums y protector solar para tu rutina de cuidado de la piel. Envíos a todo el Paraguay." },
+    "Cuidado personal": { "slug": "cuidado-personal", "emoji": "🧴", "desc": "Cuidado e higiene de todos los días", "titulo": "Cuidado personal: cremas corporales y más en Paraguay | Aura Poty", "h1": "Cuidado personal", "intro": "Productos de cuidado corporal e higiene para todos los días. Envíos a todo el Paraguay." },
+    "Neceser": { "slug": "neceser", "emoji": "👜", "desc": "Neceseres y organizadores", "titulo": "Neceseres y organizadores de maquillaje en Paraguay | Aura Poty", "h1": "Neceseres y organizadores", "intro": "Neceseres para llevar el maquillaje y tus cosas ordenadas, en viaje o todos los días. Envíos a todo el Paraguay." },
+    "Basurero para autos": { "slug": "basurero-para-autos", "emoji": "🚗", "desc": "Para tener el auto ordenado", "titulo": "Basureros para auto en Paraguay | Aura Poty", "h1": "Basureros para auto", "intro": "Basureros para tener el auto limpio y ordenado. Envíos a todo el Paraguay." },
+    "Yerbero": { "slug": "yerbero", "emoji": "🌿", "desc": "Yerberos para mate y tereré", "titulo": "Yerberos para mate y tereré en Paraguay | Aura Poty", "h1": "Yerberos", "intro": "Yerberos para el mate y el tereré, para vos o para regalar. Envíos a todo el Paraguay." }
+  },
+  "preguntas": [
+    ["¿Tienen un local para ir a ver los productos?", "No. Aura Poty es una tienda online. Todo está en esta web, con fotos, precios y stock al día, y te atendemos por WhatsApp."],
+    ["¿Hacen envíos a todo el Paraguay?", "Sí, a todo el país. El costo y el día de entrega los coordinamos por WhatsApp según tu ciudad."],
+    ["¿Cómo hago un pedido?", "Agregás los productos al carrito y tocás “Pedir por WhatsApp”. El mensaje sale armado con tu lista y el total. Ahí coordinamos el pago y el envío."],
+    ["¿Puedo armar un regalo?", "Sí. En “Creá tu Combo” elegís los productos que quieras y ves el precio total al instante."]
+  ]
+}

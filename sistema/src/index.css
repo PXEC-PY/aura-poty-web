@@ -28,5 +28,11 @@
 .leaflet-container { isolation: isolate; font: inherit; }
 
 /* Catálogo en PDF */
-@page { size: A4; margin: 12mm; }
-@media print { body { background: #fff; } .hoja { padding: 0; max-width: none; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+@page { size: A4; margin: 10mm; }
+.hoja { width: 210mm; height: 297mm; padding: 10mm; }
+@media print {
+  body { background: #fff; padding: 0; }
+  .hoja { width: 190mm; height: 276mm; padding: 0; break-inside: avoid; break-after: page; }
+  .hoja:last-child { break-after: auto; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

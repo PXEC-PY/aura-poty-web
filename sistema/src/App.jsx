@@ -34,15 +34,48 @@ export function useConexion() {
   return hay
 }
 
-export function BotonSincronizar({ className = 'boton-oro' }) {
+/** Avance de la sincronización en la tablet, con lo que falta. */
+function Avance() {
+  const avance = useApp((s) => s.avance)
+  const [, latir] = useState(0)
+  const enMarcha = !!avance && !avance.listo && !avance.error
+  useEffect(() => {
+    if (!enMarcha) return
+    const x = setInterval(() => latir((n) => n + 1), 500)
+    return () => clearInterval(x)
+  }, [enMarcha])
+  if (!avance) return null
+  const cerrar = () => useApp.setState({ avance: null })
+  const { parte, texto, desde, error, listo, mandadas, quedan } = avance
+  const paso = (Date.now() - desde) / 1000
+  const falta = parte > 0.05 && paso > 2 ? (paso / parte) * (1 - parte) : null
+  return (
+    <Ventana titulo={listo ? 'Listo, quedó sincronizado' : error ? 'No se pudo terminar' : 'Sincronizando con el servidor'} alCerrar={enMarcha ? () => {} : cerrar}>
+      {listo ? <>
+        <p className="text-lg mb-5">{mandadas ? `Se ${mandadas === 1 ? 'mandó 1 venta' : `mandaron ${mandadas} ventas`}. ` : ''}{quedan ? 'Mientras tanto hubo cambios nuevos: sincronizá otra vez para mandarlos.' : 'Todo lo de esta tablet ya está también en el servidor.'}</p>
+        <button type="button" className="boton-oro w-full min-h-14" onClick={cerrar}>Cerrar</button>
+      </> : error ? <>
+        <p role="alert" className="text-lg font-medium mb-2">{error}</p>
+        <p className="mb-5">Todo sigue guardado en esta tablet. Podés probar ahora o más tarde.</p>
+        <div className="grid sm:grid-cols-2 gap-3"><button type="button" className="boton-claro" onClick={cerrar}>Más tarde</button><button type="button" className="boton-oro" onClick={() => useApp.getState().sincronizar()}>Probar de nuevo</button></div>
+      </> : <>
+        <div role="progressbar" aria-label="Avance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(parte * 100)} className="h-5 rounded-full bg-nude-light border border-nude-linea overflow-hidden"><div className="h-full bg-gold transition-[width] duration-500" style={{ width: `${Math.max(3, parte * 100)}%` }} /></div>
+        <p className="flex justify-between gap-3 mt-3 text-lg"><span>{texto}</span><strong className="tabular-nums">{Math.round(parte * 100)} %</strong></p>
+        <p className="text-tinta-media mt-1">{falta === null ? 'Calculando cuánto falta…' : falta < 5 ? 'Faltan unos segundos.' : falta < 90 ? `Faltan unos ${Math.ceil(falta / 5) * 5} segundos.` : `Faltan unos ${Math.ceil(falta / 60)} minutos.`} No cierres la app.</p>
+      </>}
+    </Ventana>
+  )
+}
+
+export function BotonSincronizar({ className = 'boton-oro', alTocar }) {
   const { conexion, sincronizando, sincronizar } = useApp()
   const [ver, setVer] = useState(false)
   return (
     <>
-      <button type="button" className={className} disabled={sincronizando} onClick={() => (conexion?.token ? sincronizar() : setVer(true))}>
+      <button type="button" className={className} disabled={sincronizando} onClick={() => { if (!conexion?.token) return setVer(true); alTocar?.(); sincronizar() }}>
         <RefreshCw size={18} className={`shrink-0 ${sincronizando ? 'animate-spin' : ''}`} /> {sincronizando ? 'Sincronizando…' : ES_WEB ? 'Actualizar' : 'Sincronizar con el servidor'}
       </button>
-      {ver && <Ventana titulo="Conectar con el servidor" alCerrar={() => setVer(false)}><Conectar alTerminar={() => setVer(false)} /></Ventana>}
+      {ver && <Ventana titulo="Conectar con el servidor" alCerrar={() => setVer(false)}><Conectar alTerminar={() => { setVer(false); alTocar?.() }} /></Ventana>}
     </>
   )
 }
@@ -75,7 +108,7 @@ export default function App() {
     return () => window.removeEventListener('beforeunload', f)
   }, [porMandar])
 
-  const avisos = <Toaster position="bottom-center" containerClassName="print:hidden" containerStyle={{ bottom: 72 }} toastOptions={{ duration: 2000, style: { background: '#151413', color: '#fff', fontWeight: 500 } }} />
+  const avisos = <>{!ES_WEB && <Avance />}<Toaster position="bottom-center" containerClassName="print:hidden" containerStyle={{ bottom: 72 }} toastOptions={{ duration: 2000, style: { background: '#151413', color: '#fff', fontWeight: 500 } }} /></>
   if (error) return <main className="min-h-screen flex flex-col items-center justify-center p-8 text-center"><h1 className="titulo mb-3">No se pudo abrir el sistema</h1><p>{error}</p></main>
   if (!listo) return <main className="min-h-screen flex items-center justify-center"><p>Abriendo…</p></main>
   if (ES_WEB && !conectado) return (
@@ -120,6 +153,9 @@ export default function App() {
         {porMandar && <div role="alert" className="tarjeta p-4 mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <p className="font-medium">Hay cambios sin mandar al servidor. Quedaron guardados en este aparato.</p>
           <button type="button" className="boton-oro" onClick={() => useApp.getState().sincronizar()}>Mandar ahora</button>
+        </div>}
+        {!ES_WEB && pendientes > 0 && !abierta && nombre === 'inicio' && <div role="status" className="border-2 border-gold bg-nude-light rounded-2xl p-5 mb-4 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-lg"><strong>{pendientes === 1 ? 'Hay 1 venta' : `Hay ${pendientes} ventas`} solo en esta tablet.</strong><br />Con internet, tocá Sincronizar.</p><BotonSincronizar className="boton-oro min-h-14 text-lg" />
         </div>}
         <Pantalla {...props} />
       </main>

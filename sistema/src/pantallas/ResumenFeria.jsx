@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { distanciaKm, TIPOS_GASTO } from '../datos/nucleo.js'
 import { useApp } from '../estado.js'
+import { BotonSincronizar, useConexion } from '../App.jsx'
 import { fecha, gs, NOMBRE_GASTO } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
@@ -18,10 +19,12 @@ export function veredicto(f) {
 }
 
 export default function ResumenFeria({ id, cargarGastos }) {
-  const { nucleo, negocio, ir } = useApp()
+  const { nucleo, negocio, ir, sincronizando, avance } = useApp()
+  const hayInternet = useConexion()
   const f = useApp((s) => s.ferias.find((x) => x.id === id))
   const [ventas, setVentas] = useState(null)
   const [gastos, setGastos] = useState(!!cargarGastos)
+  const [recordar, setRecordar] = useState(!!cargarGastos)
   useEffect(() => { nucleo.ventasDeFeria(id).then(setVentas) }, [nucleo, id])
   const productos = new Map()
   for (const v of ventas || []) if (!v.anulada_en) for (const i of v.items) {
@@ -63,6 +66,16 @@ export default function ResumenFeria({ id, cargarGastos }) {
         </div>
       </section>
       <details className="tarjeta p-5"><summary className="font-semibold text-lg cursor-pointer">Ver venta por venta</summary><Vendidos ventas={ventas || []} soloVer /></details>
+      {recordar && !gastos && !sincronizando && !avance && (
+        <Ventana titulo="Feria terminada" alCerrar={() => setRecordar(false)}>
+          <p className="text-2xl font-semibold leading-snug mb-3">Al llegar a tu casa, tocá “Sincronizar con el servidor”.</p>
+          <p className="mb-5">Todo quedó guardado en esta tablet, aunque la apagues. Hasta que sincronices, no borres la app ni sus datos.</p>
+          <div className="grid gap-3">
+            <button type="button" className="boton-oro min-h-14 text-lg" onClick={() => setRecordar(false)}>Entendido, sincronizo en casa</button>
+            {hayInternet && <BotonSincronizar className="boton-claro min-h-14" alTocar={() => setRecordar(false)} />}
+          </div>
+        </Ventana>
+      )}
       {gastos && <GastosReales f={f} alCerrar={() => setGastos(false)} />}
     </div>
   )
@@ -77,7 +90,7 @@ function GastosReales({ f, alCerrar }) {
   return (
     <Ventana titulo="¿Cuánto se gastó de verdad?" alCerrar={alCerrar}>
       <p className="mb-4">Están los montos que calculaste antes. Corregí los que cambiaron.</p>
-      <form className="grid grid-cols-2 gap-4" onSubmit={async (e) => { e.preventDefault(); if (await hacer((n) => n.guardarGastosReales(f.id, Object.fromEntries(TIPOS_GASTO.map((t) => [t, g[t] ?? 0])), personas), 'Gastos guardados')) alCerrar() }}>
+      <form className="grid grid-cols-2 gap-4" onSubmit={async (e) => { e.preventDefault(); if (await hacer((n) => n.guardarGastosReales(f.id, Object.fromEntries(TIPOS_GASTO.map((t) => [t, g[t] ?? 0])), personas), 'Gastos guardados')) { alCerrar(); } }}>
         {TIPOS_GASTO.map((t) => <Campo key={t} etiqueta={NOMBRE_GASTO[t]}><Monto valor={g[t]} alCambiar={(n) => setG({ ...g, [t]: n })} /></Campo>)}
         <Campo etiqueta="Personas que se acercaron (opcional)" className="col-span-2"><Monto valor={personas} alCambiar={setPersonas} /></Campo>
         <button type="button" className="boton-claro" onClick={alCerrar}>Más tarde</button><button type="submit" className="boton-oro">Guardar gastos</button>

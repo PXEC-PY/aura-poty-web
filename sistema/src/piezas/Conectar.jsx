@@ -13,7 +13,7 @@ const nombreAparato = () => {
 
 export default function Conectar({ alTerminar }) {
   const { sinc, conexion, productos, recargar, sincronizar } = useApp()
-  const [d, setD] = useState({ url: conexion?.url?.replace(/api\/$/, '') || '', usuario: conexion?.usuario || '', clave: '', codigo: '', nueva: '' })
+  const [d, setD] = useState({ url: conexion?.url?.replace(/api\/$/, '') || (ES_WEB ? '' : 'sistema.aurapoty.com'), usuario: conexion?.usuario || '', clave: '', codigo: '', nueva: '' })
   const [error, setError] = useState(null)
   const [otro, setOtro] = useState(null)
   const [pide, setPide] = useState({}) // lo que el servidor pidió además: código, contraseña nueva
