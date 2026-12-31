@@ -12,6 +12,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex');
+header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 header_remove('X-Powered-By');
 if (por_https()) header('Strict-Transport-Security: max-age=31536000');
 
@@ -40,18 +41,13 @@ function sesion(?string $tipo = null): array
 {
     $token = $_SERVER['HTTP_X_AURA_TOKEN'] ?? '';
     $huella = hash('sha256', $token);
-    // La web se cierra a los 30 días sin uso. La tablet puede pasar meses sin internet: 180.
+    // La web se cierra a los 7 días sin uso. La tablet puede pasar meses sin internet: 180.
     $s = $token === '' ? false : consulta("SELECT s.*, u.usuario, u.rol FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id
-        WHERE s.huella = ? AND u.activo = 1 AND s.usado_en > UTC_TIMESTAMP() - INTERVAL IF(s.tipo = 'vende', 180, 30) DAY", [$huella])->fetch();
+        WHERE s.huella = ? AND u.activo = 1 AND s.usado_en > UTC_TIMESTAMP() - INTERVAL IF(s.tipo = 'vende', 180, 7) DAY", [$huella])->fetch();
     if (!$s) throw new Aviso('Hay que volver a entrar con usuario y contraseña.', 401);
     if ($tipo !== null && ($s['tipo'] !== $tipo || $s['rol'] === 'consulta')) throw new Aviso('Este aparato solo puede consultar.', 403);
     consulta('UPDATE sesiones SET usado_en = UTC_TIMESTAMP() WHERE huella = ?', [$huella]);
     return $s;
-}
-
-function ip(): string
-{
-    return substr($_SERVER['REMOTE_ADDR'] ?? '', 0, 45);
 }
 
 function anotar(string $negocio, string $usuario, string $que): void
@@ -63,17 +59,18 @@ function anotar(string $negocio, string $usuario, string $que): void
 function contar_intento(string $usuario, ?string $negocio): callable
 {
     consulta('DELETE FROM intentos WHERE creado_en < UTC_TIMESTAMP() - INTERVAL 1 DAY');
-    consulta('INSERT INTO intentos (negocio_id, ip, usuario, creado_en) VALUES (?, ?, ?, UTC_TIMESTAMP())', [$negocio, ip(), $usuario]);
+    $red = red_de(ip());
+    consulta('INSERT INTO intentos (negocio_id, ip, usuario, creado_en) VALUES (?, ?, ?, UTC_TIMESTAMP())', [$negocio, $red, $usuario]);
     $id = db()->lastInsertId();
     $n = fn (string $col, string $v) => (int) consulta("SELECT COUNT(*) FROM intentos WHERE $col = ? AND creado_en > UTC_TIMESTAMP() - INTERVAL 15 MINUTE", [$v])->fetchColumn();
-    if ($n('ip', ip()) > 8 || $n('usuario', $usuario) > 20) {
+    if ($n('ip', $red) > 8 || $n('usuario', $usuario) > 20) {
         consulta('DELETE FROM intentos WHERE id = ?', [$id]);
         throw new Aviso('Demasiados intentos. Esperá 15 minutos y probá de nuevo.', 429);
     }
     // Con $todos se olvidan los errores anteriores. Solo al entrar del todo: si alcanzara con la contraseña,
     // quien la sepa podría probar códigos de 6 números sin límite.
     return fn (bool $todos = true) => $todos
-        ? consulta('DELETE FROM intentos WHERE ip = ? AND usuario = ?', [ip(), $usuario])
+        ? consulta('DELETE FROM intentos WHERE ip = ? AND usuario = ?', [$red, $usuario])
         : consulta('DELETE FROM intentos WHERE id = ?', [$id]);
 }
 
@@ -85,7 +82,7 @@ function entrar(): array
     $clave = is_string($d['clave'] ?? null) ? $d['clave'] : '';
     $tipo = ($d['tipo'] ?? '') === 'vende' ? 'vende' : 'consulta';
 
-    $u = consulta('SELECT u.*, n.nombre FROM usuarios u JOIN negocios n ON n.negocio_id = u.negocio_id WHERE u.usuario = ? AND u.activo = 1', [$usuario])->fetch();
+    $u = consulta('SELECT u.*, n.nombre, COALESCE(u.temporal_vence < UTC_TIMESTAMP(), 0) AS vence FROM usuarios u JOIN negocios n ON n.negocio_id = u.negocio_id WHERE u.usuario = ? AND u.activo = 1', [$usuario])->fetch();
     $olvidar = contar_intento($usuario, $u['negocio_id'] ?? null);
     // Si el usuario no existe se compara igual, para que no se note por la demora.
     $bien = password_verify($clave, $u['clave'] ?? CLAVE_DE_NADIE);
@@ -93,13 +90,14 @@ function entrar(): array
         if ($u) anotar($u['negocio_id'], $u['usuario'], 'Contraseña incorrecta');
         throw new Aviso('Usuario o contraseña incorrectos.', 401);
     }
+    if ($u['clave_temporal'] && $u['vence']) throw new Aviso('Esa contraseña temporal venció. Pedile otra a un administrador.', 403);
     $paso = null;
     if ($u['doble_clave'] !== null) {
         if ($texto('codigo', 10) === '') {
             $olvidar(false);
             throw new Aviso('Escribí el código de 6 números de tu app de códigos.', 409, 'codigo');
         }
-        $paso = paso_de($u['doble_clave'], $texto('codigo', 10));
+        $paso = paso_de(descifrar($u['doble_clave']), $texto('codigo', 10));
         if ($paso === null || $paso <= $u['doble_paso']) {
             anotar($u['negocio_id'], $u['usuario'], 'Código de 6 números incorrecto');
             throw new Aviso('Ese código no es, o ya se usó. Esperá el siguiente.', 401, 'codigo');
@@ -192,7 +190,6 @@ try {
             if (!is_file($archivo)) throw new Aviso('Esa foto no está', 404);
             header('Content-Type: image/webp');
             header('Content-Length: ' . filesize($archivo));
-            header('Content-Security-Policy: default-src \'none\'');
             readfile($archivo);
             exit;
         })(),

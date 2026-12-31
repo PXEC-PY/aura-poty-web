@@ -5,6 +5,7 @@ declare(strict_types=1);
 function actualizar(PDO $pdo, array $config): void
 {
     if (!$pdo->query("SELECT GET_LOCK('aura_actualizar', 30)")->fetchColumn()) throw new Aviso('El servidor se está actualizando. Probá en un minuto.', 503);
+    $config = config(); // Otro pedido pudo terminarla mientras este esperaba.
     $hay = function (string $tabla, string $columna) use ($pdo): bool {
         $st = $pdo->prepare('SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?');
         $st->execute([$tabla, $columna]);
@@ -21,6 +22,16 @@ function actualizar(PDO $pdo, array $config): void
         $pdo->exec('DELETE FROM sesiones'); // Hay que volver a entrar una vez.
         $pdo->exec('ALTER TABLE sesiones ADD COLUMN id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE AFTER huella');
     }
+    // 2 -> 3: la contraseña temporal vence y el secreto del código de 6 números se guarda cifrado.
+    if (!$hay('usuarios', 'temporal_vence')) {
+        $pdo->exec('ALTER TABLE usuarios ADD COLUMN temporal_vence DATETIME NULL AFTER clave_temporal, MODIFY doble_clave VARCHAR(160) NULL');
+    }
+    if (!isset($config['llave'])) {
+        $config['llave'] = bin2hex(random_bytes(32));
+        guardar_config($config); // Antes de cifrar: si algo se corta, la llave ya está guardada.
+    }
+    $st = $pdo->prepare('UPDATE usuarios SET doble_clave = ? WHERE id = ?');
+    foreach ($pdo->query('SELECT id, doble_clave FROM usuarios WHERE CHAR_LENGTH(doble_clave) = 32')->fetchAll() as $u) $st->execute([cifrar($u['doble_clave'], $config['llave']), $u['id']]);
     guardar_config(['version' => VERSION] + $config);
     $pdo->query("SELECT RELEASE_LOCK('aura_actualizar')")->fetchColumn();
 }

@@ -79,7 +79,7 @@ function doble_confirmar(): array
     $paso = paso_de($secreto, is_string($d['codigo'] ?? null) ? $d['codigo'] : '');
     if ($paso === null) throw new Aviso('Ese código no es. Fijate que la hora del teléfono sea automática.');
     transaccion(function () use ($s, $secreto, $paso) {
-        consulta('UPDATE usuarios SET doble_clave = ?, doble_paso = ? WHERE id = ? AND doble_clave IS NULL', [$secreto, $paso, $s['usuario_id']]);
+        consulta('UPDATE usuarios SET doble_clave = ?, doble_paso = ? WHERE id = ? AND doble_clave IS NULL', [cifrar($secreto, config()['llave']), $paso, $s['usuario_id']]);
         anotar($s['negocio_id'], $s['usuario'], 'Activó el código de 6 números');
     });
     return ['bien' => true];
@@ -142,7 +142,7 @@ function usuario_nuevo(): array
     $clave = clave_temporal();
     transaccion(function () use ($s, $usuario, $rol, $clave) {
         if (consulta('SELECT 1 FROM usuarios WHERE usuario = ?', [$usuario])->fetch()) throw new Aviso('Ese usuario ya existe. Probá con otro nombre.');
-        consulta('INSERT INTO usuarios (id, negocio_id, usuario, clave, rol, clave_temporal, creado_en) VALUES (?, ?, ?, ?, ?, 1, UTC_TIMESTAMP())',
+        consulta('INSERT INTO usuarios (id, negocio_id, usuario, clave, rol, clave_temporal, temporal_vence, creado_en) VALUES (?, ?, ?, ?, ?, 1, UTC_TIMESTAMP() + INTERVAL 3 DAY, UTC_TIMESTAMP())',
             [uuid(), $s['negocio_id'], $usuario, password_hash($clave, PASSWORD_BCRYPT, ['cost' => 12]), $rol]);
         anotar($s['negocio_id'], $s['usuario'], "Creó el usuario $usuario ($rol)");
     });
@@ -173,7 +173,7 @@ function usuario_cambiar(): array
                 break;
             case 'clave':
                 $r['clave'] = clave_temporal();
-                consulta('UPDATE usuarios SET clave = ?, clave_temporal = 1 WHERE id = ?', [password_hash($r['clave'], PASSWORD_BCRYPT, ['cost' => 12]), $u['id']]);
+                consulta('UPDATE usuarios SET clave = ?, clave_temporal = 1, temporal_vence = UTC_TIMESTAMP() + INTERVAL 3 DAY WHERE id = ?', [password_hash($r['clave'], PASSWORD_BCRYPT, ['cost' => 12]), $u['id']]);
                 $nota = "Dio una contraseña temporal a {$u['usuario']}";
                 break;
             case 'doble':

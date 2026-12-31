@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/api/privado/base.php';
 header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 ini_set('display_errors', '0');
 
 $instalado = is_file(RUTA_CONFIG);
@@ -26,7 +27,7 @@ if (!$instalado && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $clave = clave_valida((string) ($_POST['clave'] ?? ''), $usuario);
         if (!is_writable(__DIR__ . '/api/privado')) throw new Aviso('El servidor no puede escribir en api/privado. Revisá los permisos de esa carpeta (755).');
 
-        $config = ['host' => $v('db_host', 'localhost'), 'base' => $v('db_base'), 'usuario' => $v('db_usuario'), 'clave' => (string) ($_POST['db_clave'] ?? ''), 'version' => VERSION];
+        $config = ['host' => $v('db_host', 'localhost'), 'base' => $v('db_base'), 'usuario' => $v('db_usuario'), 'clave' => (string) ($_POST['db_clave'] ?? ''), 'version' => VERSION, 'llave' => bin2hex(random_bytes(32))];
         try {
             $pdo = conectar($config);
         } catch (PDOException) {

@@ -1,7 +1,7 @@
 # Aura Poty | Servidor
 
 API en PHP + MySQL, sin frameworks ni dependencias. Corre en cualquier cPanel y en XAMPP.
-Necesita PHP 8.0 o más nuevo con `pdo_mysql` y `mbstring`.
+Necesita PHP 8.0 o más nuevo con `pdo_mysql`, `mbstring` y `openssl` (y `curl`, para el control de contraseñas robadas).
 
 - `instalar.php`: se usa una sola vez. Crea las tablas y el primer usuario, que es administrador.
 - `api/index.php`: la única puerta de entrada (`api/?r=ACCION`).
@@ -38,8 +38,11 @@ código de 6 números (Google Authenticator o parecida). Si pierde el teléfono,
 ## Reglas
 
 - Contraseñas de 10 caracteres o más, guardadas con bcrypt. De la sesión se guarda solo la huella.
+- La contraseña temporal vence a los 3 días. Las nuevas se comparan con la lista de contraseñas robadas de Have I Been Pwned.
+- El secreto del código de 6 números se guarda cifrado. La llave está en `config.php`: sin ese archivo no se puede leer.
+- Detrás de Cloudflare se usa la IP real de la persona, solo si la conexión viene de las IP de Cloudflare (`base.php`).
 - 8 intentos por conexión y 20 por usuario cada 15 minutos.
-- La sesión vence: 30 días sin uso en la web, 180 en la tablet.
+- La sesión vence: 7 días sin uso en la web, 180 en la tablet.
 - Fuera de la red local solo responde por HTTPS.
 - Vende un solo aparato a la vez. La web solo consulta, y lo controla el servidor.
 - Cada fila lleva el id que le puso la tablet: reenviar no duplica.

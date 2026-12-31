@@ -12,7 +12,7 @@
 Options -Indexes
 
 # Archivos que nunca se tienen que poder abrir, aunque queden por error.
-<FilesMatch "(^\.|\.(sql|md|log|bak|old|tmp|zip)$)">
+<FilesMatch "(^\.|\.(sql|md|log|bak|old|tmp|zip|ini)$|error_log$)">
   Require all denied
 </FilesMatch>
 
@@ -25,6 +25,8 @@ AddType image/webp .webp
   Header set X-Frame-Options "DENY"
   Header set X-Robots-Tag "noindex"
   Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header set Cross-Origin-Opener-Policy "same-origin"
+  Header set Cross-Origin-Resource-Policy "same-origin"
   Header set Strict-Transport-Security "max-age=31536000"
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"

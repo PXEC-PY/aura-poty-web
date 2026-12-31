@@ -21,7 +21,7 @@ return [
     "CREATE TABLE IF NOT EXISTS usuarios (
         id $id PRIMARY KEY, $neg, usuario VARCHAR(60) NOT NULL UNIQUE, clave VARCHAR(255) NOT NULL,
         rol ENUM('admin', 'vende', 'consulta') NOT NULL, activo TINYINT NOT NULL DEFAULT 1, clave_temporal TINYINT NOT NULL DEFAULT 0,
-        doble_clave VARCHAR(64) NULL, doble_paso BIGINT NOT NULL DEFAULT 0,
+        temporal_vence DATETIME NULL, doble_clave VARCHAR(160) NULL, doble_paso BIGINT NOT NULL DEFAULT 0,
         creado_en DATETIME NOT NULL,
         FOREIGN KEY (negocio_id) REFERENCES negocios (negocio_id) $fin",
 
