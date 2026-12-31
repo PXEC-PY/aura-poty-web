@@ -100,7 +100,7 @@ try {
   await B('Terminar feria').click(); await B('Sí, terminar').click(); await B('Terminar la feria').click(); await B('Guardar gastos').click()
   await p.getByText('Al llegar a tu casa').waitFor(); await W(500); cap('aviso'); await B(/^Entendido/).click()
   // Sin internet: una oferta y un precio nuevo. Mientras tanto, en el sistema web cambian el costo del mismo producto.
-  await ir('Ofertas'); await B('Crear una oferta').click(); await p.getByLabel('Producto').selectOption(productos[8].id); await p.getByLabel('Precio de oferta (Gs.)').fill('70000'); await B('Poner en oferta').click()
+  await ir('Ofertas'); await B('Crear una oferta').click(); await p.getByRole('dialog').locator('select').selectOption(productos[8].id); await p.getByLabel('Precio de oferta (Gs.)').fill('70000'); await B('Poner en oferta').click()
   await p.getByText('Sale al sincronizar', { exact: true }).first().waitFor(); await W(2500); cap('ofertas'); console.log('ok oferta guardada sin internet')
   await ir('Productos'); await B('Editar Producto 9').click(); await p.getByLabel('Precio (Gs.)').fill('95000'); await p.getByRole('dialog').getByRole('button', { name: /Guardar/ }).last().click(); await p.getByRole('dialog').waitFor({ state: 'detached' })
   await pedir('enviar', JSON.stringify({ productos: [{ ...productos[8], costo: 55555, actualizado_en: new Date().toISOString() }] }), token)
