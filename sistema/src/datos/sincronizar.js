@@ -166,7 +166,8 @@ export function crearSincronizador(db, negocioId, fotos) {
   }
 
   // ── Fotos ────────────────────────────────────────────────────────────────
-  const rutas = async () => (await db.consultar(`SELECT DISTINCT imagen FROM productos WHERE negocio_id = ? AND imagen LIKE 'fotos/%'`, [N])).map((x) => x.imagen)
+  const rutas = async () => [...new Set((await db.consultar('SELECT imagen, colores FROM productos WHERE negocio_id = ?', [N]))
+    .flatMap((p) => [p.imagen, ...JSON.parse(p.colores).map((c) => c.imagen)]).filter((x) => x?.startsWith('fotos/')))]
 
   async function mandarFotos(c) {
     const todas = await rutas()

@@ -1,13 +1,14 @@
-import { Camera, History, Pencil, Plus, X } from 'lucide-react'
+import { Camera, History, Pencil, Plus, Tag, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { prepararFoto } from '../datos/fotos.js'
 import { EN_TABLETA } from '../datos/tableta.js'
 import { CATEGORIAS, GENEROS } from '../datos/nucleo.js'
-import { useApp } from '../estado.js'
+import { useApp, usePuedeCargar } from '../estado.js'
 import { fechaHora, gs, miles } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
+import Ofertas from './Ofertas.jsx'
 import { Buscador, Categorias, filtrar } from '../piezas/Caja.jsx'
 
 const ORDEN = {
@@ -19,6 +20,9 @@ const ORDEN = {
 }
 
 export default function Productos({ nuevo, ver }) {
+  const puede = usePuedeCargar()
+  const rol = useApp((s) => s.rol)
+  const [ofertas, setOfertas] = useState(false)
   const productos = useApp((s) => s.productos)
   const [texto, setTexto] = useState('')
   const [categoria, setCategoria] = useState('Todos')
@@ -32,7 +36,10 @@ export default function Productos({ nuevo, ver }) {
     <>
       <header className="flex items-center justify-between gap-3 mb-4">
         <h1 className="titulo">Productos</h1>
-        {!ES_WEB && <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>}
+        <div className="flex flex-wrap justify-end gap-2">
+          {ES_WEB && rol === 'admin' && <button type="button" className="boton-claro" onClick={() => setOfertas(true)}><Tag size={20} /> Ofertas</button>}
+          {puede && <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>}
+        </div>
       </header>
       <Buscador valor={texto} alCambiar={setTexto} />
       <Categorias valor={categoria} alCambiar={setCategoria} />
@@ -51,14 +58,14 @@ export default function Productos({ nuevo, ver }) {
               <tr key={p.id} className={`border-t border-nude-light ${p.activo ? '' : 'text-tinta-suave'}`}>
                 <td className="text-left p-3"><div className="flex items-center gap-3"><Foto producto={p} className="w-12 h-12 rounded-lg shrink-0" />
                   <div><p className="font-medium leading-tight">{p.nombre}</p><p className="text-sm text-tinta-media">{[p.marca, p.categoria, !p.activo && 'Inactivo'].filter(Boolean).join(' · ')}</p></div></div></td>
-                <td className="p-2 hidden sm:table-cell">{miles(p.costo)}</td>
+                <td className="p-2 hidden sm:table-cell">{p.costo ? miles(p.costo) : <span className="text-alerta text-sm">Falta</span>}</td>
                 <td className="p-2">{miles(p.precio)}</td>
-                <td className={`hidden sm:table-cell p-2 font-semibold ${p.precio < p.costo ? 'text-alerta' : 'text-sage-tinta'}`}>{p.precio < p.costo ? '− ' : ''}{miles(p.precio - p.costo)}</td>
+                <td className={`hidden sm:table-cell p-2 font-semibold ${p.precio < p.costo ? 'text-alerta' : 'text-sage-tinta'}`}>{p.costo ? `${p.precio < p.costo ? '− ' : ''}${miles(p.precio - p.costo)}` : '—'}</td>
                 <td className="p-2 hidden sm:table-cell">{p.vendidos}</td>
                 <td className={`p-2 font-semibold ${p.stock <= p.stock_minimo ? 'text-alerta' : ''}`}>{p.stock}</td>
                 <td className="p-2 whitespace-nowrap">
                   <button type="button" className="boton-claro px-3 mr-1" onClick={() => setStockDe(p.id)}><History size={18} /> <span className="sr-only sm:not-sr-only">Stock</span></button>
-                  {!ES_WEB && <button type="button" aria-label={`Editar ${p.nombre}`} className="boton px-3 hover:bg-nude-light" onClick={() => setEditar(p)}><Pencil size={18} /></button>}
+                  {puede && <button type="button" aria-label={`Editar ${p.nombre}`} className="boton px-3 hover:bg-nude-light" onClick={() => setEditar(p)}><Pencil size={18} /></button>}
                 </td>
               </tr>
             ))}
@@ -68,6 +75,7 @@ export default function Productos({ nuevo, ver }) {
       </div>
       <p className="text-sm text-tinta-media mt-2">Montos en guaraníes.</p>
       {editar && <Editar producto={editar} alCerrar={() => setEditar(null)} />}
+      {ofertas && <Ofertas alCerrar={() => setOfertas(false)} />}
       {elegido && <Stock producto={elegido} alCerrar={() => setStockDe(null)} />}
     </>
   )
@@ -79,14 +87,15 @@ function Editar({ producto, alCerrar }) {
   const [stockInicial, setStockInicial] = useState(null)
   const [color, setColor] = useState({ nombre: '', hex: '#c9a874' })
   const [ocupado, setOcupado] = useState(false)
+  const cambiarColor = (i, x) => setD((y) => ({ ...y, colores: y.colores.map((c, j) => (j === i ? { ...c, ...x } : c)) }))
   const poner = (k) => (e) => setD((x) => ({ ...x, [k]: e?.target ? e.target.value : e }))
 
-  async function foto(e) {
+  async function foto(e, alTener = (ruta) => setD((x) => ({ ...x, imagen: ruta }))) {
     const f = e.target.files[0]
     e.target.value = ''
     if (!f) return
     setOcupado(true)
-    try { const ruta = await prepararFoto(f); setD((x) => ({ ...x, imagen: ruta })) } catch (err) { toast.error(err.message) }
+    try { alTener(await prepararFoto(f)) } catch (err) { toast.error(err.message) }
     setOcupado(false)
   }
   async function guardar(e) {
@@ -102,8 +111,8 @@ function Editar({ producto, alCerrar }) {
       <form onSubmit={guardar} className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
           <Foto producto={d} className="w-24 h-24 rounded-xl" />
-          {EN_TABLETA && <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> Sacar foto<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={foto} /></label>}
-          <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> {EN_TABLETA ? 'Elegir foto' : d.imagen ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" className="sr-only" onChange={foto} /></label>
+          {EN_TABLETA && <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> Sacar foto<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => foto(e)} /></label>}
+          <label className="boton-claro cursor-pointer focus-within:outline focus-within:outline-2"><Camera size={20} /> {EN_TABLETA ? 'Elegir foto' : d.imagen ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" className="sr-only" onChange={(e) => foto(e)} /></label>
           {d.imagen && <button type="button" className="underline p-2" onClick={() => setD((x) => ({ ...x, imagen: null }))}>Quitar</button>}
         </div>
         <Campo etiqueta="Nombre" className="sm:col-span-2"><input className="campo" value={d.nombre} onChange={poner('nombre')} required /></Campo>
@@ -120,7 +129,8 @@ function Editar({ producto, alCerrar }) {
         <fieldset className="sm:col-span-2">
           <legend className="etiqueta">Colores (solo informativo, el stock va por producto)</legend>
           <div className="flex flex-wrap gap-2 mb-2">
-            {d.colores.map((c, i) => <span key={i} className="flex items-center gap-2 border border-nude-linea rounded-full pl-3"><span className="w-4 h-4 rounded-full border border-tinta-suave" style={{ background: c.hex }} />{c.nombre}
+            {d.colores.map((c, i) => <span key={i} className="flex items-center gap-2 border border-nude-linea rounded-full pl-3">{c.imagen ? <Foto producto={{ ...d, imagen: c.imagen }} className="w-8 h-8 rounded-full" /> : <span className="w-4 h-4 rounded-full border border-tinta-suave" style={{ background: c.hex }} />}{c.nombre}
+              <label className="p-2.5 -mr-3 cursor-pointer rounded-full focus-within:outline focus-within:outline-2"><Camera size={18} /><span className="sr-only">Foto de {c.nombre}</span><input type="file" accept="image/*" className="sr-only" onChange={(e) => foto(e, (ruta) => cambiarColor(i, { imagen: ruta }))} /></label>
               <button type="button" aria-label={`Quitar ${c.nombre}`} className="p-2.5" onClick={() => setD((x) => ({ ...x, colores: x.colores.filter((_, j) => j !== i) }))}><X size={16} /></button></span>)}
           </div>
           <div className="flex gap-2">
@@ -141,6 +151,7 @@ const TIPO = { inicial: 'Carga inicial', compra: 'Llegó mercadería', venta: 'V
 
 function Stock({ producto: p, alCerrar }) {
   const { nucleo, hacer } = useApp()
+  const puede = usePuedeCargar()
   const [modo, setModo] = useState('compra')
   const [cantidad, setCantidad] = useState(null)
   const [costo, setCosto] = useState(p.costo)
@@ -157,9 +168,9 @@ function Stock({ producto: p, alCerrar }) {
   }
   return (
     <Ventana titulo={p.nombre} alCerrar={alCerrar} ancho="max-w-2xl">
-      {ES_WEB && <p className="mb-2">Precio {gs(p.precio)}, costo {gs(p.costo)}. Se vendieron {p.vendidos}.</p>}
+      {ES_WEB && <p className="mb-2">Precio {gs(p.precio)}, {p.costo ? `costo ${gs(p.costo)}` : 'falta el costo'}. Se vendieron {p.vendidos}.</p>}
       <p className="mb-4">Hay <strong className="text-2xl" data-prueba="stock">{p.stock}</strong> en stock. El mínimo es {p.stock_minimo}.</p>
-      {!ES_WEB && <><div className="grid grid-cols-2 gap-2 mb-4">
+      {puede && <><div className="grid grid-cols-2 gap-2 mb-4">
         {[['compra', 'Llegó mercadería'], ['ajuste', 'Corregir stock']].map(([k, t]) => <button type="button" key={k} aria-pressed={modo === k} onClick={() => { setModo(k); setCantidad(null) }} className={`min-h-12 rounded-xl border-2 font-medium ${modo === k ? 'border-gold-tinta bg-nude-light' : 'border-nude-linea'}`}>{t}</button>)}
       </div>
       <form onSubmit={guardar} className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end mb-5">

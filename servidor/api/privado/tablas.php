@@ -57,8 +57,15 @@ function revisar(string $tabla, mixed $fila): array
 }
 
 /** Guarda un lote de un aparato que vende. Mandarlo dos veces deja lo mismo que mandarlo una. */
-function guardar_lote(string $negocio, array $lote): void
+function guardar_lote(string $negocio, array $lote, bool $solo_productos = false): void
 {
+    if ($solo_productos) {
+        // Un administrador desde la web carga productos y stock. Las ventas y las ferias son solo de la tablet.
+        if (array_diff(array_keys(array_filter($lote)), ['productos', 'movimientos_stock'])) throw new Aviso('Desde la web solo se cargan productos y stock.', 403);
+        foreach ((array) ($lote['movimientos_stock'] ?? []) as $m) {
+            if (!is_array($m) || ($m['venta_id'] ?? null) !== null || !in_array($m['tipo'] ?? null, ['inicial', 'compra', 'ajuste'], true)) throw new Aviso('Desde la web solo se cargan productos y stock.', 403);
+        }
+    }
     // Un solo envío por vez y por negocio: así los números de "cambio" salen en orden y nadie se saltea uno.
     $cambio = (int) consulta('SELECT ultimo_cambio FROM negocios WHERE negocio_id = ? FOR UPDATE', [$negocio])->fetchColumn();
     $ventas = [];

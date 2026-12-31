@@ -66,8 +66,8 @@ function Servidor() {
     return () => { vivo = false }
   }, [token, url, vez])
   async function salir() {
-    const pendientes = !ES_WEB && await sinc.hayPendientes()
-    if (pendientes && !window.confirm('Hay datos sin mandar al servidor. Quedan guardados en este aparato. ¿Salir igual?')) return
+    const pendientes = await sinc.hayPendientes()
+    if (pendientes && !window.confirm(ES_WEB ? 'Hay cambios sin mandar al servidor. Si salís, se pierden. ¿Salir igual?' : 'Hay datos sin mandar al servidor. Quedan guardados en este aparato. ¿Salir igual?')) return
     await sinc.salir({ borrarDatos: ES_WEB })
     await recargar()
   }

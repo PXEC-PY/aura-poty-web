@@ -9,7 +9,7 @@ import { cargarPrueba } from '../src/datos/prueba.js'
 import { crearSincronizador, direccionApi, llamar } from '../src/datos/sincronizar.js'
 import { crearConexion } from '../src/datos/sqlite.js'
 
-const { AURA_API: url, AURA_USUARIO: usuario, AURA_CLAVE: clave } = process.env
+const { AURA_WEB: WEB, AURA_API: url, AURA_USUARIO: usuario, AURA_CLAVE: clave } = process.env
 const SQL = await initSqlJs()
 const N = 'aura-poty'
 
@@ -90,10 +90,54 @@ describe.skipIf(!url)('con servidor', () => {
     await web.sinc.sincronizar({ soloTraer: true })
     expect((await web.n.productos()).find((x) => x.id === p.id).precio).toBe(2000)
   })
-  it('la web no puede mandar nada, y sin permiso no se ve nada', async () => {
-    await expect(llamar(url, 'enviar', { token: await token(web), cuerpo: {} })).rejects.toThrow('solo puede consultar')
+  it('sin permiso no se ve nada', async () => {
     await expect(llamar(url, 'novedades', { token: 'x' })).rejects.toThrow('volver a entrar')
     await expect(llamar(url, 'foto', { token: await token(web), params: { ruta: 'fotos/../../config.php' } })).rejects.toThrow('no válida')
+  })
+  it('un administrador carga desde la web: productos, stock, fotos y ofertas, y nada más', async () => {
+    const t = (await llamar(url, 'entrar', { cuerpo: { usuario, clave, tipo: 'consulta', aparato: 'Admin web' } })).token
+    const db = await aparato('consulta')
+    await db.entrar()
+    await db.sinc.sincronizar({ soloTraer: true })
+    const ruta = `fotos/${nuevoId()}.webp`, delColor = `fotos/${nuevoId()}.webp`
+    const foto1 = new Blob([readFileSync(new URL('../public/demo/p1.webp', import.meta.url))], { type: 'image/webp' })
+    db.caja.set(ruta, foto1).set(delColor, foto1)
+    const id = await db.n.guardarProducto({ nombre: 'Desde la web', precio: 50000, costo: 0, categoria: 'Perfumes', stock_minimo: 1, imagen: ruta, colores: [{ nombre: 'Rosa', hex: '#fcc', imagen: delColor }] }, { stockInicial: 4 })
+    await db.sinc.sincronizar()
+    expect(await db.sinc.hayPendientes()).toBe(false)
+    await tablet.sinc.sincronizar()
+    expect((await tablet.n.productos()).find((p) => p.id === id)).toMatchObject({ stock: 4, imagen: ruta })
+    expect(tablet.caja.get(delColor).size).toBe(foto1.size)
+    const a = new Date().toISOString(), m = { id: nuevoId(), producto_id: id, cantidad: 5, tipo: 'ajuste', motivo: null, venta_id: null, creado_en: a }
+    for (const lote of [{ negocios: [{ nombre: 'x' }] }, { ventas: [{}] }, { ferias: [{}] }, { movimientos_stock: [{ ...m, tipo: 'venta' }] }, { movimientos_stock: [{ ...m, venta_id: nuevoId() }] }]) {
+      await expect(llamar(url, 'enviar', { token: t, cuerpo: lote })).rejects.toThrow('solo se cargan productos')
+    }
+    const oferta = (x) => llamar(url, 'oferta_guardar', { token: t, cuerpo: { producto_id: id, precio: 40000, termina_en: null, ...x } })
+    await expect(oferta({ precio: 50000 })).rejects.toThrow('menor')
+    await expect(oferta({ precio: '1' })).rejects.toThrow('menor')
+    await expect(oferta({ producto_id: nuevoId() })).rejects.toThrow('Elegí')
+    await expect(oferta({ termina_en: '2020-01-01T00:00:00.000Z' })).rejects.toThrow('ya pasó')
+    await oferta({ termina_en: '2099-01-01T00:00:00.000Z' })
+    await oferta({ precio: 39000 })
+    const { ofertas } = await llamar(url, 'ofertas', { token: t })
+    expect(ofertas).toHaveLength(1)
+    expect(ofertas[0]).toMatchObject({ producto_id: id, precio: 39000, termina_en: null, precio_normal: 50000 })
+    if (WEB) {
+      const crudo = await (await fetch(`${WEB}datos.php`)).text(), d = JSON.parse(crudo)
+      expect(crudo).not.toMatch(/costo|cost|motivo|stock_minimo/)
+      const p = d.productos.find((x) => x.id === id)
+      expect(p).toMatchObject({ price: 50000, stock: 4, image_url: `/${ruta}`, variants: [{ color_name: 'Rosa', image_url: `/${delColor}` }] })
+      expect(Object.keys(p).sort()).toEqual(['brand', 'category', 'description', 'emoji', 'gender', 'id', 'image_url', 'name', 'price', 'stock', 'variants'])
+      expect(d.ofertas).toMatchObject([{ product_id: id, sale_price: 39000, name: 'Desde la web' }])
+      const ver = async () => [(await fetch(WEB + ruta)).status, (await fetch(WEB + delColor)).status]
+      expect(await ver()).toEqual([200, 200])
+      await db.n.guardarProducto({ ...(await db.n.productos()).find((x) => x.id === id), activo: false })
+      await db.sinc.sincronizar()
+      expect(await ver()).toEqual([404, 404])
+      expect(await (await fetch(`${WEB}datos.php?${Date.now()}`)).text()).not.toContain(id)
+    }
+    await llamar(url, 'oferta_sacar', { token: t, cuerpo: { id: ofertas[0].id } })
+    expect((await llamar(url, 'ofertas', { token: t })).ofertas).toHaveLength(0)
   })
   it('rechaza lotes malos enteros', async () => {
     const t = await token(tablet), a = new Date().toISOString(), [p] = await tablet.n.productos()
@@ -169,6 +213,10 @@ describe.skipIf(!url)('con servidor', () => {
       for (const [a, c] of [['usuario_nuevo', { usuario: 'x-x-x', rol: 'admin' }], ['usuario_cambiar', { que: 'rol', rol: 'admin' }], ['aparato_cerrar', { id: 'x' }]]) {
         await expect(pedir(a, { mi_clave: 'limonada-fria-7', ...c }, ana)).rejects.toThrow('Solo un administrador')
       }
+      await expect(llamar(url, 'enviar', { token: ana, cuerpo: {} })).rejects.toThrow('solo puede consultar')
+      await expect(llamar(url, 'foto', { token: ana, blob: new Blob(['x']), params: { ruta: `fotos/${nuevoId()}.webp` } })).rejects.toThrow('solo puede consultar')
+      for (const a of ['ofertas', 'administrar']) await expect(llamar(url, a, { token: ana })).rejects.toThrow('Solo un administrador')
+      await expect(llamar(url, 'oferta_sacar', { token: ana, cuerpo: { id: 'x' } })).rejects.toThrow('Solo un administrador')
       await expect(llamar(url, 'administrar', { token: ana })).rejects.toThrow('Solo un administrador')
       expect((await llamar(url, 'novedades', { token: ana })).cursor).toBeGreaterThan(0)
     })

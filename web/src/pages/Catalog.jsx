@@ -1,0 +1,149 @@
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import ProductCard from '../components/ui/ProductCard'
+import LoadError from '../components/ui/LoadError'
+import { CATEGORIES as BASE_CATEGORIES } from '../lib/constants'
+import { useProductsStore } from '../store/useProductsStore'
+
+const CATEGORIES = ['Todos', ...BASE_CATEGORIES]
+const GENDERS = ['Todos', 'Femenino', 'Masculino', 'Unisex']
+
+export default function Catalog() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const products = useProductsStore(s => s.products)
+  const status = useProductsStore(s => s.status)
+  const loading = status === 'loading'
+  const [search, setSearch] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
+
+  const activeCategory = searchParams.get('cat') || 'Todos'
+  const activeGender = searchParams.get('gender') || 'Todos'
+
+  const setFilter = (key, value) => {
+    const params = new URLSearchParams(searchParams)
+    if (value === 'Todos') params.delete(key)
+    else params.set(key, value)
+    setSearchParams(params)
+  }
+
+  const filtered = products.filter(p => {
+    const matchCat = search || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase()
+    const matchGender = activeGender === 'Todos' || p.gender?.toLowerCase() === activeGender.toLowerCase()
+    const matchSearch = !search || p.name?.toLowerCase().includes(search.toLowerCase()) || p.brand?.toLowerCase().includes(search.toLowerCase())
+    return matchCat && matchGender && matchSearch
+  })
+
+  return (
+    <div className="min-h-screen pt-24 pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div className="mb-10">
+          <p className="text-gold/70 text-xs tracking-widest uppercase mb-2">Descubrí</p>
+          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">Catálogo</h1>
+          <p className="text-white/40 mt-2 text-sm">{status === 'ready' ? `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
+        </div>
+
+        {/* Search + Filter toggle */}
+        <div className="flex gap-3 mb-6">
+          <div className="flex-1 relative">
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+            <input
+              type="text"
+              placeholder="Buscar productos o marcas..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full bg-dark-700 border border-white/10 rounded-full pl-11 pr-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-gold/50 text-sm"
+            />
+            {search && (
+              <button onClick={() => setSearch('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">
+                <X size={16} />
+              </button>
+            )}
+          </div>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center gap-2 px-4 py-3 rounded-full border text-sm font-medium transition-all ${
+              showFilters ? 'bg-gold text-dark-900 border-gold' : 'border-white/15 text-white/70 hover:border-gold/50 hover:text-white'
+            }`}
+          >
+            <SlidersHorizontal size={16} />
+            <span className="hidden sm:inline">Filtros</span>
+          </button>
+        </div>
+
+        {/* Filters panel */}
+        {showFilters && (
+          <div className="bg-dark-700 border border-white/10 rounded-2xl p-5 mb-6 animate-slide-up">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <p className="text-white/50 text-xs uppercase tracking-wider mb-3">Categoria</p>
+                <div className="flex flex-wrap gap-2">
+                  {CATEGORIES.map(cat => (
+                    <button key={cat} onClick={() => setFilter('cat', cat)}
+                      className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
+                        activeCategory === cat
+                          ? 'bg-gold text-dark-900 border-gold font-medium'
+                          : 'border-white/15 text-white/70 hover:border-gold/40 hover:text-white'
+                      }`}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-white/50 text-xs uppercase tracking-wider mb-3">Genero</p>
+                <div className="flex flex-wrap gap-2">
+                  {GENDERS.map(g => (
+                    <button key={g} onClick={() => setFilter('gender', g)}
+                      className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
+                        activeGender === g
+                          ? 'bg-gold text-dark-900 border-gold font-medium'
+                          : 'border-white/15 text-white/70 hover:border-gold/40 hover:text-white'
+                      }`}>
+                      {g}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Category quick pills */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-8 pb-1">
+          {CATEGORIES.map(cat => (
+            <button key={cat} onClick={() => setFilter('cat', cat)}
+              className={`shrink-0 px-4 py-2 rounded-full text-sm border transition-all ${
+                activeCategory === cat
+                  ? 'bg-gold text-dark-900 border-gold font-medium'
+                  : 'border-white/15 text-white/60 hover:border-gold/40 hover:text-white'
+              }`}>
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="aspect-[3/4] rounded-2xl bg-dark-700 animate-pulse" />
+            ))}
+          </div>
+        ) : status === 'error' ? <LoadError /> : filtered.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {filtered.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <p className="text-4xl mb-4">🔍</p>
+            <p className="text-white/40">No encontramos productos con esos filtros.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

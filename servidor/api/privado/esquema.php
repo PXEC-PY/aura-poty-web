@@ -78,4 +78,10 @@ return [
         venta_id $id, creado_en $instante NOT NULL, $cambio,
         FOREIGN KEY (negocio_id, producto_id) REFERENCES productos (negocio_id, id),
         FOREIGN KEY (negocio_id, venta_id) REFERENCES ventas (negocio_id, id) $fin",
+
+    // Precio rebajado que se muestra en la web pública. La tablet no las usa.
+    "CREATE TABLE IF NOT EXISTS ofertas (
+        id $id NOT NULL, $neg, producto_id $id NOT NULL, precio BIGINT NOT NULL, termina_en $instante,
+        creado_en DATETIME NOT NULL, PRIMARY KEY (negocio_id, id), UNIQUE (negocio_id, producto_id),
+        FOREIGN KEY (negocio_id, producto_id) REFERENCES productos (negocio_id, id) $fin",
 ];

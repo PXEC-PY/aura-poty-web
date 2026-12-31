@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { guardarFoto, leerFoto } from './disco.js'
 import { nuevoId } from './nucleo.js'
-import { publico } from '../modo.js'
+import { ES_WEB, publico } from '../modo.js'
 
 export { leerFoto }
 
@@ -22,8 +22,11 @@ export async function prepararFoto(archivo) {
   c.width = Math.round(img.width * escala)
   c.height = Math.round(img.height * escala)
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-  const blob = await new Promise((ok) => c.toBlob(ok, 'image/webp', 0.82))
-  if (blob?.type !== 'image/webp') throw new Error('Este navegador no puede crear fotos WebP. Usá Chrome o Edge.')
+  const crear = (tipo) => new Promise((ok) => c.toBlob(ok, tipo, 0.82))
+  let blob = await crear('image/webp')
+  // El iPhone no crea WebP: en la web se manda JPEG y lo convierte el servidor.
+  if (ES_WEB && blob?.type !== 'image/webp') blob = await crear('image/jpeg')
+  if (!blob || (!ES_WEB && blob.type !== 'image/webp')) throw new Error('Este navegador no puede crear fotos WebP. Usá Chrome o Edge.')
   const ruta = `fotos/${nuevoId()}.webp`
   await guardarFoto(ruta, blob)
   return ruta

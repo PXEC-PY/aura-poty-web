@@ -62,10 +62,18 @@ export default function App() {
   const pendientes = useApp((s) => s.pendientes)
   const abierta = useApp((s) => s.ferias.find((f) => f.estado === 'abierta'))
   const conectado = useApp((s) => !!s.conexion?.token)
+  const porMandar = useApp((s) => s.porMandar && !s.sincronizando)
   const hayInternet = useConexion()
   const [error, setError] = useState(null)
 
   useEffect(() => { abrirSistema().then((x) => useApp.getState().iniciar(x)).catch((e) => { console.error(e); setError(e.message) }) }, [])
+
+  useEffect(() => {
+    if (!porMandar) return
+    const f = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', f)
+    return () => window.removeEventListener('beforeunload', f)
+  }, [porMandar])
 
   const avisos = <Toaster position="bottom-center" containerClassName="print:hidden" containerStyle={{ bottom: 72 }} toastOptions={{ duration: 2000, style: { background: '#151413', color: '#fff', fontWeight: 500 } }} />
   if (error) return <main className="min-h-screen flex flex-col items-center justify-center p-8 text-center"><h1 className="titulo mb-3">No se pudo abrir el sistema</h1><p>{error}</p></main>
@@ -109,6 +117,10 @@ export default function App() {
             <span>{abierta.nombre} está abierta</span><span className="text-gold-light">Volver a la feria</span>
           </button>
         )}
+        {porMandar && <div role="alert" className="tarjeta p-4 mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <p className="font-medium">Hay cambios sin mandar al servidor. Quedaron guardados en este aparato.</p>
+          <button type="button" className="boton-oro" onClick={() => useApp.getState().sincronizar()}>Mandar ahora</button>
+        </div>}
         <Pantalla {...props} />
       </main>
     </div>

@@ -28,7 +28,7 @@ actualizan solas la primera vez que alguien entra. Antes, hacer una copia de la 
 
 Se manejan en la web, en Ajustes, y solo los ve un administrador.
 
-- Administrador: hace todo. Siempre queda por lo menos uno.
+- Administrador: hace todo. Desde la web también carga productos, stock, fotos y las ofertas de la web pública. Siempre queda por lo menos uno.
 - Vendedor: vende con la tablet y mira la web.
 - Solo consulta: mira la web. El servidor no le deja vender.
 
@@ -44,7 +44,7 @@ código de 6 números (Google Authenticator o parecida). Si pierde el teléfono,
 - 8 intentos por conexión y 20 por usuario cada 15 minutos.
 - La sesión vence: 7 días sin uso en la web, 180 en la tablet.
 - Fuera de la red local solo responde por HTTPS.
-- Vende un solo aparato a la vez. La web solo consulta, y lo controla el servidor.
+- Vende un solo aparato a la vez. Desde la web nadie carga ventas ni ferias, y solo un administrador carga productos. Lo controla el servidor.
 - Cada fila lleva el id que le puso la tablet: reenviar no duplica.
 - Del stock viajan movimientos (+/-), nunca el total.
 - `negocio_id` está en todas las tablas y dentro de las claves.
@@ -56,3 +56,5 @@ Con un servidor recién instalado y vacío, desde `sistema/`:
 ```
 AURA_API=http://localhost/aura/api/ AURA_USUARIO=usuario AURA_CLAVE=contraseña npm test
 ```
+
+Para probar también la web pública (`web/`), agregar `AURA_WEB=http://localhost:8091/`.

@@ -6,6 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/privado/base.php';
 require __DIR__ . '/privado/tablas.php';
 require __DIR__ . '/privado/usuarios.php';
+require __DIR__ . '/privado/ofertas.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -48,6 +49,14 @@ function sesion(?string $tipo = null): array
     if ($tipo !== null && ($s['tipo'] !== $tipo || $s['rol'] === 'consulta')) throw new Aviso('Este aparato solo puede consultar.', 403);
     consulta('UPDATE sesiones SET usado_en = UTC_TIMESTAMP() WHERE huella = ?', [$huella]);
     return $s;
+}
+
+/** El aparato que vende manda todo. Un administrador desde la web, solo productos, stock y fotos. */
+function sesion_que_carga(): array
+{
+    $s = sesion();
+    if ($s['tipo'] === 'consulta' && $s['rol'] === 'admin') return $s + ['solo_productos' => true];
+    return sesion('vende') + ['solo_productos' => false];
 }
 
 function anotar(string $negocio, string $usuario, string $que): void
@@ -143,11 +152,19 @@ function ruta_foto(string $negocio, mixed $ruta): string
 
 function subir_foto(): array
 {
-    $s = sesion('vende');
+    $s = sesion_que_carga();
     $destino = ruta_foto($s['negocio_id'], $_GET['ruta'] ?? '');
     $datos = (string) file_get_contents('php://input', false, null, 0, 3000001);
     if (strlen($datos) > 3000000) throw new Aviso('La foto es demasiado pesada', 413);
     $info = @getimagesizefromstring($datos);
+    // Los iPhone no saben crear WebP: mandan JPEG y se convierte acá.
+    if ($info && $info['mime'] === 'image/jpeg' && max($info[0], $info[1]) <= 1100 && function_exists('imagewebp')) {
+        $img = @imagecreatefromstring($datos);
+        ob_start();
+        $bien = $img && imagewebp($img, null, 82);
+        $datos = (string) ob_get_clean();
+        $info = $bien ? @getimagesizefromstring($datos) : false;
+    }
     if (!$info || $info['mime'] !== 'image/webp' || max($info[0], $info[1]) > 1100) throw new Aviso('La foto no es WebP de 1000 px');
     if (!is_dir(dirname($destino)) && !mkdir(dirname($destino), 0755, true) && !is_dir(dirname($destino))) throw new Aviso('El servidor no puede guardar fotos', 500);
     $parcial = $destino . '.' . bin2hex(random_bytes(4)) . '.tmp';
@@ -171,15 +188,18 @@ try {
         'POST usuario_nuevo' => usuario_nuevo(),
         'POST usuario_cambiar' => usuario_cambiar(),
         'POST aparato_cerrar' => aparato_cerrar(),
+        'GET ofertas' => ofertas(),
+        'POST oferta_guardar' => oferta_guardar(),
+        'POST oferta_sacar' => oferta_sacar(),
         'POST enviar' => (function () {
-            $s = sesion('vende');
+            $s = sesion_que_carga();
             $lote = cuerpo();
-            transaccion(fn () => guardar_lote($s['negocio_id'], $lote));
+            transaccion(fn () => guardar_lote($s['negocio_id'], $lote, $s['solo_productos']));
             return ['bien' => true];
         })(),
         'GET novedades' => novedades(sesion()['negocio_id'], max(0, (int) ($_GET['desde'] ?? 0))),
         'POST fotos_que_faltan' => (function () {
-            $s = sesion('vende');
+            $s = sesion_que_carga();
             $rutas = cuerpo()['rutas'] ?? [];
             if (!is_array($rutas) || count($rutas) > 5000) throw new Aviso('Pedido no válido');
             return ['rutas' => array_values(array_filter($rutas, fn ($r) => !is_file(ruta_foto($s['negocio_id'], $r))))];

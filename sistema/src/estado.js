@@ -2,10 +2,12 @@ import toast from 'react-hot-toast'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { nuevoId } from './datos/nucleo.js'
+import { llamar } from './datos/sincronizar.js'
 import { ES_WEB } from './modo.js'
 
 export const useApp = create((set, get) => ({
   db: null, nucleo: null, sinc: null, conexion: null, sincronizando: false, negocio: null, productos: [], ferias: [], pendientes: 0,
+  rol: null, porMandar: false, // Solo en la web: un administrador carga productos y stock, los demás consultan.
   pantalla: { nombre: 'inicio' },
   ir: (nombre, extra = {}) => { set({ pantalla: { nombre, ...extra } }); window.scrollTo(0, 0) },
   iniciar: async ({ db, nucleo, sinc }) => {
@@ -19,14 +21,18 @@ export const useApp = create((set, get) => ({
   recargar: async () => {
     const { nucleo, sinc } = get()
     const [negocio, productos, ferias, pendientes, conexion] = await Promise.all([nucleo.negocio(), nucleo.productos(), nucleo.ferias(), nucleo.pendientes(), sinc.conexion()])
-    set({ negocio, productos, ferias, pendientes, conexion })
+    set({ negocio, productos, ferias, pendientes, conexion, ...(ES_WEB && { porMandar: await sinc.hayPendientes() }) })
   },
-  sincronizar: async () => {
+  sincronizar: async ({ callado = false } = {}) => {
     if (get().sincronizando) return
     set({ sincronizando: true })
     try {
-      await get().sinc.sincronizar({ soloTraer: ES_WEB })
-      toast.success(ES_WEB ? 'Datos al día' : 'Todo sincronizado')
+      if (ES_WEB) {
+        const c = await get().sinc.conexion()
+        if (c?.token) set({ rol: (await llamar(c.url, 'yo', { token: c.token }).catch((e) => { if (e.estado !== 401) throw e }))?.rol ?? null })
+      }
+      await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin' })
+      if (!callado) toast.success(ES_WEB ? 'Datos al día' : 'Todo sincronizado')
     } catch (e) {
       toast.error(e.message, { duration: 6000 })
     }
@@ -35,10 +41,15 @@ export const useApp = create((set, get) => ({
   },
   // Hace un cambio, refresca los datos y avisa si algo falla. Devuelve true si salió bien.
   hacer: async (fn, aviso) => {
-    if (ES_WEB) return false // La web solo consulta. El servidor también lo controla.
+    if (ES_WEB && get().rol !== 'admin') return false // El servidor también lo controla.
     try {
       await fn(get().nucleo)
       await get().recargar()
+      if (ES_WEB) {
+        while (get().sincronizando) await new Promise((ok) => setTimeout(ok, 100))
+        await get().sincronizar({ callado: true })
+        if (get().porMandar) return true // Ya se avisó el problema. Queda guardado y con el cartel para mandarlo.
+      }
       if (aviso) toast.success(aviso)
       return true
     } catch (e) {
@@ -47,6 +58,8 @@ export const useApp = create((set, get) => ({
     }
   },
 }))
+
+export const usePuedeCargar = () => useApp((s) => !ES_WEB || s.rol === 'admin')
 
 // La venta a medio armar también sobrevive si se bloquea la tablet. Una por lugar: 'tienda' o el id de la feria.
 const vacia = () => ({ id: nuevoId(), items: [], pago: null, efectivo: 0 })
