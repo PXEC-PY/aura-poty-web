@@ -70,8 +70,10 @@ if ($ruta === '/') {
         if ($p['url'] !== $ruta) { header('Location: ' . $p['url'], true, 301); exit; } // Le cambiaron el nombre.
         $completo = con_marca($p['name'], $p['brand']);
         $detalle = trim((string) preg_replace('/\s+/u', ' ', (string) $p['description']));
-        $t = ['titulo' => "$completo en Paraguay | Aura Poty", 'h1' => $p['name'], 'intro' => $detalle,
-            'descripcion' => "$completo a {$gs($p['price'])}, con envíos a todo el Paraguay. " . ($detalle !== '' ? $detalle : 'Pedilo por WhatsApp.')];
+        $bloques = preg_split('/\n\s*\n/', trim(str_replace("\r", '', (string) $p['description'])));
+        $inicio = trim((string) preg_replace('/\s+/u', ' ', (string) array_shift($bloques)));
+        $t = ['titulo' => "$completo en Paraguay | Aura Poty", 'h1' => $p['name'], 'intro' => $inicio,
+            'descripcion' => "$completo a {$gs($p['price'])}, con envíos a todo el Paraguay. " . ($inicio !== '' ? $inicio : 'Pedilo por WhatsApp.')];
         $t['descripcion'] = mb_strimwidth($t['descripcion'], 0, 158, '…');
         if ($p['image_url']) $imagen = SITIO . str_replace('.webp', '.jpg', $p['image_url']);
         $opciones = array_values(array_filter([$p['main_option'], ...array_column($p['variants'], 'color_name')]));
@@ -86,6 +88,11 @@ if ($ruta === '/') {
         $cuerpo = ($p['image_url'] ? '<img src="' . $h($p['image_url']) . '" alt="' . $h($completo) . '" width="400" height="400" class="rounded-3xl my-6" />' : '')
             . '<p class="text-gold font-semibold text-lg">' . $gs($p['price']) . ($p['stock'] ? '' : ' (agotado)') . '</p>'
             . ($p['variants'] ? '<p class="text-white/70">' . $h(['Color' => 'Colores', 'Sabor' => 'Sabores', 'Tono' => 'Tonos', 'Aroma' => 'Aromas'][$p['option_type']] ?? 'Modelos') . ': ' . $h(implode(', ', $opciones)) . '</p>' : '');
+        foreach ($bloques as $b) {
+            $lineas = explode("\n", $b);
+            if (count($lineas) > 1) $cuerpo .= '<h2 class="text-white font-medium mt-6">' . $h(array_shift($lineas)) . '</h2>';
+            foreach ($lineas as $l) $cuerpo .= '<p class="text-white/70">' . $h($l) . '</p>';
+        }
         $lista = array_slice(array_filter($productos, fn ($x) => $x['category'] === $p['category'] && $x['id'] !== $p['id']), 0, 8);
         break;
     }

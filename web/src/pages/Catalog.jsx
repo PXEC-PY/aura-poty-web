@@ -47,11 +47,13 @@ export default function Catalog() {
   const palabras = sinTildes(search).split(/\s+/).filter(Boolean)
   const nombreDe = p => sinTildes(`${p.name} ${p.brand || ''} ${p.category}`)
   const enNombre = p => palabras.every(x => nombreDe(p).includes(x))
+  const enInicio = p => palabras.every(x => `${nombreDe(p)} ${sinTildes((p.description || '').split('\n\n')[0])}`.includes(x))
+  const alcanza = !palabras.length || products.some(enInicio) // El resto de la descripción solo se mira si no hay nada mejor.
   const filtered = products.filter(p => {
     const matchCat = search || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase()
     const matchGender = activeGender === 'Todos' || p.gender?.toLowerCase() === activeGender.toLowerCase()
     const texto = `${nombreDe(p)} ${sinTildes(p.description || '')}`
-    const matchSearch = palabras.every(x => texto.includes(x))
+    const matchSearch = alcanza ? enInicio(p) : palabras.every(x => texto.includes(x))
     return matchCat && matchGender && matchSearch && (search || !zona || zonaDe(p) === zona)
   })
   if (palabras.length) filtered.sort((x, y) => enNombre(y) - enNombre(x))

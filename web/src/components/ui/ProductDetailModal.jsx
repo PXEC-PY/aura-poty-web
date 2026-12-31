@@ -56,6 +56,8 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
   const falta = variantes.length > 0 && !elegida // La portada muestra todos juntos: hay que decir cuál.
   const foto = variante?.image_url || p.image_url
   const agotado = !(p.stock > 0)
+  // Primer párrafo arriba, junto al precio. Los demás bloques ("Cómo se usa" y su texto) van abajo, para que el color quede a mano.
+  const [inicio, ...bloques] = (p.description || '').trim().split(/\n\s*\n/)
   const oferta = p.normal_price > p.price
   const similares = useMemo(() => parecidos(p, products), [p, products])
   const ofertas = useMemo(() => products.filter(x => x.normal_price && x.id !== p.id && x.stock > 0).slice(0, 8), [p, products])
@@ -118,7 +120,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               <h2 className="font-display font-light text-white text-2xl sm:text-3xl leading-tight text-balance mt-2">{p.name}</h2>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-3"><strong className="text-arena text-3xl font-semibold">{gs(p.price)}</strong>{oferta && <s className="text-white/60 text-lg">{gs(p.normal_price)}</s>}</p>
               {oferta && p.ends_at && <div className="mt-4"><p className="text-white/75 text-sm mb-2">La oferta termina en</p><Cuenta hasta={p.ends_at} grande /></div>}
-              {p.description && <p className="text-white/80 leading-relaxed mt-5 whitespace-pre-line">{p.description}</p>}
+              {inicio && <p className="text-white/80 leading-relaxed mt-5 whitespace-pre-line">{inicio}</p>}
 
               {opciones.length > 1 && (
                 <fieldset className="mt-6">
@@ -144,6 +146,23 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               </ul>
             </div>
           </div>
+          {bloques.length > 0 && (
+            <div className="mt-10 pt-8 border-t border-white/10 grid md:grid-cols-2 gap-x-10 gap-y-7">
+              {bloques.map(b => {
+                const [titulo, ...lineas] = b.split('\n')
+                if (!lineas.length) return <p key={b} className="md:col-span-2 text-white/80 leading-relaxed">{b}</p>
+                return (
+                  <section key={b} className={lineas[0].startsWith('¿') ? 'md:col-span-2' : ''}>
+                    <h3 className="font-display font-light text-white text-lg">{titulo}</h3>
+                    {lineas.map(l => {
+                      const corte = l.startsWith('¿') ? l.indexOf('?') + 1 : 0
+                      return <p key={l} className="text-white/80 leading-relaxed mt-2">{corte > 0 && <strong className="block text-white font-medium">{l.slice(0, corte)}</strong>}{l.slice(corte).trim()}</p>
+                    })}
+                  </section>
+                )
+              })}
+            </div>
+          )}
           <Tira titulo="Ofertas relámpago" productos={ofertas} alElegir={abrir} />
           <Tira titulo="También te puede gustar" productos={similares} alElegir={abrir} />
         </div>
