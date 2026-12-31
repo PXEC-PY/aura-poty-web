@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 const RUTA_CONFIG = __DIR__ . '/config.php';
 const RUTA_CODIGO = __DIR__ . '/codigo.php';
+const VERSION = 2; // Subirla cuando cambian las tablas, y agregar el paso en actualizar.php
 const CARPETA_FOTOS = __DIR__ . '/fotos';
 
 /** Error que se le puede mostrar a la persona. */
@@ -31,7 +32,12 @@ function db(): PDO
     static $pdo = null;
     if ($pdo === null) {
         if (!is_file(RUTA_CONFIG)) throw new Aviso('El servidor todavía no está instalado. Abrí instalar.php', 503);
-        $pdo = conectar(require RUTA_CONFIG);
+        $config = require RUTA_CONFIG;
+        $pdo = conectar($config);
+        if (($config['version'] ?? 1) < VERSION) {
+            require_once __DIR__ . '/actualizar.php';
+            actualizar($pdo, $config);
+        }
     }
     return $pdo;
 }
@@ -79,9 +85,31 @@ function uuid(): string
     return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($b), 4));
 }
 
-function clave_valida(string $clave): string
+function guardar_config(array $config): void
 {
+    $parcial = RUTA_CONFIG . '.' . bin2hex(random_bytes(4)) . '.tmp.php';
+    if (file_put_contents($parcial, "<?php\nreturn " . var_export($config, true) . ";\n") === false || !rename($parcial, RUTA_CONFIG)) {
+        throw new Aviso('No se pudo guardar la configuración.', 500);
+    }
+    @chmod(RUTA_CONFIG, 0600);
+    if (function_exists('opcache_invalidate')) @opcache_invalidate(RUTA_CONFIG, true);
+}
+
+function usuario_valido(string $usuario): string
+{
+    $usuario = mb_strtolower(trim($usuario));
+    if (!preg_match('/^[a-z0-9._-]{3,60}$/D', $usuario)) throw new Aviso('El usuario va sin espacios ni acentos, de 3 letras o más.');
+    return $usuario;
+}
+
+function clave_valida(string $clave, string $usuario): string
+{
+    $c = mb_strtolower($clave);
+    if (str_contains($c, $usuario) || str_contains($c, 'aurapoty') || count(array_unique(str_split($c))) < 5
+        || preg_match('/^(0?123456789\d*|qwerty.*|(contrase(n|ñ)a|password)\d*)$/u', $c)) {
+        throw new Aviso('Esa contraseña es fácil de adivinar. No uses tu usuario ni el nombre del negocio.');
+    }
     if (strlen($clave) < 10) throw new Aviso('La contraseña tiene que tener 10 caracteres o más.');
     if (strlen($clave) > 72) throw new Aviso('La contraseña es demasiado larga (máximo 72).');
-    return password_hash($clave, PASSWORD_BCRYPT);
+    return password_hash($clave, PASSWORD_BCRYPT, ['cost' => 12]);
 }

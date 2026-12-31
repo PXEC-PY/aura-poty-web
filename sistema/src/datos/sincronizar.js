@@ -65,8 +65,8 @@ export function crearSincronizador(db, negocioId, fotos) {
   const sucias = (tabla) => db.consultar(`SELECT * FROM ${tabla} WHERE negocio_id = ? AND sincronizado = 0
     ${tabla === 'negocios' ? 'AND actualizado_en <> creado_en' : ''} ORDER BY rowid`, [N])
 
-  async function conectar({ url, usuario, clave, aparato, tipo, reemplazar = false }) {
-    const s = await llamar(url, 'entrar', { cuerpo: { usuario, clave, aparato, tipo, reemplazar } })
+  async function conectar({ url, usuario, clave, aparato, tipo, codigo, nueva, reemplazar = false }) {
+    const s = await llamar(url, 'entrar', { cuerpo: { usuario, clave, aparato, tipo, codigo, nueva, reemplazar } })
     const antes = await leerConexion()
     await db.transaccion(async (t) => {
       if (antes?.servidor_id !== s.servidor_id) {

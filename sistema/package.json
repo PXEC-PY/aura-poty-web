@@ -21,6 +21,7 @@
     "@fontsource/poppins": "^6.0.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.97.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hot-toast": "^2.6.1",

@@ -1,6 +1,7 @@
 // Prueba contra un servidor de verdad, recién instalado y vacío:
 // AURA_API=http://localhost/aura/api/ AURA_USUARIO=... AURA_CLAVE=... npm test
 import initSqlJs from 'sql.js'
+import { createHmac } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { crearNucleo, nuevoId, prepararBase } from '../src/datos/nucleo.js'
@@ -142,6 +143,84 @@ describe.skipIf(!url)('con servidor', () => {
     await otra.sinc.sincronizar({ soloTraer: true })
     expect(await foto(otra)).toEqual(await foto(tablet))
   }, 60000)
+  describe('usuarios', () => {
+    let t, ana
+    const pedir = (accion, cuerpo, token = t) => llamar(url, accion, { token, cuerpo: { mi_clave: clave, ...cuerpo } })
+    const totp = (secreto, pasos = 0) => {
+      const bits = [...secreto].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('')
+      const k = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))
+      const n = Buffer.alloc(8); n.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + pasos))
+      const h = createHmac('sha1', k).update(n).digest()
+      return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1000000).padStart(6, '0')
+    }
+    const entrar = (u, c, x = {}) => llamar(url, 'entrar', { cuerpo: { usuario: u, clave: c, tipo: 'consulta', aparato: 'Prueba', ...x } })
+    it('crear, contraseña temporal y permisos', async () => {
+      t = (await entrar(usuario, clave)).token
+      await expect(pedir('usuario_nuevo', { usuario: 'ana', rol: 'consulta', mi_clave: 'no-es-esta-1' })).rejects.toThrow('no es esa')
+      await expect(pedir('usuario_nuevo', { usuario: 'ana', rol: 'jefa' })).rejects.toThrow('Elegí')
+      const { clave: temporal } = await pedir('usuario_nuevo', { usuario: 'Ana', rol: 'consulta' })
+      await expect(pedir('usuario_nuevo', { usuario: 'ana', rol: 'vende' })).rejects.toThrow('ya existe')
+      await expect(entrar('ana', temporal)).rejects.toMatchObject({ tipo: 'nueva' })
+      await expect(entrar('ana', temporal, { nueva: temporal })).rejects.toThrow('distinta')
+      await expect(entrar('ana', temporal, { nueva: 'ana-ana-ana-9' })).rejects.toThrow('fácil')
+      ana = (await entrar('ana', temporal, { nueva: 'limonada-fria-7' })).token
+      await expect(entrar('ana', temporal)).rejects.toThrow('incorrectos')
+      await expect(entrar('ana', 'limonada-fria-7', { tipo: 'vende' })).rejects.toThrow('solo para consultar')
+      for (const [a, c] of [['usuario_nuevo', { usuario: 'x-x-x', rol: 'admin' }], ['usuario_cambiar', { que: 'rol', rol: 'admin' }], ['aparato_cerrar', { id: 'x' }]]) {
+        await expect(pedir(a, { mi_clave: 'limonada-fria-7', ...c }, ana)).rejects.toThrow('Solo un administrador')
+      }
+      await expect(llamar(url, 'administrar', { token: ana })).rejects.toThrow('Solo un administrador')
+      expect((await llamar(url, 'novedades', { token: ana })).cursor).toBeGreaterThan(0)
+    })
+    it('siempre queda un administrador, y sacar a alguien lo deja afuera en el momento', async () => {
+      const d = await llamar(url, 'administrar', { token: t })
+      expect(JSON.stringify(d)).not.toMatch(/\$2y\$|huella/)
+      const { id } = d.usuarios.find((u) => u.usuario === 'ana')
+      await expect(pedir('usuario_cambiar', { que: 'rol', id: d.yo, rol: 'consulta' })).rejects.toThrow('por lo menos un administrador')
+      await expect(pedir('usuario_cambiar', { que: 'sacar', id: d.yo })).rejects.toThrow('propio usuario')
+      await pedir('usuario_cambiar', { que: 'sacar', id })
+      await expect(llamar(url, 'novedades', { token: ana })).rejects.toThrow('volver a entrar')
+      await expect(entrar('ana', 'limonada-fria-7')).rejects.toThrow('incorrectos')
+      await pedir('usuario_cambiar', { que: 'volver', id })
+      await pedir('usuario_cambiar', { que: 'rol', id, rol: 'vende' })
+      const v = await entrar('ana', 'limonada-fria-7', { tipo: 'vende', reemplazar: true })
+      await pedir('usuario_cambiar', { que: 'rol', id, rol: 'consulta' })
+      await expect(llamar(url, 'enviar', { token: v.token, cuerpo: {} })).rejects.toThrow('volver a entrar')
+      const x = await entrar('ana', 'limonada-fria-7')
+      const fila = (await llamar(url, 'administrar', { token: t })).aparatos.find((a) => a.usuario === 'ana')
+      await pedir('aparato_cerrar', { id: fila.id })
+      await expect(llamar(url, 'novedades', { token: x.token })).rejects.toThrow('volver a entrar')
+    })
+    it('código de 6 números: se pide, no se repite, y un administrador lo puede sacar', async () => {
+      const c = 'limonada-fria-7'
+      ana = (await entrar('ana', c)).token
+      const { secreto } = await pedir('doble_empezar', { mi_clave: c }, ana)
+      await expect(pedir('doble_confirmar', { mi_clave: c, secreto, codigo: '000000' }, ana)).rejects.toThrow('no es')
+      await pedir('doble_confirmar', { mi_clave: c, secreto, codigo: totp(secreto, -1) }, ana)
+      await expect(entrar('ana', c)).rejects.toMatchObject({ tipo: 'codigo', estado: 409 })
+      await expect(entrar('ana', c, { codigo: '123' })).rejects.toMatchObject({ estado: 401 })
+      const codigo = totp(secreto, 1)
+      await entrar('ana', c, { codigo })
+      await expect(entrar('ana', c, { codigo })).rejects.toThrow('ya se usó')
+      const { id } = (await llamar(url, 'administrar', { token: t })).usuarios.find((u) => u.usuario === 'ana')
+      await pedir('usuario_cambiar', { que: 'doble', id })
+      await entrar('ana', c)
+    })
+    it('una tablet con código puede reemplazar a otra con el mismo código', async () => {
+      const { id } = (await llamar(url, 'administrar', { token: t })).usuarios.find((u) => u.usuario === 'ana')
+      await pedir('usuario_cambiar', { que: 'rol', id, rol: 'vende' })
+      const c = 'limonada-fria-7'
+      await entrar('ana', c, { tipo: 'vende', reemplazar: true })
+      ana = (await entrar('ana', c)).token
+      const { secreto } = await pedir('doble_empezar', { mi_clave: c }, ana)
+      await pedir('doble_confirmar', { mi_clave: c, secreto, codigo: totp(secreto, -1) }, ana)
+      const codigo = totp(secreto, 1)
+      await expect(entrar('ana', c, { tipo: 'vende', codigo })).rejects.toMatchObject({ tipo: 'otro_aparato' })
+      await entrar('ana', c, { tipo: 'vende', codigo, reemplazar: true })
+      await tablet.entrar({ reemplazar: true })
+      await web.entrar()
+    })
+  })
   it('cambiar la contraseña cierra los demás aparatos', async () => {
     await expect(llamar(url, 'clave', { token: await token(tablet), cuerpo: { actual: clave, nueva: 'corta' } })).rejects.toThrow('10 caracteres')
     await llamar(url, 'clave', { token: await token(tablet), cuerpo: { actual: clave, nueva: clave } })

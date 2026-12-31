@@ -20,14 +20,13 @@ if (!$instalado && $_SERVER['REQUEST_METHOD'] === 'POST') {
             sleep(1);
             throw new Aviso('El código de instalación no es ese.');
         }
-        $usuario = mb_strtolower($v('usuario'));
-        if (!preg_match('/^[a-z0-9._-]{3,60}$/D', $usuario)) throw new Aviso('El usuario va sin espacios ni acentos, de 3 letras o más.');
+        $usuario = usuario_valido($v('usuario'));
         $negocio = $v('negocio');
         if ($negocio === '' || mb_strlen($negocio) > 120) throw new Aviso('Falta el nombre del negocio.');
-        $clave = clave_valida((string) ($_POST['clave'] ?? ''));
+        $clave = clave_valida((string) ($_POST['clave'] ?? ''), $usuario);
         if (!is_writable(__DIR__ . '/api/privado')) throw new Aviso('El servidor no puede escribir en api/privado. Revisá los permisos de esa carpeta (755).');
 
-        $config = ['host' => $v('db_host', 'localhost'), 'base' => $v('db_base'), 'usuario' => $v('db_usuario'), 'clave' => (string) ($_POST['db_clave'] ?? '')];
+        $config = ['host' => $v('db_host', 'localhost'), 'base' => $v('db_base'), 'usuario' => $v('db_usuario'), 'clave' => (string) ($_POST['db_clave'] ?? ''), 'version' => VERSION];
         try {
             $pdo = conectar($config);
         } catch (PDOException) {
@@ -41,17 +40,23 @@ if (!$instalado && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = uuid();
         $a = '1970-01-01T00:00:00.000Z'; // Así vale lo que la tablet ya tenía cargado (por ejemplo, la casa).
         $pdo->prepare('INSERT INTO negocios (negocio_id, nombre, creado_en, actualizado_en, cambio, ultimo_cambio) VALUES (?, ?, ?, ?, 1, 1)')->execute([$id, $negocio, $a, $a]);
-        $pdo->prepare('INSERT INTO usuarios (id, negocio_id, usuario, clave, creado_en) VALUES (?, ?, ?, ?, UTC_TIMESTAMP())')->execute([uuid(), $id, $usuario, $clave]);
-        if (file_put_contents(RUTA_CONFIG, "<?php\nreturn " . var_export($config, true) . ";\n", LOCK_EX) === false) throw new Aviso('No se pudo guardar la configuración.');
-        @chmod(RUTA_CONFIG, 0600);
+        $pdo->prepare("INSERT INTO usuarios (id, negocio_id, usuario, clave, rol, creado_en) VALUES (?, ?, ?, ?, 'admin', UTC_TIMESTAMP())")->execute([uuid(), $id, $usuario, $clave]);
+        guardar_config($config);
         $pdo->commit();
         $listo = true;
+        // Ya no hacen falta: se borran solos.
+        @unlink(RUTA_CODIGO);
+        @unlink(__FILE__);
     } catch (Aviso $e) {
         $error = $e->getMessage();
     } catch (Throwable $e) {
         error_log('Aura Poty, instalar: ' . $e);
         $error = 'No se pudo instalar. Mirá el registro de errores del hosting.';
     }
+}
+if ($instalado) { // Volvieron al copiar una versión nueva encima.
+    @unlink(RUTA_CODIGO);
+    @unlink(__FILE__);
 }
 $h = fn (string $t) => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 ?>
@@ -75,7 +80,8 @@ $h = fn (string $t) => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 <main>
 <?php if ($listo): ?>
   <h1>Listo, quedó instalado</h1>
-  <p>Ya podés entrar con el usuario y la contraseña que elegiste. Por las dudas, borrá el archivo <b>instalar.php</b> del servidor.</p>
+  <p>Ya podés entrar con el usuario y la contraseña que elegiste. Ese usuario es administrador: desde Ajustes puede crear los demás.</p>
+  <?php clearstatcache(); if (is_file(__FILE__)): ?><p class="error">Borrá el archivo <b>instalar.php</b> del servidor, porque no se pudo borrar solo.</p><?php endif ?>
   <a class="boton" href="./">Entrar al sistema</a>
 <?php elseif ($instalado): ?>
   <h1>Ya está instalado</h1>
@@ -94,7 +100,7 @@ $h = fn (string $t) => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
     <label>Contraseña de la base <small>En XAMPP va vacía.</small><input name="db_clave" type="password" autocomplete="new-password"></label>
     <h2>Para entrar al sistema</h2>
     <label>Nombre del negocio<input name="negocio" value="<?= $h($v('negocio', 'Aura Poty')) ?>" required></label>
-    <label>Usuario nuevo<input name="usuario" value="<?= $h($v('usuario')) ?>" required></label>
+    <label>Usuario administrador<input name="usuario" value="<?= $h($v('usuario')) ?>" required></label>
     <label>Contraseña nueva <small>10 caracteres o más.</small><input name="clave" type="password" minlength="10" autocomplete="new-password" required></label>
     <button>Instalar</button>
   </form>

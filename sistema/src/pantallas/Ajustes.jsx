@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { borrarTodo } from '../datos/disco.js'
 import { cargarPrueba } from '../datos/prueba.js'
@@ -8,6 +8,8 @@ import { ES_WEB } from '../modo.js'
 import { llamar } from '../datos/sincronizar.js'
 import { Campo, Confirmar, Ventana } from '../piezas/basicas.jsx'
 import Conectar from '../piezas/Conectar.jsx'
+import Usuarios from './Usuarios.jsx'
+import DobleClave from '../piezas/DobleClave.jsx'
 import Mapa, { pedirUbicacion } from '../piezas/Mapa.jsx'
 
 export default function Ajustes() {
@@ -53,15 +55,25 @@ function Servidor() {
   const { conexion, sinc, sincronizar, sincronizando, recargar } = useApp()
   const [ventana, setVentana] = useState(null)
   const conectado = !!conexion?.token
+  const [yo, setYo] = useState(null)
+  const [vez, setVez] = useState(0)
+  const token = conexion?.token
+  const url = conexion?.url
+  useEffect(() => { // Solo con internet. Sin conexión, estos botones no aparecen y listo.
+    let vivo = true
+    if (!token) setYo(null)
+    else llamar(url, 'yo', { token }).then((x) => { if (vivo) setYo(x) }).catch(() => {})
+    return () => { vivo = false }
+  }, [token, url, vez])
   async function salir() {
     const pendientes = !ES_WEB && await sinc.hayPendientes()
     if (pendientes && !window.confirm('Hay datos sin mandar al servidor. Quedan guardados en este aparato. ¿Salir igual?')) return
     await sinc.salir({ borrarDatos: ES_WEB })
     await recargar()
   }
-  return (
+  return (<>
     <section className="tarjeta p-5 grid gap-3">
-      <h2 className="font-semibold text-lg">Servidor</h2>
+      <h2 className="font-semibold text-lg">{ES_WEB ? 'Mi cuenta' : 'Servidor'}</h2>
       {conectado
         ? <p>Entraste como <strong>{conexion.usuario}</strong>. {conexion.ultima_vez ? `Última sincronización: ${fechaHora(conexion.ultima_vez)}.` : 'Todavía no se sincronizó.'}</p>
         : <p>Este aparato no está conectado. Todo funciona igual y queda guardado acá.</p>}
@@ -69,13 +81,17 @@ function Servidor() {
         {conectado ? <>
           <button type="button" className="boton-oro" disabled={sincronizando} onClick={sincronizar}>{sincronizando ? 'Sincronizando…' : ES_WEB ? 'Actualizar' : 'Sincronizar'}</button>
           <button type="button" className="boton-claro" onClick={() => setVentana('clave')}>Cambiar contraseña</button>
+          {yo && <button type="button" className="boton-claro" onClick={() => setVentana('doble')}>{yo.doble ? 'Sacar código de 6 números' : 'Activar código de 6 números'}</button>}
           <button type="button" className="boton-claro" onClick={salir}>Salir</button>
         </> : <button type="button" className="boton-oro" onClick={() => setVentana('conectar')}>Conectar</button>}
       </div>
       {ventana === 'conectar' && <Ventana titulo="Conectar con el servidor" alCerrar={() => setVentana(null)}><Conectar alTerminar={() => setVentana(null)} /></Ventana>}
+      {yo?.rol === 'admin' && !yo.doble && <p className="bg-nude-light border border-gold rounded-xl p-3 text-sm">Sos administrador. Te conviene activar el código de 6 números: protege la cuenta aunque alguien sepa tu contraseña.</p>}
       {ventana === 'clave' && <CambiarClave conexion={conexion} alCerrar={() => setVentana(null)} />}
+      {ventana === 'doble' && yo && <DobleClave conexion={conexion} activo={yo.doble} alCerrar={() => { setVentana(null); setVez((n) => n + 1) }} />}
     </section>
-  )
+    {ES_WEB && yo?.rol === 'admin' && <Usuarios key={vez} conexion={conexion} />}
+  </>)
 }
 
 function CambiarClave({ conexion, alCerrar }) {
@@ -93,7 +109,7 @@ function CambiarClave({ conexion, alCerrar }) {
   return (
     <Ventana titulo="Cambiar contraseña" alCerrar={alCerrar}>
       <form className="grid gap-4" onSubmit={guardar}>
-        <p>Los demás aparatos van a tener que entrar de nuevo. Sirve también si se pierde uno.</p>
+        <p>Tus otros aparatos van a tener que entrar de nuevo.</p>
         <Campo etiqueta="Contraseña actual"><input type="password" className="campo" autoComplete="current-password" value={d.actual} onChange={(e) => setD({ ...d, actual: e.target.value })} required /></Campo>
         <Campo etiqueta="Contraseña nueva (10 caracteres o más)"><input type="password" className="campo" autoComplete="new-password" minLength={10} value={d.nueva} onChange={(e) => setD({ ...d, nueva: e.target.value })} required /></Campo>
         <button type="submit" className="boton-oro" disabled={ocupado}>Guardar</button>

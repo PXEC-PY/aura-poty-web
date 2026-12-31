@@ -1,6 +1,8 @@
 # Siempre por https, menos en tu PC o en la red de tu casa.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # El certificado gratis de cPanel se valida por http en esta carpeta.
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteCond %{HTTP_HOST} !^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.) [NC]
@@ -8,12 +10,22 @@
 </IfModule>
 
 Options -Indexes
+
+# Archivos que nunca se tienen que poder abrir, aunque queden por error.
+<FilesMatch "(^\.|\.(sql|md|log|bak|old|tmp|zip)$)">
+  Require all denied
+</FilesMatch>
+
 AddType application/wasm .wasm
 AddType image/webp .webp
 
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "DENY"
+  Header set X-Robots-Tag "noindex"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header set Strict-Transport-Security "max-age=31536000"
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
     Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"

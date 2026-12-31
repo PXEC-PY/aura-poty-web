@@ -20,12 +20,14 @@ return [
 
     "CREATE TABLE IF NOT EXISTS usuarios (
         id $id PRIMARY KEY, $neg, usuario VARCHAR(60) NOT NULL UNIQUE, clave VARCHAR(255) NOT NULL,
+        rol ENUM('admin', 'vende', 'consulta') NOT NULL, activo TINYINT NOT NULL DEFAULT 1, clave_temporal TINYINT NOT NULL DEFAULT 0,
+        doble_clave VARCHAR(64) NULL, doble_paso BIGINT NOT NULL DEFAULT 0,
         creado_en DATETIME NOT NULL,
         FOREIGN KEY (negocio_id) REFERENCES negocios (negocio_id) $fin",
 
     // Del token se guarda solo la huella: si alguien lee la base, no puede entrar con ella.
     "CREATE TABLE IF NOT EXISTS sesiones (
-        huella CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, $neg, usuario_id $id NOT NULL,
+        huella CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, id $id NOT NULL UNIQUE, $neg, usuario_id $id NOT NULL,
         tipo ENUM('vende', 'consulta') NOT NULL, aparato VARCHAR(120) NOT NULL,
         creado_en DATETIME NOT NULL, usado_en DATETIME NOT NULL,
         KEY por_negocio (negocio_id, tipo),
@@ -34,6 +36,12 @@ return [
     "CREATE TABLE IF NOT EXISTS intentos (
         id BIGINT AUTO_INCREMENT PRIMARY KEY, negocio_id $id NULL, ip VARCHAR(45) NOT NULL, usuario VARCHAR(60) NOT NULL,
         creado_en DATETIME NOT NULL, KEY por_fecha (creado_en) $fin",
+
+    // Quién entró y qué se tocó de los usuarios. Lo ven los administradores.
+    "CREATE TABLE IF NOT EXISTS registro (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY, $neg, usuario VARCHAR(60) NOT NULL, que VARCHAR(200) NOT NULL, ip VARCHAR(45) NOT NULL,
+        creado_en DATETIME NOT NULL, KEY por_negocio (negocio_id, id),
+        FOREIGN KEY (negocio_id) REFERENCES negocios (negocio_id) $fin",
 
     "CREATE TABLE IF NOT EXISTS productos (
         id $id NOT NULL, $neg, nombre VARCHAR(200) NOT NULL, marca VARCHAR(120), descripcion TEXT,
