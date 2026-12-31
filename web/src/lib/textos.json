@@ -1,9 +1,9 @@
 {
   "inicio": {
-    "titulo": "Aura Poty | Perfumes, maquillaje y skincare online en Paraguay",
+    "titulo": "Aura Poty | Maquillaje, skincare y perfumes en Paraguay",
     "h1": "Maquillaje, skincare y perfumes en Paraguay",
-    "descripcion": "Tienda online de perfumes árabes, maquillaje, skincare y regalos en Paraguay. Elegí en la web, pedí por WhatsApp y recibí en todo el país.",
-    "intro": "Somos una tienda 100 % online. Elegís en la web, pedís por WhatsApp y te lo enviamos a cualquier punto del país."
+    "descripcion": "Aura Poty es tu tienda online de maquillaje, skincare y perfumes en Paraguay. Precios en guaraníes, pedidos por WhatsApp y envíos a todo el país.",
+    "intro": "Aura Poty es una tienda 100 % online. Elegís en la web, pedís por WhatsApp y te lo enviamos a cualquier punto del país."
   },
   "catalogo": {
     "titulo": "Catálogo de perfumes, maquillaje y skincare | Aura Poty",
@@ -25,12 +25,12 @@
   },
   "categorias": {
     "Perfumes": { "slug": "perfumes", "emoji": "🌸", "desc": "Fragancias árabes y occidentales", "titulo": "Perfumes árabes en Paraguay, precios y stock | Aura Poty", "h1": "Perfumes árabes y occidentales", "intro": "Perfumes para mujer, hombre y unisex, con precio en guaraníes. Pedís por WhatsApp y te lo enviamos a todo el Paraguay." },
-    "Maquillaje": { "slug": "maquillaje", "emoji": "💄", "desc": "Labiales, gloss, bases y más", "titulo": "Maquillaje online en Paraguay: labiales, gloss y bases | Aura Poty", "h1": "Maquillaje", "intro": "Labiales, gloss, bases, máscaras de pestañas y accesorios de maquillaje, con envíos a todo el Paraguay." },
-    "Skincare": { "slug": "skincare", "emoji": "✨", "desc": "Cremas, sérums y protector solar", "titulo": "Skincare en Paraguay: cremas, sérums y protector solar | Aura Poty", "h1": "Skincare y cuidado facial", "intro": "Cremas faciales, limpiadores, sérums y protector solar para tu rutina de cuidado de la piel. Envíos a todo el Paraguay." },
-    "Cuidado personal": { "slug": "cuidado-personal", "emoji": "🧴", "desc": "Cuidado e higiene de todos los días", "titulo": "Cuidado personal: cremas corporales y más en Paraguay | Aura Poty", "h1": "Cuidado personal", "intro": "Productos de cuidado corporal e higiene para todos los días. Envíos a todo el Paraguay." },
-    "Neceser": { "slug": "neceser", "emoji": "👜", "desc": "Neceseres y organizadores", "titulo": "Neceseres y organizadores de maquillaje en Paraguay | Aura Poty", "h1": "Neceseres y organizadores", "intro": "Neceseres para llevar el maquillaje y tus cosas ordenadas, en viaje o todos los días. Envíos a todo el Paraguay." },
-    "Basurero para autos": { "slug": "basurero-para-autos", "emoji": "🚗", "desc": "Para tener el auto ordenado", "titulo": "Basureros para auto en Paraguay | Aura Poty", "h1": "Basureros para auto", "intro": "Basureros para tener el auto limpio y ordenado. Envíos a todo el Paraguay." },
-    "Yerbero": { "slug": "yerbero", "emoji": "🌿", "desc": "Yerberos para mate y tereré", "titulo": "Yerberos para mate y tereré en Paraguay | Aura Poty", "h1": "Yerberos", "intro": "Yerberos para el mate y el tereré, para vos o para regalar. Envíos a todo el Paraguay." }
+    "Maquillaje": { "slug": "maquillaje", "emoji": "💄", "desc": "Gloss, rubor, sombras y bases", "titulo": "Maquillaje en Paraguay: rubor, sombras, gloss y bases | Aura Poty", "h1": "Maquillaje", "intro": "Gloss, bálsamos y labiales, bases, primer, correctores, polvos compactos, rubor, iluminadores y paletas de sombras. Trabajamos marcas como Ruby Rose, D'Hermosa, Karité y Kiss Beauty, con precio en guaraníes y envíos a todo el Paraguay." },
+    "Skincare": { "slug": "skincare", "emoji": "✨", "desc": "Cremas, limpieza y protector solar", "titulo": "Skincare en Paraguay: cremas y protector solar | Aura Poty", "h1": "Skincare y cuidado facial", "intro": "Cremas hidratantes, antiarrugas y antimanchas, espuma de limpieza facial, mascarilla para puntos negros y protector solar para tu rutina de cuidado de la piel. Marcas como Nivea, Pond's, Disaar y Sadoer, con envíos a todo el Paraguay." },
+    "Cuidado personal": { "slug": "cuidado-personal", "emoji": "🧴", "desc": "Cuidado e higiene de todos los días", "titulo": "Cremas corporales y exfoliantes en Paraguay | Aura Poty", "h1": "Cuidado personal", "intro": "Cremas y exfoliantes corporales, kits de ducha para regalar, cera para el cabello y toallitas húmedas. Envíos a todo el Paraguay." },
+    "Neceser": { "slug": "neceser", "emoji": "👜", "desc": "Neceseres y organizadores", "titulo": "Neceseres para maquillaje y viaje en Paraguay | Aura Poty", "h1": "Neceseres y organizadores", "intro": "Neceseres con cierre y bolsillo para llevar el maquillaje, las cremas y tus cosas de viaje. Para mujer y para hombre. Envíos a todo el Paraguay." },
+    "Basurero para autos": { "slug": "basurero-para-autos", "emoji": "🚗", "desc": "Para tener el auto ordenado", "titulo": "Basureros para auto en Paraguay | Aura Poty", "h1": "Basureros para auto", "intro": "Basureros para colgar en el auto y tenerlo limpio y ordenado, en varios colores. Envíos a todo el Paraguay." },
+    "Yerbero": { "slug": "yerbero", "emoji": "🌿", "desc": "Yerberos para mate y tereré", "titulo": "Yerberos para mate y tereré en Paraguay | Aura Poty", "h1": "Yerberos", "intro": "Yerberos (yerberas) con cierre para llevar la yerba del tereré o del mate, para vos o para regalar. Envíos a todo el Paraguay." }
   },
   "preguntas": [
     ["¿Tienen un local para ir a ver los productos?", "No. Aura Poty es una tienda online. Todo está en esta web, con fotos, precios y stock al día, y te atendemos por WhatsApp."],

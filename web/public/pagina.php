@@ -19,7 +19,7 @@ try {
     error_log('Aura Poty, página: ' . $e);
 }
 
-$tienda = ['@type' => 'OnlineStore', '@id' => SITIO . '/#tienda', 'name' => 'Aura Poty', 'url' => SITIO . '/', 'logo' => SITIO . '/logo.jpeg', 'image' => SITIO . '/logo.jpeg',
+$tienda = ['@type' => 'OnlineStore', '@id' => SITIO . '/#tienda', 'name' => 'Aura Poty', 'alternateName' => ['AuraPoty', 'aurapoty', 'Aura Poty Paraguay'], 'url' => SITIO . '/', 'logo' => SITIO . '/logo.jpeg', 'image' => SITIO . '/logo.jpeg',
     'description' => $textos['inicio']['descripcion'], 'areaServed' => ['@type' => 'Country', 'name' => 'Paraguay'], 'currenciesAccepted' => 'PYG', 'sameAs' => ['https://instagram.com/aurapoty_py'],
     'contactPoint' => ['@type' => 'ContactPoint', 'telephone' => '+595994442400', 'contactType' => 'customer service', 'areaServed' => 'PY', 'availableLanguage' => 'es']];
 $grafo = [$tienda];
@@ -33,7 +33,7 @@ $t = null;
 if ($ruta === '/') {
     $t = $textos['inicio'];
     $lista = array_slice(array_filter($productos, fn ($p) => $p['stock'] > 0), 0, 12);
-    $grafo[] = ['@type' => 'WebSite', 'name' => 'Aura Poty', 'url' => SITIO . '/', 'inLanguage' => 'es-PY', 'publisher' => ['@id' => SITIO . '/#tienda']];
+    $grafo[] = ['@type' => 'WebSite', 'name' => 'Aura Poty', 'alternateName' => ['AuraPoty', 'aurapoty', 'aurapoty.com'], 'url' => SITIO . '/', 'inLanguage' => 'es-PY', 'publisher' => ['@id' => SITIO . '/#tienda']];
     foreach ($textos['preguntas'] as [$p, $r]) $cuerpo .= '<h2 class="text-white font-medium mt-6">' . $h($p) . '</h2><p class="text-white/70">' . $h($r) . '</p>';
 } elseif (in_array($ruta, ['/catalogo', '/ofertas', '/combo'], true)) {
     $t = $textos[substr($ruta, 1)] ?? $textos['inicio'];
@@ -51,9 +51,10 @@ if ($ruta === '/') {
     foreach ($productos as $p) if (str_starts_with(str_replace('-', '', $p['id']), $m[1])) {
         if ($p['url'] !== $ruta) { header('Location: ' . $p['url'], true, 301); exit; } // Le cambiaron el nombre.
         $completo = con_marca($p['name'], $p['brand']);
-        $detalle = trim((string) $p['description']);
+        $detalle = trim((string) preg_replace('/\s+/u', ' ', (string) $p['description']));
         $t = ['titulo' => "$completo en Paraguay | Aura Poty", 'h1' => $p['name'], 'intro' => $detalle,
-            'descripcion' => mb_strimwidth("$completo a {$gs($p['price'])}. " . ($detalle !== '' ? "$detalle " : '') . 'Pedilo por WhatsApp, con envíos a todo el Paraguay.', 0, 158, '…')];
+            'descripcion' => "$completo a {$gs($p['price'])}, con envíos a todo el Paraguay. " . ($detalle !== '' ? $detalle : 'Pedilo por WhatsApp.')];
+        $t['descripcion'] = mb_strimwidth($t['descripcion'], 0, 158, '…');
         if ($p['image_url']) $imagen = SITIO . str_replace('.webp', '.jpg', $p['image_url']);
         $opciones = array_values(array_filter([$p['main_option'], ...array_column($p['variants'], 'color_name')]));
         $fotos = array_values(array_unique(array_filter([$p['image_url'], ...array_column($p['variants'], 'image_url')])));

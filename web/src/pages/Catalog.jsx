@@ -43,13 +43,18 @@ export default function Catalog() {
 
   const cerrar = useCallback(() => navigate(rutaCategoria(abierto?.category), { replace: true }), [navigate, abierto?.category])
 
+  // La búsqueda también mira la descripción ("blush" encuentra el rubor), pero primero va lo que coincide en el nombre.
+  const palabras = sinTildes(search).split(/\s+/).filter(Boolean)
+  const nombreDe = p => sinTildes(`${p.name} ${p.brand || ''} ${p.category}`)
+  const enNombre = p => palabras.every(x => nombreDe(p).includes(x))
   const filtered = products.filter(p => {
     const matchCat = search || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase()
     const matchGender = activeGender === 'Todos' || p.gender?.toLowerCase() === activeGender.toLowerCase()
-    const texto = sinTildes(`${p.name} ${p.brand || ''} ${p.category}`)
-    const matchSearch = sinTildes(search).split(/\s+/).every(palabra => texto.includes(palabra))
+    const texto = `${nombreDe(p)} ${sinTildes(p.description || '')}`
+    const matchSearch = palabras.every(x => texto.includes(x))
     return matchCat && matchGender && matchSearch && (search || !zona || zonaDe(p) === zona)
   })
+  if (palabras.length) filtered.sort((x, y) => enNombre(y) - enNombre(x))
   // Lo agotado queda siempre al final.
   if (orden) filtered.sort((x, y) => (y.stock > 0) - (x.stock > 0) || (orden === 'menor' ? x.price - y.price : y.price - x.price))
 
