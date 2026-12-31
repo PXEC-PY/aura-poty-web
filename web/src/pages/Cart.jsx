@@ -65,7 +65,7 @@ export default function Cart() {
             {items.map(item => {
               const key = getKey(item)
               return (
-                <div key={key} className="card-dark p-4 flex items-center gap-4">
+                <div key={key} className="card-dark p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
                   <div className="w-16 h-16 rounded-xl bg-dark-600 flex items-center justify-center shrink-0 overflow-hidden">
                     {item.image_url ? (
                       <img src={item.image_url} alt={item.name} className="w-full h-full object-cover rounded-xl" />
@@ -75,7 +75,7 @@ export default function Cart() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-white font-medium text-sm line-clamp-1">{item.name}</p>
+                    <p className="text-white font-medium text-sm line-clamp-3 sm:line-clamp-1">{item.name}</p>
                     {item.brand && <p className="text-nude/40 text-xs">{item.brand}</p>}
                     {item.color_name && (
                       <div className="flex items-center gap-1.5 mt-0.5">
@@ -88,12 +88,12 @@ export default function Cart() {
                         <span className="text-nude/50 text-xs">{item.color_name}</span>
                       </div>
                     )}
-                    <p className="text-arena font-semibold text-sm mt-1">
+                    <p className="hidden sm:block text-arena font-semibold text-sm mt-1">
                       Gs. {item.price?.toLocaleString('es-PY')}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2">
                     <button
                       onClick={() => updateQuantity(key, item.quantity - 1)}
                       aria-label="Quitar uno"
