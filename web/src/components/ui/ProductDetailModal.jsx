@@ -1,8 +1,9 @@
-import { Heart, MessageCircle, Minus, Plus, Share2, ShoppingCart, Truck, X, Zap } from 'lucide-react'
+import { Bell, Heart, MessageCircle, Minus, Plus, Share2, ShoppingCart, Truck, X, Zap } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
+import { Link } from 'react-router-dom'
 import { condiciones } from '../../lib/envio'
-import { WHATSAPP } from '../../lib/constants'
+import { avisame, WHATSAPP } from '../../lib/constants'
 import { useCartStore } from '../../store/useCartStore'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
 import { useProductsStore } from '../../store/useProductsStore'
@@ -138,7 +139,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
 
               <ul className="mt-6 pt-5 border-t border-white/10 grid gap-3 text-sm text-white/80">
                 {envio && <li className="flex gap-3"><Truck size={19} className="text-arena shrink-0" /><span><strong className="text-white font-medium">Delivery gratis</strong> {condiciones(envio)}, en {envio.ciudades}.</span></li>}
-                <li className="flex gap-3"><Truck size={19} className={`text-arena shrink-0 ${envio ? 'invisible' : ''}`} />Enviamos a todo el Paraguay.</li>
+                <li className="flex gap-3"><Truck size={19} className={`text-arena shrink-0 ${envio ? 'invisible' : ''}`} /><span>Enviamos a todo el Paraguay. <Link to="/envios" target={onAddToCombo ? "_blank" : undefined} className="text-arena underline underline-offset-4 decoration-arena/40 hover:decoration-arena">Envíos, pagos y cambios</Link></span></li>
                 <li className="flex gap-3"><MessageCircle size={19} className="text-arena shrink-0" /><span>¿Alguna duda? <a className="text-arena underline underline-offset-4 decoration-arena/40 hover:decoration-arena" target="_blank" rel="noopener noreferrer" href={`${WHATSAPP}?text=${encodeURIComponent(`Hola Aura Poty, quiero consultar por ${p.name}${elegida ? ` (${elegida})` : ''}.`)}`}>Consultanos por este producto</a></span></li>
               </ul>
             </div>
@@ -155,9 +156,10 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               <button type="button" aria-label="Uno más" disabled={cantidad >= p.stock} onClick={() => setCantidad(cantidad + 1)} className="grid place-items-center w-11 h-12 text-white disabled:opacity-30"><Plus size={16} /></button>
             </div>
           )}
-          <button type="button" onClick={agregar} disabled={agotado} className="btn-arena flex-1 min-h-12 !px-4 inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
-            <ShoppingCart size={19} /> <span>{agotado ? 'Agotado' : addLabel || 'Agregar'}</span>{!agotado && !addLabel && <span className="hidden min-[400px]:inline">· {gs(p.price * cantidad)}</span>}
-          </button>
+          {agotado ? <a href={avisame(p.name)} target="_blank" rel="noopener noreferrer" className="btn-arena flex-1 min-h-12 !px-4 inline-flex items-center justify-center gap-2"><Bell size={19} /> Avisame cuando vuelva</a>
+          : <button type="button" onClick={agregar} className="btn-arena flex-1 min-h-12 !px-4 inline-flex items-center justify-center gap-2">
+            <ShoppingCart size={19} /> <span>{addLabel || 'Agregar'}</span>{!addLabel && <span className="hidden min-[400px]:inline">· {gs(p.price * cantidad)}</span>}
+          </button>}
         </div>
       </div>
     </div>

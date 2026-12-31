@@ -7,7 +7,8 @@ header('X-Content-Type-Options: nosniff');
 try {
     $productos = productos_de_la_web(negocio_de_la_web());
     $textos = json_decode((string) file_get_contents(__DIR__ . '/textos.json'), true, 16, JSON_THROW_ON_ERROR);
-    $rutas = [['/'], ['/catalogo'], ['/ofertas'], ['/combo']];
+    $rutas = [['/'], ['/catalogo'], ['/ofertas'], ['/combo'], ['/envios']];
+    foreach (array_keys($textos['zonas'] ?? []) as $z) $rutas[] = ['/catalogo/' . $z];
     foreach (array_unique(array_column($productos, 'category')) as $c) if (isset($textos['categorias'][$c])) $rutas[] = ['/catalogo/' . $textos['categorias'][$c]['slug']];
     foreach ($productos as $p) $rutas[] = [$p['url'], $p['image_url']];
     header('Content-Type: application/xml; charset=utf-8');

@@ -71,7 +71,7 @@ export default function Home() {
               <button type="submit" className="btn-arena absolute right-1.5 top-1.5 bottom-1.5 !py-0">Buscar</button>
             </form>
             <div className="flex gap-1.5 sm:gap-2 mt-4 justify-center lg:justify-start">
-              {Object.entries(ZONAS).map(([z, { nombre }]) => <Link key={z} to={`/catalogo?zona=${z}`} className="rounded-full border border-white/15 px-3.5 sm:px-4 py-2.5 text-sm text-white/85 hover:border-arena hover:text-arena transition-colors">{nombre}</Link>)}
+              {Object.entries(ZONAS).map(([z, { nombre }]) => <Link key={z} to={`/catalogo/${z}`} className="rounded-full border border-white/15 px-3.5 sm:px-4 py-2.5 text-sm text-white/85 hover:border-arena hover:text-arena transition-colors">{nombre}</Link>)}
               <Link to="/catalogo" className="hidden sm:inline-flex rounded-full px-4 py-2.5 text-sm text-arena hover:text-arena-light font-medium items-center gap-1.5">Ver todo <ArrowRight size={15} /></Link>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function Home() {
       <section ref={secciones} className={`${ANCHO} pt-20 md:pt-28`}>
         <h2 className={`${H2} mb-7`}>¿Qué estás buscando?</h2>
         <div className="grid sm:grid-cols-2 gap-3 md:gap-5">
-          {zonas.map((z, i) => <Banda key={z} i={i} to={`/catalogo?zona=${z}`} foto={z} pos={FOTOS[z]} titulo={ZONAS[z].nombre} desc={ZONAS[z].desc} accion={cuantos(hay.filter(p => zonaDe(p) === z).length)} />)}
+          {zonas.map((z, i) => <Banda key={z} i={i} to={`/catalogo/${z}`} foto={z} pos={FOTOS[z]} titulo={ZONAS[z].nombre} desc={ZONAS[z].desc} accion={cuantos(hay.filter(p => zonaDe(p) === z).length)} />)}
           <Banda i={zonas.length} to={rutaCategoria('Perfumes')} foto="perfumes" pos="50% 45%" ancha={zonas.length % 2 === 0} titulo="Perfumes" desc="Fragancias árabes y occidentales" accion="Ver perfumes" />
         </div>
         {otras.length > 0 && (
