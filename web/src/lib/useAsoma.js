@@ -9,7 +9,11 @@ export function useAsoma() {
     const vistos = new WeakSet()
     let turno = 0, ultimo = 0
     const io = new IntersectionObserver((l) => {
-      const entran = l.filter((x) => x.isIntersecting || x.boundingClientRect.bottom < 0).map((x) => x.target)
+      const llegan = l.filter((x) => x.isIntersecting || x.boundingClientRect.bottom < 0).map((x) => x.target)
+      if (!llegan.length) return
+      // Si alguien desliza rápido y saltea uno, ese también aparece: nunca queda un hueco.
+      const todos = [...ref.current.querySelectorAll('.asoma')]
+      const entran = todos.slice(0, Math.max(...llegan.map((e) => todos.indexOf(e))) + 1).filter((e) => !vistos.has(e))
       if (performance.now() - ultimo > 500) turno = 0
       for (const e of entran) { io.unobserve(e); vistos.add(e); ultimo = performance.now(); e.style.transitionDelay = `${turno++ * 130}ms`; e.classList.add('asomado'); setTimeout(() => { e.style.transitionDelay = ''; e.classList.remove('por-asomar', 'asomado') }, 1100 + turno * 130) }
     }, { threshold: 0.12, rootMargin: '0px 60% 0px 0px' })
