@@ -1,11 +1,15 @@
 package com.pxec.aurapoty;
 
+import android.content.ClipData;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteCursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.net.Uri;
 import android.util.Base64;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -137,6 +141,29 @@ public class TabletaPlugin extends Plugin {
                 salida.getFD().sync();
             }
             if (!parcial.renameTo(destino)) throw new IOException("No se pudo guardar la foto");
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void compartirPdf(PluginCall llamada) {
+        enHilo(llamada, () -> {
+            File carpeta = new File(getContext().getCacheDir(), "catalogos");
+            if (!carpeta.isDirectory() && !carpeta.mkdirs()) throw new IOException("No se pudo preparar el archivo");
+            File[] viejos = carpeta.listFiles();
+            if (viejos != null) for (File f : viejos) f.delete();
+            String nombre = llamada.getString("nombre", "Catálogo").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
+            File archivo = new File(carpeta, nombre + ".pdf");
+            try (FileOutputStream salida = new FileOutputStream(archivo)) {
+                salida.write(Base64.decode(llamada.getString("datos", ""), Base64.DEFAULT));
+            }
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", archivo);
+            Intent mandar = new Intent(Intent.ACTION_SEND)
+                .setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            mandar.setClipData(ClipData.newRawUri(nombre, uri));
+            getActivity().startActivity(Intent.createChooser(mandar, "Compartir catálogo"));
             return new JSObject();
         });
     }

@@ -298,6 +298,9 @@ export function avisos(productos, hoy = new Date()) {
   }
 }
 
+// Por calle se anda más que en línea recta: en promedio, cerca de un 30 % más. Alcanza para calcular el combustible y no necesita internet.
+export const idaPorCalleKm = (a, b) => { const km = distanciaKm(a, b); return km === null ? null : km * 1.3 }
+
 export function distanciaKm(a, b) {
   if ([a?.lat, a?.lng, b?.lat, b?.lng].some((x) => x == null)) return null
   const r = (g) => (g * Math.PI) / 180

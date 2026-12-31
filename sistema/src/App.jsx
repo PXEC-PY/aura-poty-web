@@ -19,7 +19,7 @@ import { ES_WEB, publico } from './modo.js'
 import { Ventana } from './piezas/basicas.jsx'
 import Conectar from './piezas/Conectar.jsx'
 
-const MENU = [['inicio', 'Inicio', House], ...(ES_WEB ? [] : [['vender', 'Vender', ShoppingBag]]), ['productos', 'Productos', Package], ['ferias', 'Ferias', Store], ['comparar', 'Comparar', BarChart3], ...(ES_WEB ? [['catalogo', 'Catálogo', BookImage]] : []), ['ajustes', 'Ajustes', Settings]]
+const MENU = [['inicio', 'Inicio', House], ...(ES_WEB ? [] : [['vender', 'Vender', ShoppingBag]]), ['productos', 'Productos', Package], ['ferias', 'Ferias', Store], ['comparar', 'Comparar', BarChart3], ['catalogo', 'Catálogo', BookImage], ['ajustes', 'Ajustes', Settings]]
 const PANTALLAS = { inicio: Inicio, vender: Vender, productos: Productos, ferias: Ferias, prepararFeria: PrepararFeria, resumenFeria: ResumenFeria, comparar: Comparar, catalogo: Catalogo, ajustes: Ajustes }
 const GRUPO = { prepararFeria: 'ferias', resumenFeria: 'ferias' }
 
@@ -53,6 +53,7 @@ function Avance() {
     <Ventana titulo={listo ? 'Listo, quedó sincronizado' : error ? 'No se pudo terminar' : 'Sincronizando con el servidor'} alCerrar={enMarcha ? () => {} : cerrar}>
       {listo ? <>
         <p className="text-lg mb-5">{mandadas ? `Se ${mandadas === 1 ? 'mandó 1 venta' : `mandaron ${mandadas} ventas`}. ` : ''}{quedan ? 'Mientras tanto hubo cambios nuevos: sincronizá otra vez para mandarlos.' : 'Todo lo de esta tablet ya está también en el servidor.'}</p>
+        <VersionNueva />
         <button type="button" className="boton-oro w-full min-h-14" onClick={cerrar}>Cerrar</button>
       </> : error ? <>
         <p role="alert" className="text-lg font-medium mb-2">{error}</p>
@@ -64,6 +65,18 @@ function Avance() {
         <p className="text-tinta-media mt-1">{falta === null ? 'Calculando cuánto falta…' : falta < 5 ? 'Faltan unos segundos.' : falta < 90 ? `Faltan unos ${Math.ceil(falta / 5) * 5} segundos.` : `Faltan unos ${Math.ceil(falta / 60)} minutos.`} No cierres la app.</p>
       </>}
     </Ventana>
+  )
+}
+
+export function VersionNueva() {
+  const nueva = useApp((s) => s.versionNueva)
+  const abierta = useApp((s) => s.ferias.some((f) => f.estado === 'abierta'))
+  if (!nueva || abierta) return null
+  return (
+    <div className="border-2 border-gold bg-nude-light rounded-xl p-4 mb-4">
+      <p className="mb-3"><strong>Hay una versión nueva de la app ({nueva.version}).</strong> Se instala encima, sin borrar la que tenés, y no se pierde nada.</p>
+      <a className="boton-claro bg-white" href={nueva.url} target="_blank" rel="noreferrer">Descargar la versión nueva</a>
+    </div>
   )
 }
 

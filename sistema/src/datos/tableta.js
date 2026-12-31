@@ -35,13 +35,15 @@ export async function abrirBase(puente = Tableta) {
   }
 }
 
+const enBase64 = (blob) => new Promise((ok, mal) => {
+  const l = new FileReader()
+  l.onload = () => ok(l.result.split(',')[1])
+  l.onerror = () => mal(l.error)
+  l.readAsDataURL(blob)
+})
+
 export async function guardarFoto(ruta, blob) {
-  const datos = await new Promise((ok, mal) => {
-    const l = new FileReader()
-    l.onload = () => ok(l.result.split(',')[1])
-    l.onerror = () => mal(l.error)
-    l.readAsDataURL(blob)
-  })
+  const datos = await enBase64(blob)
   await Tableta.guardarFoto({ ruta, datos })
 }
 
@@ -49,5 +51,8 @@ export async function leerFoto(ruta) {
   const r = await fetch(Capacitor.convertFileSrc(`file://${carpeta}/${ruta}`))
   return r.ok ? r.blob() : undefined
 }
+
+/** Abre el menú de Android para mandar el archivo por WhatsApp, correo, etc. */
+export const compartirPdf = async (nombre, blob) => Tableta.compartirPdf({ nombre, datos: await enBase64(blob) })
 
 export const borrarTodo = () => Tableta.borrarTodo()

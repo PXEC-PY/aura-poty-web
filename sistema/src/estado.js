@@ -3,10 +3,11 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { nuevoId } from './datos/nucleo.js'
 import { llamar } from './datos/sincronizar.js'
-import { ES_WEB } from './modo.js'
+import { ES_WEB, esMasNueva } from './modo.js'
 
 export const useApp = create((set, get) => ({
   db: null, nucleo: null, sinc: null, conexion: null, sincronizando: false, negocio: null, productos: [], ferias: [], pendientes: 0,
+  versionNueva: null, // { version, url } si el servidor avisa que hay una app más nueva.
   avance: null, // Cómo va la sincronización de la tablet: parte (0 a 1), texto, error o listo.
   rol: null, porMandar: false, // Solo en la web: un administrador carga productos y stock, los demás consultan.
   pantalla: { nombre: 'inicio' },
@@ -44,6 +45,11 @@ export const useApp = create((set, get) => ({
       }
       await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
       if (!callado && ES_WEB) toast.success('Datos al día')
+      if (!ES_WEB) {
+        const { url } = await get().sinc.conexion()
+        const { app } = await llamar(url, 'estado').catch(() => ({}))
+        set({ versionNueva: app && esMasNueva(app) ? { version: app, url: url.replace(/api\/$/, 'aura-poty.apk') } : null })
+      }
       const quedan = !ES_WEB && await get().sinc.hayPendientes()
       if (!ES_WEB) set({ avance: { parte: 1, listo: true, mandadas, quedan } })
     } catch (e) {

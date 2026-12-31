@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { distanciaKm, TIPOS_GASTO } from '../datos/nucleo.js'
+import { TIPOS_GASTO } from '../datos/nucleo.js'
 import { useApp } from '../estado.js'
 import { BotonSincronizar, useConexion } from '../App.jsx'
 import { fecha, gs, NOMBRE_GASTO } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
+import Distancia from '../piezas/Distancia.jsx'
 import Mapa from '../piezas/Mapa.jsx'
 import Vendidos from '../piezas/Vendidos.jsx'
 
@@ -32,7 +33,6 @@ export default function ResumenFeria({ id, cargarGastos }) {
     productos.set(i.producto_id, { ...x, cantidad: x.cantidad + i.cantidad, total: x.total + i.cantidad * i.precio })
   }
   const casa = { lat: negocio.casa_lat, lng: negocio.casa_lng }
-  const km = distanciaKm(casa, f)
   return (
     <div className="max-w-6xl">
       <header className="flex flex-wrap items-end justify-between gap-3 mb-4">
@@ -55,7 +55,7 @@ export default function ResumenFeria({ id, cargarGastos }) {
           <Linea t="En efectivo" n={f.efectivo} /><Linea t="Por transferencia" n={f.transferencia} />
           <div className="linea"><span>Ventas hechas</span><strong>{f.compras}</strong></div>
           {f.personas !== null && <div className="linea"><span>Personas que se acercaron</span><strong>{f.personas}</strong></div>}
-          {f.lat != null && <div className="mt-3"><Mapa casa={casa} feria={f} className="h-48" />{km !== null && <p className="text-sm text-tinta-media mt-1">{km.toFixed(1).replace('.', ',')} km en línea recta</p>}</div>}
+          {f.lat != null && <div className="mt-3"><Mapa casa={casa} feria={f} className="h-48" /><div className="mt-2"><Distancia casa={casa} feria={f} /></div></div>}
         </section>
       </div>
       <section className="tarjeta p-5 mb-4">

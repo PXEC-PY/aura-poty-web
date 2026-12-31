@@ -68,7 +68,8 @@ jobs:
       - name: Capturas en el registro
         if: always()
         run: |
-          sudo apt-get install -y -qq imagemagick > /dev/null
+          sudo apt-get install -y -qq imagemagick poppler-utils > /dev/null
+          pdftoppm -r 90 -png capturas/catalogo.pdf capturas/pdf 2>/dev/null || true
           for f in capturas/*.png; do convert "$f" -resize 1400x -quality 70 "${f%.png}.jpg"; echo "CAPTURA $(basename ${f%.png})"; base64 -w 4000 "${f%.png}.jpg"; echo FIN; done
       - uses: actions/upload-artifact@v4
         if: always()

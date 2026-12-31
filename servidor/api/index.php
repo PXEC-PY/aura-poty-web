@@ -176,7 +176,10 @@ try {
     if (!por_https() && !es_red_local()) throw new Aviso('Esta dirección solo funciona con https://', 403);
     $accion = $_GET['r'] ?? '';
     $respuesta = match (($_SERVER['REQUEST_METHOD'] ?? '') . " $accion") {
-        'GET estado' => (function () { db(); return ['bien' => true, 'version' => 1]; })(),
+        'GET estado' => (function () { db();
+            // privado/app.txt: última versión de la app de la tablet (aura-poty.apk, al lado de index.html).
+            return ['bien' => true, 'version' => 1, 'app' => trim((string) @file_get_contents(__DIR__ . '/privado/app.txt')) ?: null];
+        })(),
         'POST entrar' => entrar(),
         'POST salir' => (function () { consulta('DELETE FROM sesiones WHERE huella = ?', [sesion()['huella']]); return ['bien' => true]; })(),
         'GET yo' => (function () { $s = sesion(); return ['usuario' => $s['usuario'], 'rol' => $s['rol'], 'doble' => tiene_doble($s)]; })(),

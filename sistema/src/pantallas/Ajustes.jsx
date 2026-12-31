@@ -4,7 +4,8 @@ import { borrarTodo } from '../datos/disco.js'
 import { cargarPrueba } from '../datos/prueba.js'
 import { useApp } from '../estado.js'
 import { fechaHora } from '../formato.js'
-import { ES_WEB } from '../modo.js'
+import { VersionNueva } from '../App.jsx'
+import { ES_WEB, VERSION } from '../modo.js'
 import { llamar } from '../datos/sincronizar.js'
 import { Campo, Confirmar, Ventana } from '../piezas/basicas.jsx'
 import Conectar from '../piezas/Conectar.jsx'
@@ -43,7 +44,9 @@ export default function Ajustes() {
           <button type="button" className="boton-claro text-alerta" onClick={async () => (conexion && await sinc.hayPendientes() ? toast.error('Hay datos que todavía no se mandaron al servidor. Sincronizá primero, así no se pierde nada.', { duration: 7000 }) : setPaso(1))}>Borrar todo</button>
         </div>
         {productos.length > 0 && <p className="text-sm text-tinta-media mt-3">Para cargar los datos de prueba, el sistema tiene que estar vacío.</p>}
-      </section></>}
+      </section>
+      <VersionNueva />
+      <p className="text-sm text-tinta-media">Versión de la app: {VERSION}</p></>}
       {paso === 1 && <Confirmar titulo="¿Borrar todo?" texto="Se borran los productos, las fotos, las ventas y las ferias de este aparato. Lo que ya está en el servidor queda ahí." si="Sí, borrar" alCerrar={() => setPaso(0)} alConfirmar={() => setPaso(2)} />}
       {paso === 2 && <Confirmar key="2" titulo="Última confirmación" texto="No se puede deshacer. ¿Borramos todo?" si="Borrar todo ahora" alCerrar={() => setPaso(0)} alConfirmar={borrar} />}
     </div>

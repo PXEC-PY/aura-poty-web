@@ -30,10 +30,10 @@ export default function Mapa({ casa, feria, alMarcar, className = 'h-64' }) {
   useEffect(() => {
     capa.current.clearLayers()
     const puntos = []
-    if (ca != null) { puntos.push([ca, cg]); L.marker([ca, cg], { icon: icono('Casa', '#151413'), interactive: false }).addTo(capa.current) }
+    if (ca != null) { puntos.push([ca, cg]); L.marker([ca, cg], { icon: icono('Salida', '#151413'), interactive: false }).addTo(capa.current) }
     if (fa != null) { puntos.push([fa, fg]); L.marker([fa, fg], { icon: icono('Feria', '#b02a1c'), interactive: false }).addTo(capa.current) }
     if (puntos.length === 2) { L.polyline(puntos, { color: '#76592b', weight: 4, dashArray: '8 8' }).addTo(capa.current); mapa.current.fitBounds(puntos, { padding: [50, 50], maxZoom: 14, animate: false }) }
-    else if (puntos.length) mapa.current.setView(puntos[0], 13, { animate: false })
+    else if (puntos.length) mapa.current.setView(puntos[0], 12, { animate: false })
   }, [ca, cg, fa, fg])
 
   return (

@@ -1,11 +1,15 @@
-import { useMemo, useState } from 'react'
+import { Share2 } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { compartirPdf, EN_TABLETA } from '../datos/tableta.js'
 import { useApp } from '../estado.js'
 import { gs } from '../formato.js'
 import { publico } from '../modo.js'
 import { Campo, Foto, Vacio } from '../piezas/basicas.jsx'
 import { Buscador, Categorias, filtrar } from '../piezas/Caja.jsx'
+import { armarPdf } from '../piezas/pdf.js'
 
 const SITIO = 'aurapoty.com'
 const WHATSAPP = '0994 442 400'
@@ -39,7 +43,7 @@ function Opciones({ titulo, valor, alElegir, opciones }) {
   )
 }
 
-// Se guarda como PDF con el cuadro de impresión del navegador.
+// En la computadora se guarda con el cuadro de impresión del navegador. En la tablet se arma el archivo y se comparte.
 export default function Catalogo() {
   const productos = useApp((s) => s.productos)
   const c = useCatalogo()
@@ -58,9 +62,26 @@ export default function Catalogo() {
   const [grande, chica] = LETRA[c.porFila]
   const marcados = visibles.every((p) => c.elegidos.includes(p.id))
 
+  const papel = useRef(null)
+  const [hojaActual, setHojaActual] = useState(0)
+  const nombre = `Catálogo Aura Poty${c.titulo ? ` - ${c.titulo}` : ''}`
+
+  async function compartir() {
+    setHojaActual(1)
+    try {
+      // Las fotos se leen de la tablet: se espera un momento a que estén todas.
+      const conFoto = items.filter((t) => t.p.imagen).length
+      for (let i = 0; i < 25 && papel.current.querySelectorAll('figure > img').length < conFoto; i++) await new Promise((ok) => setTimeout(ok, 200))
+      await compartirPdf(nombre, await armarPdf([...papel.current.children], setHojaActual))
+    } catch (e) {
+      toast.error(e.message)
+    }
+    setHojaActual(0)
+  }
+
   function guardar() {
     const antes = document.title // El navegador lo usa como nombre del archivo.
-    document.title = `Catálogo Aura Poty${c.titulo ? ` - ${c.titulo}` : ''}`
+    document.title = nombre
     window.addEventListener('afterprint', () => { document.title = antes }, { once: true })
     window.print()
   }
@@ -103,13 +124,15 @@ export default function Catalogo() {
               <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={c.conPrecio} onChange={(e) => c.poner({ conPrecio: e.target.checked })} /> Mostrar precios</label>
               <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={c.conDescripcion} onChange={(e) => c.poner({ conDescripcion: e.target.checked })} /> Mostrar descripción</label>
             </div>
-            <button type="button" className="boton-oro" disabled={!items.length} onClick={guardar}>Guardar como PDF</button>
-            <p className="text-sm text-tinta-media">Son {items.length} fotos en {hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'}. En el cuadro que se abre, elegí “Guardar como PDF”.</p>
+            {EN_TABLETA
+              ? <button type="button" className="boton-oro min-h-14 text-lg" disabled={!items.length || !!hojaActual} onClick={compartir}><Share2 size={20} aria-hidden="true" /> {hojaActual ? `Armando hoja ${hojaActual} de ${hojas.length}…` : 'Compartir PDF'}</button>
+              : <button type="button" className="boton-oro" disabled={!items.length} onClick={guardar}>Guardar como PDF</button>}
+            <p className="text-sm text-tinta-media">Son {items.length} fotos en {hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'}. {EN_TABLETA ? 'Se abre el menú para mandarlo por WhatsApp o por donde quieras. El PDF se arma sin internet; para mandarlo sí hace falta.' : 'En el cuadro que se abre, elegí “Guardar como PDF”.'}</p>
           </div>
         </div>
       </section>
       {!items.length && <div className="print:hidden"><Vacio>{c.modo === 'elegir' ? 'Elegí por lo menos un producto.' : 'No hay productos para mostrar.'}</Vacio></div>}
-      <div className="overflow-x-auto print:overflow-visible">
+      <div ref={papel} className="overflow-x-auto print:overflow-visible">
         {hojas.map((hoja, n) => (
           <section key={n} aria-label={`Hoja ${n + 1}`} className="hoja bg-white flex flex-col shadow mb-4 print:shadow-none print:mb-0">
             <header className="flex items-center gap-3 pb-2 mb-3 border-b-2 border-gold">

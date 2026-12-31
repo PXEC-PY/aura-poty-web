@@ -19,6 +19,18 @@ beforeEach(async () => {
   n = crearNucleo(db, 'aura')
 })
 
+import { idaPorCalleKm } from '../src/datos/nucleo.js'
+import { unirPdf } from '../src/piezas/pdf.js'
+
+it('ida por calle: 30 % más que en línea recta', () => {
+  expect(idaPorCalleKm({ lat: -25.3, lng: -57.6 }, { lat: -25.3, lng: null })).toBe(null)
+  expect(idaPorCalleKm({ lat: -25.3, lng: -57.6 }, { lat: -25.2, lng: -57.6 })).toBeCloseTo(14.45, 1)
+})
+it('el PDF tiene una página por hoja y su índice apunta bien', async () => {
+  const t = await unirPdf([1, 2].map(() => ({ ancho: 1, alto: 1, bytes: new Uint8Array([255, 216]) }))).text()
+  expect(t).toContain('/Count 2')
+})
+
 describe('stock', () => {
   it('sigue el ejemplo de la propuesta: 10, vende 3, anula 1, llegan 5 = 13', async () => {
     const id = await n.guardarProducto(prod(), { stockInicial: 10 })

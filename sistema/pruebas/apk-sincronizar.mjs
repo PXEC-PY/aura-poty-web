@@ -3,7 +3,7 @@
 import { _android } from 'playwright-core'
 import { execSync } from 'node:child_process'
 import http from 'node:http'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 mkdirSync('capturas', { recursive: true })
 const API = 'http://localhost:8090/api/'
 const sh = (c) => execSync(`adb ${c}`, { maxBuffer: 5e7, timeout: 120000 }).toString()
@@ -65,7 +65,12 @@ try {
   igual('fotos bajadas', await p.locator('main img').evaluateAll((l) => l.filter((i) => i.naturalWidth > 0).length), 9)
 
   internet(false); await W(3000)
-  await ir('Ferias'); await B('Nueva feria').click(); await p.getByLabel('Nombre de la feria').fill('Feria en Android'); await p.getByLabel('Stand o mesa').fill('50000'); await B('Empezar la feria').click()
+  await ir('Ferias'); await B('Nueva feria').click(); await p.getByLabel('Nombre de la feria').fill('Feria en Android'); await p.getByLabel('Stand o mesa').fill('50000')
+  const mapa = p.locator('.leaflet-container')
+  await p.getByText('Tocá en el mapa el lugar de donde salís').waitFor(); await mapa.click({ position: { x: 100, y: 120 } })
+  await p.getByText('Tocá en el mapa el lugar de la feria').waitFor(); await W(500); await mapa.click({ position: { x: 330, y: 230 } })
+  console.log('ok mapa:', (await p.locator('[data-prueba="distancia"] p').first().innerText()).replace(/\s+/g, ' ')); await W(500); cap('mapa')
+  await B('Empezar la feria').click()
   let total = 0
   const vender = async (n, i) => { await p.getByRole('button', { name: new RegExp(`Producto ${i}`) }).first().click(); await B(n % 2 ? 'Efectivo' : 'Transferencia').click(); await B('Vendido').click(); await vendidos(n); total += i * 10000 }
   for (let n = 1; n <= 6; n++) await vender(n, n)
@@ -94,6 +99,17 @@ try {
   igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `8 1 ${total}`)
   igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 83)
   igual('feria en el servidor', sql('SELECT estado, COUNT(*) FROM ferias GROUP BY estado'), 'cerrada 1')
+  // Aviso de versión nueva.
+  writeFileSync('/tmp/servidor/api/privado/app.txt', '9.9\n')
+  await p.getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Hay una versión nueva de la app (9.9)').waitFor(); await W(300); cap('version'); await B('Cerrar').click(); console.log('ok avisa la versión nueva')
+  // Catálogo en PDF, sin internet, hasta el menú de compartir de Android.
+  internet(false); await W(3000); await ir('Catálogo'); await W(1500); cap('catalogo')
+  await B('Compartir PDF').click()
+  let menu = ''
+  for (let i = 0; i < 30 && !/hooser|Resolver/.test(menu); i++) { await W(1000); menu = sh('shell dumpsys activity activities').match(/topResumedActivity.*/)?.[0] || '' }
+  await W(2000); cap('compartir'); if (!/hooser|Resolver/.test(menu)) throw new Error(`No se abrió el menú de compartir: ${menu}`)
+  writeFileSync('capturas/catalogo.pdf', execSync("adb exec-out run-as com.pxec.aurapoty sh -c 'cat cache/catalogos/*.pdf'", { maxBuffer: 5e7 }))
+  igual('hojas del PDF', readFileSync('capturas/catalogo.pdf', 'latin1').match(/\/Type \/Page /g).length, 2)
   console.log('TODO BIEN')
 } catch (e) { console.log('FALLA', e.message.slice(0, 900)); cap('falla'); process.exitCode = 1 }
 process.exit()
