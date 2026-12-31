@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { tarjetasDe } from '../datos/opciones.js'
 import { compartirPdf, EN_TABLETA } from '../datos/tableta.js'
 import { useApp } from '../estado.js'
 import { gs } from '../formato.js'
@@ -19,20 +20,10 @@ const LETRA = { 1: ['19px', '16px'], 2: ['15px', '13px'], 3: ['12px', '11px'], 4
 
 // Lo elegido queda guardado en este aparato.
 const useCatalogo = create(persist((set) => ({
-  modo: 'todo', elegidos: [], titulo: '', porFila: 2, filas: 0, colores: 'debajo', conPrecio: true, conDescripcion: false, soloStock: true, categoria: 'Todos',
+  modo: 'todo', elegidos: [], titulo: '', porFila: 2, filas: 0, conPrecio: true, conDescripcion: false, soloStock: true, categoria: 'Todos',
   poner: (x) => set(x),
   alternar: (id) => set((s) => ({ elegidos: s.elegidos.includes(id) ? s.elegidos.filter((x) => x !== id) : [...s.elegidos, id] })),
 }), { name: 'aura-poty-catalogo' }))
-
-/** Cada tarjeta del catálogo. Con "una foto por color", cada color con foto propia va aparte. */
-function tarjetas(lista, colores) {
-  if (colores !== 'aparte') return lista.map((p) => ({ clave: p.id, p, nombre: p.nombre, colores: colores === 'debajo' ? p.colores : [] }))
-  return lista.flatMap((p) => {
-    const conFoto = p.colores.filter((c) => c.imagen)
-    const principal = { clave: p.id, p, nombre: p.nombre, colores: p.colores.filter((c) => !c.imagen) }
-    return [principal, ...conFoto.map((c, i) => ({ clave: `${p.id}-${i}`, p: { ...p, imagen: c.imagen }, nombre: c.titulo || `${p.nombre}, ${c.nombre}`, colores: [] }))]
-  })
-}
 
 function Opciones({ titulo, valor, alElegir, opciones }) {
   return (
@@ -55,7 +46,7 @@ export default function Catalogo() {
   const lista = c.modo === 'elegir' ? activos.filter((p) => c.elegidos.includes(p.id))
     : activos.filter((p) => (!c.soloStock || p.stock > 0) && (categoria === 'Todos' || p.categoria === categoria))
   const visibles = filtrar(activos, texto, grupo)
-  const items = tarjetas(lista, c.colores)
+  const items = lista.flatMap(tarjetasDe)
   const filas = c.filas || FILAS[c.porFila]
   const porHoja = c.porFila * filas
   const hojas = Array.from({ length: Math.ceil(items.length / porHoja) }, (_, i) => items.slice(i * porHoja, (i + 1) * porHoja))
@@ -118,7 +109,6 @@ export default function Catalogo() {
           <div className="tarjeta p-5 grid gap-4">
             <Opciones titulo="Productos por fila" valor={c.porFila} alElegir={(porFila) => c.poner({ porFila, filas: 0 })} opciones={[1, 2, 3, 4].map((n) => [n, n])} />
             <Opciones titulo="Filas por hoja" valor={filas} alElegir={(x) => c.poner({ filas: x })} opciones={[1, 2, 3, 4, 5].map((n) => [n, n])} />
-            <Opciones titulo="Colores" valor={c.colores} alElegir={(colores) => c.poner({ colores })} opciones={[['debajo', 'Debajo de la foto'], ['aparte', 'Una foto por color'], ['no', 'Sin colores']]} />
             <Campo etiqueta="Título (opcional)"><input className="campo" maxLength={60} placeholder="Regalos de fin de año" value={c.titulo} onChange={(e) => c.poner({ titulo: e.target.value })} /></Campo>
             <div>
               <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={c.conPrecio} onChange={(e) => c.poner({ conPrecio: e.target.checked })} /> Mostrar precios</label>
@@ -127,7 +117,7 @@ export default function Catalogo() {
             {EN_TABLETA
               ? <button type="button" className="boton-oro min-h-14 text-lg" disabled={!items.length || !!hojaActual} onClick={compartir}><Share2 size={20} aria-hidden="true" /> {hojaActual ? `Armando hoja ${hojaActual} de ${hojas.length}…` : 'Compartir PDF'}</button>
               : <button type="button" className="boton-oro" disabled={!items.length} onClick={guardar}>Guardar como PDF</button>}
-            <p className="text-sm text-tinta-media">Son {items.length} fotos en {hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'}. {EN_TABLETA ? 'Se abre el menú para mandarlo por WhatsApp o por donde quieras. El PDF se arma sin internet; para mandarlo sí hace falta.' : 'En el cuadro que se abre, elegí “Guardar como PDF”.'}</p>
+            <p className="text-sm text-tinta-media">{lista.length} {lista.length === 1 ? 'producto' : 'productos'}, {items.length} fotos en {hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'}. Los que tienen varios colores o sabores salen con una foto por cada uno. {EN_TABLETA ? 'Se abre el menú para mandarlo por WhatsApp o por donde quieras. El PDF se arma sin internet; para mandarlo sí hace falta.' : 'En el cuadro que se abre, elegí “Guardar como PDF”.'}</p>
           </div>
         </div>
       </section>
@@ -146,9 +136,10 @@ export default function Catalogo() {
                   <Foto producto={t.p} className="flex-1 min-h-0 w-full !object-contain !bg-transparent" />
                   <figcaption className="pt-1.5 leading-tight" style={{ fontSize: chica }}>
                     <strong className="line-clamp-2" style={{ fontSize: grande }}>{t.nombre}</strong>
+                    {t.opcion && <span className="line-clamp-1 font-semibold first-letter:uppercase">{t.opcion}</span>}
                     {t.p.marca && <span className="block text-tinta-media">{t.p.marca}</span>}
                     {c.conDescripcion && t.p.descripcion && <span className="line-clamp-2 text-tinta-media">{t.p.descripcion}</span>}
-                    {!!t.colores.length && <span className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 mt-1">{t.colores.slice(0, 10).map((x, i) => <span key={i} className="inline-flex items-center gap-1">{x.imagen ? <Foto producto={{ ...t.p, imagen: x.imagen }} className="w-5 h-5 rounded" /> : <span className="w-3 h-3 rounded-full border border-tinta-suave" style={{ background: x.hex }} />}{x.nombre}</span>)}{t.colores.length > 10 && <span>y {t.colores.length - 10} más</span>}</span>}
+                    {!!t.sinFoto.length && <span className="line-clamp-2">{t.sinFoto.join(', ')}</span>}
                     {c.conPrecio && <span className="block font-semibold text-gold-tinta" style={{ fontSize: grande }}>{gs(t.p.precio)}</span>}
                   </figcaption>
                 </figure>

@@ -1,4 +1,5 @@
 import { Camera, History, Pencil, Plus, Tag, X } from 'lucide-react'
+import { hexDe, problema, tipoDe, TIPOS } from '../datos/opciones.js'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { prepararFoto } from '../datos/fotos.js'
@@ -85,24 +86,31 @@ function Editar({ producto, alCerrar }) {
   const hacer = useApp((s) => s.hacer)
   const [d, setD] = useState({ nombre: '', marca: '', descripcion: '', precio: null, costo: null, categoria: CATEGORIAS[0], genero: 'unisex', emoji: '✨', imagen: null, colores: [], activo: true, stock_minimo: 1, ...producto })
   const [stockInicial, setStockInicial] = useState(null)
-  const [color, setColor] = useState({ nombre: '', hex: '#c9a874' })
   const [ocupado, setOcupado] = useState(false)
-  const cambiarColor = (i, x) => setD((y) => ({ ...y, colores: y.colores.map((c, j) => (j === i ? { ...c, ...x } : c)) }))
   const poner = (k) => (e) => setD((x) => ({ ...x, [k]: e?.target ? e.target.value : e }))
 
-  async function foto(e, alTener = (ruta) => setD((x) => ({ ...x, imagen: ruta }))) {
-    const f = e.target.files[0]
+  // Prepara una o varias fotos y las entrega juntas.
+  async function fotos(e, alTener) {
+    const f = [...e.target.files]
     e.target.value = ''
-    if (!f) return
+    if (!f.length) return
     setOcupado(true)
-    try { alTener(await prepararFoto(f)) } catch (err) { toast.error(err.message) }
+    try {
+      const rutas = []
+      for (const x of f) rutas.push(await prepararFoto(x))
+      alTener(rutas)
+    } catch (err) { toast.error(err.message) }
     setOcupado(false)
   }
+  const foto = (e) => fotos(e, ([ruta]) => setD((x) => ({ ...x, imagen: ruta })))
   async function guardar(e) {
     e.preventDefault()
     if (d.precio === null || d.costo === null) return toast.error('Faltan el costo o el precio')
+    const mal = problema(d.colores)
+    if (mal) return toast.error(mal)
+    const colores = d.colores.map((c) => ({ id: c.id || crypto.randomUUID(), nombre: c.nombre.trim(), tipo: tipoDe(d), ...(c.hex && { hex: c.hex }), ...(c.imagen && { imagen: c.imagen }) }))
     setOcupado(true)
-    const ok = await hacer((n) => n.guardarProducto({ ...d, stock_minimo: d.stock_minimo ?? 0 }, { stockInicial: stockInicial ?? 0 }), 'Producto guardado')
+    const ok = await hacer((n) => n.guardarProducto({ ...d, colores, imagen: d.imagen || colores.find((c) => c.imagen)?.imagen || null, stock_minimo: d.stock_minimo ?? 0 }, { stockInicial: stockInicial ?? 0 }), 'Producto guardado')
     setOcupado(false)
     if (ok) alCerrar()
   }
@@ -126,24 +134,51 @@ function Editar({ producto, alCerrar }) {
         <Campo etiqueta="Género"><select className="campo" value={d.genero} onChange={poner('genero')}>{GENEROS.map((g) => <option key={g} value={g}>{g[0].toUpperCase() + g.slice(1)}</option>)}</select></Campo>
         <Campo etiqueta="Emoji (si no hay foto)"><input className="campo" maxLength={8} value={d.emoji || ''} onChange={poner('emoji')} /></Campo>
         <Campo etiqueta="Descripción" className="sm:col-span-2"><textarea rows={2} className="campo py-2" value={d.descripcion || ''} onChange={poner('descripcion')} /></Campo>
-        <fieldset className="sm:col-span-2">
-          <legend className="etiqueta">Colores (solo informativo, el stock va por producto)</legend>
-          <div className="flex flex-wrap gap-2 mb-2">
-            {d.colores.map((c, i) => <span key={i} className="flex items-center gap-2 border border-nude-linea rounded-full pl-3">{c.imagen ? <Foto producto={{ ...d, imagen: c.imagen }} className="w-8 h-8 rounded-full" /> : <span className="w-4 h-4 rounded-full border border-tinta-suave" style={{ background: c.hex }} />}{c.nombre}
-              <label className="p-2.5 -mr-3 cursor-pointer rounded-full focus-within:outline focus-within:outline-2"><Camera size={18} /><span className="sr-only">Foto de {c.nombre}</span><input type="file" accept="image/*" className="sr-only" onChange={(e) => foto(e, (ruta) => cambiarColor(i, { imagen: ruta }))} /></label>
-              <button type="button" aria-label={`Quitar ${c.nombre}`} className="p-2.5" onClick={() => setD((x) => ({ ...x, colores: x.colores.filter((_, j) => j !== i) }))}><X size={16} /></button></span>)}
-          </div>
-          <div className="flex gap-2">
-            <input className="campo" placeholder="Nombre del color" aria-label="Nombre del color" value={color.nombre} onChange={(e) => setColor({ ...color, nombre: e.target.value })} />
-            <input type="color" aria-label="Color" className="h-12 w-14 shrink-0" value={color.hex} onChange={(e) => setColor({ ...color, hex: e.target.value })} />
-            <button type="button" className="boton-claro" disabled={!color.nombre.trim()} onClick={() => { setD((x) => ({ ...x, colores: [...x.colores, { nombre: color.nombre.trim(), hex: color.hex }] })); setColor({ nombre: '', hex: '#c9a874' }) }}>Agregar</button>
-          </div>
-        </fieldset>
+        <Variantes d={d} setD={setD} alElegirFotos={fotos} ocupado={ocupado} />
         <label className="sm:col-span-2 flex items-center gap-3 min-h-11"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={d.activo} onChange={(e) => setD((x) => ({ ...x, activo: e.target.checked }))} /> Activo (aparece para vender)</label>
         <button type="button" className="boton-claro" onClick={alCerrar}>Cancelar</button>
         <button type="submit" className="boton-oro" disabled={ocupado}>Guardar</button>
       </form>
     </Ventana>
+  )
+}
+
+/** Colores, sabores o tonos: cada uno con su nombre y su foto. */
+function Variantes({ d, setD, alElegirFotos, ocupado }) {
+  const tipo = tipoDe(d)
+  const conColor = tipo === 'Color' || tipo === 'Tono'
+  const nombre = tipo.toLowerCase()
+  const poner = (f) => setD((x) => ({ ...x, colores: f(x.colores, x) }))
+  const cambiar = (i, x) => poner((l) => l.map((c, j) => (j === i ? { ...c, ...x } : c)))
+  const nuevo = (imagen) => ({ id: crypto.randomUUID(), nombre: '', tipo, ...(imagen && { imagen }) })
+  // La foto que ya tenía el producto suele ser la del primer color: entra en la lista para ponerle nombre.
+  const agregar = (rutas) => poner((l, x) => [...l, ...(!l.length && x.imagen ? [nuevo(x.imagen)] : []), ...rutas.map(nuevo)])
+  return (
+    <fieldset className="sm:col-span-2 border border-nude-linea rounded-xl p-4" data-prueba="variantes">
+      <legend className="etiqueta px-1 mb-0">Viene en varios colores o sabores</legend>
+      {!!d.colores.length && <>
+        <Campo etiqueta="Qué cambia de uno a otro" className="mb-3 max-w-56"><select className="campo" value={tipo} onChange={(e) => poner((l) => l.map((c) => ({ ...c, tipo: e.target.value })))}>{TIPOS.map((t) => <option key={t}>{t}</option>)}</select></Campo>
+        <ul className="grid gap-2 mb-3">
+          {d.colores.map((c, i) => (
+            <li key={c.id || i} className="flex items-center gap-2">
+              <label className="relative shrink-0 cursor-pointer rounded-xl focus-within:outline focus-within:outline-2">
+                {c.imagen ? <Foto producto={{ ...d, imagen: c.imagen }} className="w-16 h-16 rounded-xl" /> : <span className="grid place-items-center w-16 h-16 rounded-xl border-2 border-dashed border-nude-linea"><Camera size={20} /></span>}
+                <span className="sr-only">{c.imagen ? 'Cambiar' : 'Poner'} foto de {c.nombre || `${nombre} ${i + 1}`}</span>
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => alElegirFotos(e, ([imagen]) => cambiar(i, { imagen }))} />
+              </label>
+              <input className="campo" placeholder={`Nombre del ${nombre}`} aria-label={`Nombre del ${nombre} ${i + 1}`} value={c.nombre} onChange={(e) => cambiar(i, { nombre: e.target.value, ...(conColor && hexDe(e.target.value) && { hex: hexDe(e.target.value) }) })} />
+              {conColor && <input type="color" aria-label={`Color de ${c.nombre || i + 1}`} className="h-12 w-12 shrink-0" value={c.hex || '#cccccc'} onChange={(e) => cambiar(i, { hex: e.target.value })} />}
+              <button type="button" aria-label={`Quitar ${c.nombre || `${nombre} ${i + 1}`}`} className="p-3 shrink-0" onClick={() => poner((l) => l.filter((_, j) => j !== i))}><X size={18} /></button>
+            </li>
+          ))}
+        </ul>
+      </>}
+      <div className="flex flex-wrap gap-2">
+        <label className={`boton-claro cursor-pointer focus-within:outline focus-within:outline-2 ${ocupado ? 'opacity-50' : ''}`}><Camera size={20} /> Agregar con fotos<input type="file" accept="image/*" multiple disabled={ocupado} className="sr-only" onChange={(e) => alElegirFotos(e, agregar)} /></label>
+        <button type="button" className="boton-claro" onClick={() => agregar([null])}>Agregar sin foto</button>
+      </div>
+      <p className="text-sm text-tinta-media mt-2">{d.colores.length ? `En el catálogo sale una foto por cada ${nombre}. El precio y el stock son los mismos para todos.` : 'Podés elegir varias fotos juntas y después ponerle el nombre a cada una.'}</p>
+    </fieldset>
   )
 }
 
