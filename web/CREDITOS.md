@@ -9,5 +9,4 @@ Las modelos no recomiendan ningún producto: no poner sus fotos como si usaran o
 - `portada/rostro`: engin akyurt, vCuR6-yQySs
 - `portada/piel`: Lana Graves, ll5bh3aawV4
 - `portada/perfumes`: fondo de Tanya Yarosh, X2MFPN2eIEU, con los perfumes de Aura Poty
-- `portada/ofertas`: Javier Miranda, L99DoqmExQE (fondo pasado a negro)
 - `portada/combo`: Shamblen Studios, xwM61TPMlYk (fondo pasado a negro)

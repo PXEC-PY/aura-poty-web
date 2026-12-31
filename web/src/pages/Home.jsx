@@ -19,11 +19,11 @@ const H2 = 'font-display font-light text-white text-2xl sm:text-3xl lg:text-4xl 
 const cuantos = (n) => (n === 1 ? '1 producto' : `${n} productos`)
 
 // Cada sección con su foto, que se funde con el negro. En el teléfono la foto va arriba.
-function Banda({ to, foto, titulo, desc, accion, i = 0, pos = '50% 50%' }) {
+function Banda({ to, foto, titulo, desc, accion, i = 0, pos = '50% 50%', ancha }) {
   return (
-    <Link to={to} style={{ '--i': i }} className="asoma group relative overflow-hidden rounded-[28px] bg-[#0b0a0a] border border-white/10 hover:border-arena/60 transition-colors flex flex-col sm:block sm:h-[300px] lg:h-[320px]">
+    <Link to={to} style={{ '--i': i }} className={`asoma group relative overflow-hidden rounded-[28px] bg-[#0b0a0a] border border-white/10 hover:border-arena/60 transition-colors flex flex-col sm:block sm:h-[300px] ${ancha ? 'sm:col-span-2 lg:h-[400px]' : 'lg:h-[320px]'}`}>
       <img src={`/portada/${foto}.webp`} alt="" loading="lazy" style={{ objectPosition: pos }}
-        className="h-52 sm:h-full w-full sm:w-[68%] sm:absolute sm:right-0 sm:top-0 object-cover group-hover:scale-[1.04] transition-transform duration-700 [mask-image:linear-gradient(#000_62%,transparent)] sm:[mask-image:linear-gradient(90deg,transparent,#000_46%)]" />
+        className={`${ancha ? 'sm:w-[60%] lg:w-[54%]' : 'sm:w-[68%]'} h-52 sm:h-full w-full sm:absolute sm:right-0 sm:top-0 object-cover group-hover:scale-[1.04] transition-transform duration-700 [mask-image:linear-gradient(#000_62%,transparent)] sm:[mask-image:linear-gradient(90deg,transparent,#000_46%)]`} />
       <div className="relative p-5 sm:p-8 -mt-6 sm:mt-0 sm:h-full sm:w-[50%] sm:flex sm:flex-col sm:justify-center">
         <h3 className="font-display text-xl lg:text-2xl text-white">{titulo}</h3>
         <p className="text-white/80 text-sm lg:text-base mt-2 leading-snug">{desc}</p>
@@ -76,10 +76,23 @@ export default function Home() {
         </div>
       </section>
 
+      <section ref={secciones} className={`${ANCHO} pt-20 md:pt-28`}>
+        <h2 className={`${H2} mb-7`}>¿Qué estás buscando?</h2>
+        <div className="grid sm:grid-cols-2 gap-3 md:gap-5">
+          {zonas.map((z, i) => <Banda key={z} i={i} to={`/catalogo?zona=${z}`} foto={z} pos={FOTOS[z]} titulo={ZONAS[z].nombre} desc={ZONAS[z].desc} accion={cuantos(hay.filter(p => zonaDe(p) === z).length)} />)}
+          <Banda i={zonas.length} to={rutaCategoria('Perfumes')} foto="perfumes" pos="50% 45%" ancha={zonas.length % 2 === 0} titulo="Perfumes" desc="Fragancias árabes y occidentales" accion="Ver perfumes" />
+        </div>
+        {otras.length > 0 && (
+          <p className="mt-5 text-sm text-white/70 flex flex-wrap items-center gap-x-5 gap-y-2">También tenemos:
+            {otras.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white underline decoration-white/30 underline-offset-4 hover:text-arena hover:decoration-arena">{c}</Link>)}
+          </p>
+        )}
+      </section>
+
       {(status === 'loading' || arriba.length > 0) && (
-        <section ref={fila} aria-label="Productos en stock" className={`relative ${ANCHO} pt-10 lg:pt-14`}>
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <h2 className="font-display text-white text-lg md:text-xl">Nuestros productos</h2>
+        <section ref={fila} aria-label="Productos en stock" className={`relative ${ANCHO} pt-20 md:pt-28`}>
+          <div className="flex items-center justify-between gap-4 mb-7">
+            <h2 className={H2}>Nuestros productos</h2>
             <Link to="/catalogo" className="text-arena hover:text-arena-light text-sm font-medium inline-flex items-center gap-1.5">Ver todo <ArrowRight size={15} /></Link>
           </div>
           <div className="flex lg:grid lg:grid-cols-6 gap-3 md:gap-4 overflow-x-auto snap-x -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 [scrollbar-width:none]">
@@ -97,20 +110,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      <section ref={secciones} className={`${ANCHO} pt-20 md:pt-28`}>
-        <h2 className={`${H2} mb-7`}>¿Qué estás buscando?</h2>
-        <div className="grid sm:grid-cols-2 gap-3 md:gap-5">
-          {zonas.map((z, i) => <Banda key={z} i={i} to={`/catalogo?zona=${z}`} foto={z} pos={FOTOS[z]} titulo={ZONAS[z].nombre} desc={ZONAS[z].desc} accion={cuantos(hay.filter(p => zonaDe(p) === z).length)} />)}
-          <Banda i={zonas.length} to={rutaCategoria('Perfumes')} foto="perfumes" titulo="Perfumes" desc="Fragancias árabes y occidentales" accion="Ver perfumes" />
-          <Banda i={zonas.length + 1} to="/ofertas" foto="ofertas" titulo="Ofertas" desc="Precios rebajados por tiempo limitado" accion="Ver ofertas" />
-        </div>
-        {otras.length > 0 && (
-          <p className="mt-5 text-sm text-white/70 flex flex-wrap items-center gap-x-5 gap-y-2">También tenemos:
-            {otras.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white underline decoration-white/30 underline-offset-4 hover:text-arena hover:decoration-arena">{c}</Link>)}
-          </p>
-        )}
-      </section>
 
       {(status !== 'ready' || grilla.length > 0) && <section className={`${ANCHO} pt-20 md:pt-28`}>
         <div className="flex items-end justify-between gap-4 mb-7">
