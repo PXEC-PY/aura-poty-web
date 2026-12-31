@@ -223,7 +223,7 @@ export function crearSincronizador(db, negocioId, fotos) {
   }
   const nombreDe = async (id) => (await db.consultar('SELECT nombre FROM productos WHERE id = ?', [id]))[0]?.nombre || 'un producto'
 
-  async function sincronizar({ soloTraer = false, anotarVacias = false, alTraer, alAvanzar = () => {} } = {}) {
+  async function sincronizar({ soloTraer = false, anotarVacias = false, alTraer, alTerminar, alAvanzar = () => {} } = {}) {
     const c = await leerConexion()
     if (!c?.token) throw new ErrorServidor('Hay que entrar con usuario y contraseña.', { estado: 401 })
     const registro = soloTraer ? null : await historial.empezar({ vacias: anotarVacias })
@@ -248,8 +248,8 @@ export function crearSincronizador(db, negocioId, fotos) {
       throw e
     }
     await historial.terminar(registro, 'bien')
-    // Los datos ya llegaron. Si el histórico no sale ahora, sale en la próxima.
-    alAvanzar?.(0.98, 'Guardando el historial…')
+    // Los datos ya llegaron y se avisa. Si el histórico no sale ahora, sale en la próxima.
+    await alTerminar?.()
     await historial.compartir((accion, x) => llamar(c.url, accion, { token: c.token, ...x }), { soloTraer }).catch(console.error)
   }
 

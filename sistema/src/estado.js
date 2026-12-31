@@ -46,16 +46,18 @@ export const useApp = create((set, get) => ({
         if (c?.token) await get().sinc.traerPanel(c).catch((e) => { if (e.estado !== 401) throw e })
         await get().recargar()
       }
-      await get().sinc.sincronizar({ anotarVacias: !ES_WEB, soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
-      if (!callado && ES_WEB) toast.success('Datos al día')
-      if (!ES_WEB) {
+      const alTerminar = async () => {
+        if (ES_WEB) return
         const { url } = await get().sinc.conexion()
         const { app, mapa } = await llamar(url, 'estado').catch(() => ({}))
         if (app !== undefined) apagarMapa(mapa)
         set({ versionNueva: app && esMasNueva(app) ? { version: app, url: url.replace(/api\/$/, 'aura-poty.apk') } : null })
+        const quedan = await get().sinc.hayPendientes()
+        await get().recargar()
+        set({ avance: { parte: 1, listo: true, mandadas, quedan } })
       }
-      const quedan = !ES_WEB && await get().sinc.hayPendientes()
-      if (!ES_WEB) set({ avance: { parte: 1, listo: true, mandadas, quedan } })
+      await get().sinc.sincronizar({ alTerminar, anotarVacias: !ES_WEB, soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
+      if (!callado && ES_WEB) toast.success('Datos al día')
     } catch (e) {
       if (ES_WEB) toast.error(e.message, { duration: 6000 })
       else set({ avance: { ...get().avance, error: e.message } })

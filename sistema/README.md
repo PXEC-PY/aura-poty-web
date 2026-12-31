@@ -27,6 +27,7 @@ Después abrir http://localhost:5180. Para probar rápido: Ajustes > Cargar dato
 - `src/datos/sincronizar.js`: envío y recepción con el servidor.
 - `src/modo.js`: la web para teléfono y notebook es el mismo código. Un administrador hace lo mismo que en la tablet, menos vender en una feria, empezarla o terminarla. Quien solo consulta, mira.
 - `src/datos/panel.js`: ofertas, delivery y avisos. En la tablet cada acción queda en cola y sale al sincronizar.
+- `src/datos/historial.js`: antes de cada sincronización guarda una foto de lo que va a salir y después anota cómo terminó. No se edita ni se borra; se comparte por la tabla `historial` del servidor. La sección Historial muestra eso y todas las ventas, sincronizadas o no.
 - Si el mismo producto, feria o gasto se cambia en los dos lados, el servidor junta dato por dato (`mezclar` en `servidor/api/privado/tablas.php`). Si es el mismo dato, queda el último y Inicio muestra el otro para elegirlo.
 - `src/pantallas` y `src/piezas`: la parte visual.
 

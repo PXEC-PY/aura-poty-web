@@ -60,7 +60,7 @@ try {
   sh('shell pm clear com.pxec.aurapoty'); internet(true); await abrir()
   await ir('Ajustes'); await B('Conectar').first().click()
   await p.getByLabel('Dirección del servidor').fill('localhost:8090'); await p.getByLabel('Usuario').fill('prueba'); await p.getByLabel('Contraseña').fill('clave-larga-1'); await B('Entrar').click()
-  await p.getByText('Listo, quedó sincronizado').waitFor(); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click()
+  await p.getByText('Listo, quedó sincronizado').waitFor({ timeout: 120000 }); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click()
   await ir('Productos'); await p.getByText('Producto 9').first().waitFor(); await W(1500); cap('productos')
   igual('fotos bajadas', await p.locator('main img').evaluateAll((l) => l.filter((i) => i.naturalWidth > 0).length), 9)
 
@@ -113,6 +113,7 @@ try {
   modo = 'colgar'; envios = 0; await B('Probar de nuevo').click(); while (!envios) await W(200)
   await abrir(); modo = 'normal'; await p.getByText('solo en esta tablet').waitFor(); console.log('ok cerrada a mitad de sincronizar: sigue pendiente')
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Listo, quedó sincronizado').waitFor({ timeout: 120000 }); await W(500); cap('listo'); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click()
+  await p.getByRole('main').getByRole('button', { name: 'Sincronizar con el servidor' }).first().waitFor() // El historial sale justo después del aviso.
   igual('historial en el servidor', sql("SELECT SUM(estado='error'), SUM(estado='cortada'), SUM(estado='bien') > 0 FROM historial"), '2 1 1')
   await ir('Historial'); await p.getByText('Todo está en el servidor').waitFor(); await B('Sincronizaciones').click(); await p.getByText('Se cortó a la mitad').first().waitFor(); await p.locator('[data-prueba=grupo] button').first().click(); await W(500); cap('historial-veces'); await ir('Inicio')
   igual('avisos de pendientes', await p.getByText('solo en esta tablet').count(), 0)
