@@ -138,7 +138,7 @@ export default function Catalogo() {
                     <strong className="line-clamp-2" style={{ fontSize: grande }}>{t.nombre}</strong>
                     {t.opcion && <span className="line-clamp-1 font-semibold first-letter:uppercase">{t.opcion}</span>}
                     {t.p.marca && <span className="block text-tinta-media">{t.p.marca}</span>}
-                    {c.conDescripcion && t.p.descripcion && <span className="line-clamp-2 text-tinta-media">{t.p.descripcion}</span>}
+                    {c.conDescripcion && t.p.descripcion && <span className="line-clamp-2 text-tinta-media">{t.p.descripcion.split('\n')[0]}</span>}
                     {!!t.sinFoto.length && <span className="line-clamp-2">{t.sinFoto.join(', ')}</span>}
                     {c.conPrecio && <span className="block font-semibold text-gold-tinta" style={{ fontSize: grande }}>{gs(t.p.precio)}</span>}
                   </figcaption>

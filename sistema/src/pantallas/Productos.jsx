@@ -126,7 +126,7 @@ function Editar({ producto, alCerrar }) {
         <Campo etiqueta="Stock mínimo (avisa al llegar)"><Monto valor={d.stock_minimo} alCambiar={poner('stock_minimo')} /></Campo>
         <Campo etiqueta="Género"><select className="campo" value={d.genero} onChange={poner('genero')}>{GENEROS.map((g) => <option key={g} value={g}>{g[0].toUpperCase() + g.slice(1)}</option>)}</select></Campo>
         <Campo etiqueta="Emoji (si no hay foto)"><input className="campo" maxLength={8} value={d.emoji || ''} onChange={poner('emoji')} /></Campo>
-        <Campo etiqueta="Descripción" className="sm:col-span-2"><textarea rows={2} className="campo py-2" value={d.descripcion || ''} onChange={poner('descripcion')} /></Campo>
+        <Campo etiqueta="Descripción" className="sm:col-span-2"><textarea rows={6} className="campo py-2" value={d.descripcion || ''} onChange={poner('descripcion')} /></Campo>
         <Variantes d={d} setD={setD} alElegirFotos={fotos} ocupado={ocupado} />
         <label className="sm:col-span-2 flex items-center gap-3 min-h-11"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={d.activo} onChange={(e) => setD((x) => ({ ...x, activo: e.target.checked }))} /> Activo (aparece para vender)</label>
         <button type="button" className="boton-claro" onClick={alCerrar}>Cancelar</button>
