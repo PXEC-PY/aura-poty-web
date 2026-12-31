@@ -19,9 +19,8 @@ export default function ModoFeria({ id }) {
   const unidades = `${f.unidades} ${f.unidades === 1 ? 'producto' : 'productos'}`
 
   return (
-    <main className="p-4 pb-28 max-w-[1700px] mx-auto">
-      <h1 className="flex justify-center mb-3"><img src={publico('logo.webp')} alt={`Aura Poty, ${f.nombre}`} className="w-20 h-20 rounded-full border-2 border-gold" /></h1>
-      <Caja lugar={id} feriaId={id} alVender={cargar} />
+    <main className="p-3 pb-28 max-w-[1700px] mx-auto" style={{ '--pie': '3.75rem' }}>
+      <Caja logo={<h1 className="shrink-0"><img src={publico('logo.webp')} alt={`Aura Poty, ${f.nombre}`} className="w-14 h-14 rounded-full border-2 border-gold" /></h1>} lugar={id} feriaId={id} alVender={cargar} />
       <section className="tarjeta p-5 mt-8"><h2 className="font-semibold text-lg mb-1">Vendidos en esta feria</h2><Vendidos ventas={ventas} alCambiar={cargar} /></section>
       <div className="flex flex-wrap gap-3 mt-6">
         <button type="button" className="boton-negro flex-1 min-h-14 text-lg" onClick={() => setPaso(1)}>Terminar feria</button>

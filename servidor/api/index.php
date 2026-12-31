@@ -178,7 +178,9 @@ try {
     $respuesta = match (($_SERVER['REQUEST_METHOD'] ?? '') . " $accion") {
         'GET estado' => (function () { db();
             // privado/app.txt: última versión de la app de la tablet (aura-poty.apk, al lado de index.html).
-            return ['bien' => true, 'version' => 1, 'app' => trim((string) @file_get_contents(__DIR__ . '/privado/app.txt')) ?: null];
+            return ['bien' => true, 'version' => 1, 'app' => trim((string) @file_get_contents(__DIR__ . '/privado/app.txt')) ?: null,
+                // privado/mapa.txt: "sin-buscador" o "sin-camino" apagan ese servicio gratis del mapa en la app.
+                'mapa' => trim((string) @file_get_contents(__DIR__ . '/privado/mapa.txt')) ?: null];
         })(),
         'POST entrar' => entrar(),
         'POST salir' => (function () { consulta('DELETE FROM sesiones WHERE huella = ?', [sesion()['huella']]); return ['bien' => true]; })(),

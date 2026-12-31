@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware'
 import { nuevoId } from './datos/nucleo.js'
 import { llamar } from './datos/sincronizar.js'
 import { ES_WEB, esMasNueva } from './modo.js'
+import { apagar as apagarMapa } from './servicios-mapa.js'
 
 export const useApp = create((set, get) => ({
   db: null, nucleo: null, sinc: null, conexion: null, sincronizando: false, negocio: null, productos: [], ferias: [], pendientes: 0,
@@ -47,7 +48,8 @@ export const useApp = create((set, get) => ({
       if (!callado && ES_WEB) toast.success('Datos al día')
       if (!ES_WEB) {
         const { url } = await get().sinc.conexion()
-        const { app } = await llamar(url, 'estado').catch(() => ({}))
+        const { app, mapa } = await llamar(url, 'estado').catch(() => ({}))
+        if (app !== undefined) apagarMapa(mapa)
         set({ versionNueva: app && esMasNueva(app) ? { version: app, url: url.replace(/api\/$/, 'aura-poty.apk') } : null })
       }
       const quedan = !ES_WEB && await get().sinc.hayPendientes()

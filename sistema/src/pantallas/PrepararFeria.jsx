@@ -1,11 +1,12 @@
 import { Check, MapPin } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { TIPOS_GASTO } from '../datos/nucleo.js'
 import { useApp } from '../estado.js'
 import { diaLocal, gs, NOMBRE_GASTO } from '../formato.js'
 import { Campo, Monto } from '../piezas/basicas.jsx'
-import Distancia from '../piezas/Distancia.jsx'
+import BuscarLugar from '../piezas/BuscarLugar.jsx'
+import Distancia, { useCamino } from '../piezas/Distancia.jsx'
 import Mapa, { pedirUbicacion } from '../piezas/Mapa.jsx'
 
 export default function PrepararFeria({ id }) {
@@ -16,11 +17,20 @@ export default function PrepararFeria({ id }) {
   const poner = (k) => (e) => setD((x) => ({ ...x, [k]: e.target.value }))
   const [casa, setCasa] = useState({ lat: negocio.casa_lat, lng: negocio.casa_lng })
   const [marcando, setMarcando] = useState(casa.lat == null ? 'salida' : 'feria') // Qué se marca al tocar el mapa.
-  const marcar = (p) => {
-    if (marcando === 'feria') return setD((x) => ({ ...x, ...p }))
-    setCasa(p)
-    if (d.lat == null) setMarcando('feria')
+  const zona = useRef(null)
+  const [cerca, setCerca] = useState([])
+  const camino = useCamino(casa, d)
+  const marcar = ({ lat, lng }, cual = marcando) => {
+    if (cual === 'feria') { setMarcando('feria'); return setD((x) => ({ ...x, lat, lng })) }
+    setCasa({ lat, lng })
+    setMarcando(d.lat == null ? 'feria' : 'salida')
   }
+  const elegir = (x) => {
+    if (marcando === 'feria' && !d.lugar?.trim()) setD((y) => ({ ...y, lugar: [x.nombre, x.ciudad].filter((t, i, l) => t && l.indexOf(t) === i).join(', ').slice(0, 200) }))
+    marcar(x)
+  }
+  const referencia = (n) => setD((x) => ({ ...x, lugar: (x.lugar?.trim() ? `${x.lugar.trim()}, cerca de ${n}` : `Cerca de ${n}`).slice(0, 200) }))
+  const sugeridos = marcando === 'feria' ? cerca.filter((n) => !d.lugar?.includes(n)) : []
   const total = TIPOS_GASTO.reduce((s, t) => s + (d.estimados[t] ?? 0), 0)
   const abierta = ferias.find((x) => x.estado === 'abierta')
   const aca = async () => { try { const p = await pedirUbicacion(); marcar(p) } catch (e) { toast.error(e.message) } }
@@ -46,7 +56,7 @@ export default function PrepararFeria({ id }) {
           <Campo etiqueta="Nombre de la feria"><input className="campo" value={d.nombre} onChange={poner('nombre')} placeholder="Feria de…" /></Campo>
           <div className="grid grid-cols-2 gap-3">
             <Campo etiqueta="De dónde salís"><input className="campo" value={d.sale_de || ''} onChange={poner('sale_de')} /></Campo>
-            <Campo etiqueta="A dónde vas"><input className="campo" value={d.lugar || ''} onChange={poner('lugar')} placeholder="Luque, Areguá…" /></Campo>
+            <Campo etiqueta="A dónde vas, con referencia"><input className="campo" maxLength={200} value={d.lugar || ''} onChange={poner('lugar')} placeholder="Plaza de Luque, frente al súper…" /></Campo>
             {[['salida', 'Marcar la salida', casa.lat], ['feria', 'Marcar la feria', d.lat]].map(([k, t, lat]) => (
               <button type="button" key={k} aria-pressed={marcando === k} onClick={() => setMarcando(k)}
                 className={`min-h-12 px-2 rounded-xl border-2 font-medium flex items-center justify-center gap-2 ${marcando === k ? (k === 'feria' ? 'bg-alerta border-alerta text-white' : 'bg-tinta border-tinta text-white') : 'bg-white border-nude-linea'}`}>
@@ -54,9 +64,12 @@ export default function PrepararFeria({ id }) {
               </button>
             ))}
           </div>
-          <p className="font-semibold" role="status">{marcando === 'feria' ? 'Tocá en el mapa el lugar de la feria.' : 'Tocá en el mapa el lugar de donde salís. Queda guardado para las próximas.'}</p>
-          <Mapa casa={casa} feria={d} alMarcar={marcar} className="h-80" />
-          <Distancia casa={casa} feria={d} />
+          <p className="font-semibold min-h-12" role="status">{marcando === 'feria' ? 'Buscá el lugar de la feria o tocalo en el mapa.' : 'Buscá el lugar de donde salís o tocalo en el mapa. Queda guardado para las próximas.'}</p>
+          <BuscarLugar zona={zona} alElegir={elegir} para={marcando} />
+          <Mapa casa={casa} feria={d} activo={marcando} camino={camino} alMarcar={marcar} alVer={(z) => { zona.current = z }} alCerca={setCerca} className="h-[26rem]" />
+          {(casa.lat != null || d.lat != null) && <p className="text-sm text-tinta-media -mt-2">¿No quedó justo? Mantené el dedo sobre el marcador y arrastralo.</p>}
+          {sugeridos.length > 0 && <div className="flex flex-wrap items-center gap-2"><span className="text-sm">Poner de referencia:</span>{sugeridos.map((n) => <button type="button" key={n} className="min-h-10 px-3 rounded-full border border-gold-dark bg-white text-sm font-medium" onClick={() => referencia(n)}>{n}</button>)}</div>}
+          <Distancia casa={casa} feria={d} camino={camino} />
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="boton-claro" onClick={aca}>Estoy acá</button>
             <p className="text-sm text-tinta-media flex-1">Marca el lugar donde estás ahora. El mapa es opcional: podés empezar la feria igual.</p>

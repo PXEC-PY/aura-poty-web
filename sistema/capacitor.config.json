@@ -2,6 +2,7 @@
   "appId": "com.pxec.aurapoty",
   "appName": "Aura Poty",
   "webDir": "dist",
+  "appendUserAgent": "AuraPotyApp",
   "plugins": {
     "SystemBars": { "style": "LIGHT" }
   }

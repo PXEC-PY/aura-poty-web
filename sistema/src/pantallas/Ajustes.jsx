@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { borrarTodo } from '../datos/disco.js'
 import { cargarPrueba } from '../datos/prueba.js'
@@ -11,11 +11,13 @@ import { Campo, Confirmar, Ventana } from '../piezas/basicas.jsx'
 import Conectar from '../piezas/Conectar.jsx'
 import Usuarios from './Usuarios.jsx'
 import DobleClave from '../piezas/DobleClave.jsx'
+import BuscarLugar from '../piezas/BuscarLugar.jsx'
 import Mapa, { pedirUbicacion } from '../piezas/Mapa.jsx'
 
 export default function Ajustes() {
   const { db, sinc, conexion, negocio, productos, hacer } = useApp()
   const [casa, setCasa] = useState({ lugar: negocio.casa_lugar || 'Casa', lat: negocio.casa_lat, lng: negocio.casa_lng })
+  const zona = useRef(null)
   const [cargando, setCargando] = useState(false)
   const [paso, setPaso] = useState(0)
   const aca = async () => { try { const p = await pedirUbicacion(); setCasa((c) => ({ ...c, ...p })) } catch (e) { toast.error(e.message) } }
@@ -30,7 +32,8 @@ export default function Ajustes() {
       {!ES_WEB && <><section className="tarjeta p-5 grid gap-4">
         <h2 className="font-semibold text-lg">Desde dónde salís</h2>
         <Campo etiqueta="Nombre del lugar"><input className="campo" value={casa.lugar} onChange={(e) => setCasa({ ...casa, lugar: e.target.value })} /></Campo>
-        <Mapa casa={casa} alMarcar={(p) => setCasa((c) => ({ ...c, ...p }))} />
+        <BuscarLugar zona={zona} para="salida" alElegir={({ lat, lng }) => setCasa((c) => ({ ...c, lat, lng }))} />
+        <Mapa casa={casa} alVer={(z) => { zona.current = z }} alMarcar={(p) => setCasa((c) => ({ ...c, ...p }))} className="h-80" />
         <div className="grid sm:grid-cols-2 gap-3">
           <button type="button" className="boton-claro" onClick={aca}>Estoy acá</button>
           <button type="button" className="boton-oro" onClick={() => hacer((n) => n.guardarCasa(casa), 'Lugar guardado')}>Guardar</button>

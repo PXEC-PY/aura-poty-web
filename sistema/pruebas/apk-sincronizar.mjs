@@ -64,11 +64,23 @@ try {
   await ir('Productos'); await p.getByText('Producto 9').first().waitFor(); await W(1500); cap('productos')
   igual('fotos bajadas', await p.locator('main img').evaluateAll((l) => l.filter((i) => i.naturalWidth > 0).length), 9)
 
+  // Con internet: dibujo, buscador y camino de verdad. Son servicios de otros: si uno no responde se avisa, pero no frena la prueba.
+  await ir('Ferias'); await B('Nueva feria').click(); await p.locator('.maplibregl-canvas').waitFor()
+  try {
+    for (const [q, r] of [['plaza uruguaya asunción', /Plaza Uruguaya/], ['estación de tren luque', /Estación de Tren/]]) {
+      await p.getByLabel('Buscar un lugar en el mapa').fill(q); await B('Buscar').click(); await p.getByRole('button', { name: r }).first().click({ timeout: 20000 }); await W(6000); cap(`mapa-${q.split(' ')[0]}`)
+    }
+    await p.locator('[data-camino="real"]').waitFor({ timeout: 20000 })
+    await p.locator('.mapa').scrollIntoViewIfNeeded(); await B('Agrandar').click(); await W(6000); cap('mapa-cerca'); await B('Ver los dos').click(); await W(8000); cap('mapa-camino'); await B('Listo').click()
+    console.log('ok servicios del mapa:', await p.getByLabel('A dónde vas, con referencia').inputValue(), '|', (await p.locator('[data-prueba="distancia"]').innerText()).replace(/\s+/g, ' '), '| referencias:', (await p.getByText('Poner de referencia:').locator('..').innerText().catch(() => 'ninguna')).replace(/\s+/g, ' '))
+  } catch (e) { console.log('AVISO, un servicio del mapa no respondió:', e.message.split('\n')[0]); cap('mapa-aviso') }
+  await ir('Inicio')
+
   internet(false); await W(3000)
   await ir('Ferias'); await B('Nueva feria').click(); await p.getByLabel('Nombre de la feria').fill('Feria en Android'); await p.getByLabel('Stand o mesa').fill('50000')
-  const mapa = p.locator('.leaflet-container')
-  await p.getByText('Tocá en el mapa el lugar de donde salís').waitFor(); await mapa.click({ position: { x: 100, y: 120 } })
-  await p.getByText('Tocá en el mapa el lugar de la feria').waitFor(); await W(500); await mapa.click({ position: { x: 330, y: 230 } })
+  const mapa = p.locator('.mapa')
+  await p.getByText('Buscá el lugar de donde salís').waitFor(); await p.locator('.maplibregl-canvas').waitFor(); await mapa.click({ position: { x: 100, y: 120 } })
+  await p.getByText('Buscá el lugar de la feria').waitFor(); await W(500); await mapa.click({ position: { x: 330, y: 230 } })
   console.log('ok mapa:', (await p.locator('[data-prueba="distancia"] p').first().innerText()).replace(/\s+/g, ' ')); await W(500); cap('mapa')
   await B('Empezar la feria').click()
   let total = 0

@@ -16,12 +16,12 @@ export function Buscador({ valor, alCambiar, entrada }) {
   )
 }
 
-export function Categorias({ valor, alCambiar }) {
+export function Categorias({ valor, alCambiar, enFila = false }) {
   return (
-    <div className="flex flex-wrap gap-2 my-3">
+    <div className={`flex gap-2 ${enFila ? 'overflow-x-auto py-2 -mx-1 px-1 [scrollbar-width:none]' : 'flex-wrap my-3'}`}>
       {['Todos', ...CATEGORIAS].map((c) => (
         <button type="button" key={c} aria-pressed={valor === c} onClick={() => alCambiar(c)}
-          className={`min-h-11 px-4 rounded-full border text-sm font-medium ${valor === c ? 'bg-tinta text-white border-tinta' : 'bg-white border-gold-dark'}`}>{c}</button>
+          className={`min-h-11 px-4 shrink-0 rounded-full border text-sm font-medium ${valor === c ? 'bg-tinta text-white border-tinta' : 'bg-white border-gold-dark'}`}>{c}</button>
       ))}
     </div>
   )
@@ -38,7 +38,7 @@ export function filtrar(productos, texto, categoria) {
 }
 
 // La caja: se usa igual en Vender y en el modo feria.
-export default function Caja({ lugar, feriaId = null, alVender }) {
+export default function Caja({ lugar, feriaId = null, alVender, logo }) {
   const todos = useApp((s) => s.productos)
   const hacer = useApp((s) => s.hacer)
   const venta = useVenta((s) => s.ventas[lugar])
@@ -68,31 +68,37 @@ export default function Caja({ lugar, feriaId = null, alVender }) {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_17.5rem] lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
+    <div className="grid sm:grid-cols-[minmax(0,1fr)_17.5rem] lg:grid-cols-[minmax(0,1fr)_20rem] gap-3 items-start">
       <section aria-label="Productos">
-        <Buscador valor={texto} alCambiar={setTexto} entrada={entrada} />
-        <Categorias valor={categoria} alCambiar={setCategoria} />
+        {/* El buscador y las categorías quedan siempre a la vista al bajar por la lista. */}
+        <div className="sticky top-[var(--arriba)] z-10 bg-nude-fondo -mt-1 pt-1">
+          <div className="flex items-center gap-3">{logo}<div className="flex-1 min-w-0"><Buscador valor={texto} alCambiar={setTexto} entrada={entrada} /></div></div>
+          <Categorias enFila valor={categoria} alCambiar={setCategoria} />
+        </div>
         {lista.length === 0 && <Vacio>{todos.length ? 'No hay productos con esa búsqueda.' : 'Todavía no hay productos. Cargalos en Productos.'}</Vacio>}
-        <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
+        <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))]">
           {lista.map((p) => {
             const enVenta = items.find((i) => i.productoId === p.id)?.cantidad
             return (
-              <button type="button" key={p.id} onClick={() => agregar(lugar, p)}
-                className={`relative text-left bg-white rounded-2xl overflow-hidden border-2 active:scale-[.98] transition-transform ${enVenta ? 'border-gold-tinta' : 'border-nude-linea'}`}>
-                <Foto producto={p} className="w-full h-28" />
-                {enVenta && <span className="absolute top-2 right-2 bg-tinta text-white font-semibold rounded-full min-w-9 h-9 px-2 flex items-center justify-center">{enVenta}</span>}
-                <span className="block p-3">
-                  <span className="block text-sm leading-tight min-h-[2.2rem]">{p.nombre}</span>
-                  <span className="block font-semibold mt-1">{gs(p.precio)}</span>
-                  <span className={`block text-sm ${p.stock <= p.stock_minimo ? 'text-alerta font-semibold' : 'text-tinta-media'}`}>{p.stock > 0 ? `Stock: ${p.stock}` : 'Sin stock'}</span>
-                </span>
-              </button>
+              <div key={p.id} className="relative flex">
+                <button type="button" onClick={() => agregar(lugar, p)}
+                  className={`w-full flex flex-col text-left bg-white rounded-xl overflow-hidden border-2 active:scale-[.97] transition-transform ${enVenta ? 'border-gold-tinta' : 'border-nude-linea'}`}>
+                  <Foto producto={p} className="w-full h-[4.75rem] shrink-0" />
+                  {enVenta && <span className="absolute top-1 right-1 bg-tinta text-white font-semibold rounded-full min-w-8 h-8 px-2 flex items-center justify-center">{enVenta}</span>}
+                  <span className="flex-1 flex flex-col justify-between p-1.5">
+                    <span className="text-[13px] leading-[1.15] line-clamp-2 min-h-[1.9rem]">{p.nombre}</span>
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-1 mt-0.5"><span className="font-semibold text-[15px]">{gs(p.precio)}</span>
+                      <span className={`text-xs ${p.stock <= p.stock_minimo ? 'text-alerta font-semibold' : 'text-tinta-media'}`}>{p.stock > 0 ? `Hay ${p.stock}` : 'Sin stock'}</span></span>
+                  </span>
+                </button>
+                {enVenta && <button type="button" aria-label={`Sacar uno de ${p.nombre}`} onClick={() => cantidad(lugar, p.id, enVenta - 1)} className="absolute top-0 left-0 w-11 h-11 flex items-center justify-center"><span className="w-8 h-8 rounded-full bg-white border border-gold-dark flex items-center justify-center"><Minus size={18} /></span></button>}
+              </div>
             )
           })}
         </div>
       </section>
 
-      <section aria-label="Venta actual" className="tarjeta p-4 sm:sticky sm:top-3 sm:max-h-[calc(100vh-5.5rem)] flex flex-col">
+      <section aria-label="Venta actual" className="tarjeta p-3 sm:sticky sm:top-[calc(.75rem+var(--arriba))] sm:max-h-[calc(100vh-1.5rem-var(--arriba)-var(--pie,0px))] flex flex-col">
         <div className="flex items-center justify-between mb-1">
           <h2 className="font-semibold text-lg">Venta actual</h2>
           {items.length > 0 && <button type="button" className="text-sm underline p-2" onClick={() => vaciar(lugar)}>Vaciar</button>}

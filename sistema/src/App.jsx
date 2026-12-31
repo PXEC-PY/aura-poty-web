@@ -132,32 +132,33 @@ export default function App() {
   if (nombre === 'modoFeria') return <>{avisos}<ModoFeria key={props.id} {...props} /></>
 
   const Pantalla = PANTALLAS[nombre]
+  const ancho = nombre !== 'vender' // Al vender, el menú queda en íconos y entran más productos.
   return (
     <div className="flex min-h-screen pb-[calc(4.5rem+var(--abajo))] sm:pb-0 print:block">
       {avisos}
-      <aside className="print:hidden fixed inset-x-0 bottom-0 z-20 sm:z-auto sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-[var(--arriba)] sm:h-[calc(100vh-var(--arriba))] sm:w-20 lg:w-52 shrink-0 bg-tinta text-white p-1 sm:p-2 lg:p-3 pb-[calc(.25rem+var(--abajo))] sm:pb-[calc(.5rem+var(--abajo))] flex flex-col gap-1.5 sm:overflow-y-auto">
-        <div className="hidden sm:block text-center my-2 lg:mb-4">
-          <img src={publico('logo.webp')} alt="" className="w-14 h-14 lg:w-24 lg:h-24 mx-auto rounded-full border-2 border-gold" />
-          <p className="hidden lg:block font-display font-bold text-2xl text-gold-light mt-1">Aura Poty</p>
+      <aside className={`print:hidden fixed inset-x-0 bottom-0 z-20 sm:z-auto sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-[var(--arriba)] sm:h-[calc(100vh-var(--arriba))] sm:w-20 ${ancho ? 'lg:w-52 lg:p-3' : ''} shrink-0 bg-tinta text-white p-1 sm:p-2 pb-[calc(.25rem+var(--abajo))] sm:pb-[calc(.5rem+var(--abajo))] flex flex-col gap-1.5 sm:overflow-y-auto`}>
+        <div className={`hidden sm:block text-center my-2 ${ancho ? 'lg:mb-4' : ''}`}>
+          <img src={publico('logo.webp')} alt="" className={`w-14 h-14 ${ancho ? 'lg:w-24 lg:h-24' : ''} mx-auto rounded-full border-2 border-gold`} />
+          {ancho && <p className="hidden lg:block font-display font-bold text-2xl text-gold-light mt-1">Aura Poty</p>}
         </div>
         <nav className="flex sm:flex-col gap-0.5 sm:gap-1.5">
           {MENU.map(([k, t, Icono]) => {
             const aca = (GRUPO[nombre] || nombre) === k
             return (
               <button type="button" key={k} onClick={() => ir(k)} aria-current={aca ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col lg:flex-row items-center gap-1 lg:gap-3 min-h-14 lg:min-h-12 px-1 lg:px-3 justify-center lg:justify-start rounded-xl text-[11px] sm:text-xs lg:text-base font-medium focus-visible:outline-gold-light ${aca ? 'bg-gold text-tinta' : 'hover:bg-white/10'}`}>
+                className={`flex-1 min-w-0 flex flex-col items-center gap-1 min-h-14 px-1 justify-center rounded-xl text-[11px] sm:text-xs font-medium ${ancho ? 'lg:flex-row lg:gap-3 lg:min-h-12 lg:px-3 lg:justify-start lg:text-base' : ''} focus-visible:outline-gold-light ${aca ? 'bg-gold text-tinta' : 'hover:bg-white/10'}`}>
                 <Icono size={22} /> {t}
               </button>
             )
           })}
         </nav>
-        <div className="hidden sm:block mt-auto bg-white/10 rounded-xl p-2 lg:p-3 text-xs lg:text-sm text-center lg:text-left">
+        <div className={`hidden sm:block mt-auto bg-white/10 rounded-xl p-1.5 text-[11px] leading-tight text-center break-words ${ancho ? 'lg:p-3 lg:text-sm lg:text-left' : ''}`}>
           <p className="font-semibold text-gold-light">{hayInternet ? 'Con internet' : 'Sin internet'}</p>
           {!ES_WEB && <p>{pendientes ? `${pendientes} ${pendientes === 1 ? 'venta' : 'ventas'} sin sincronizar` : 'Ventas al día'}</p>}
-          {hayInternet && <span className="hidden lg:block mt-2"><BotonSincronizar className="boton-oro w-full px-2 text-sm leading-tight" /></span>}
+          {hayInternet && ancho && <span className="hidden lg:block mt-2"><BotonSincronizar className="boton-oro w-full px-2 text-sm leading-tight" /></span>}
         </div>
       </aside>
-      <main className="flex-1 min-w-0 p-4 lg:p-6 max-w-[1500px] print:p-0">
+      <main className={`flex-1 min-w-0 p-4 print:p-0 ${ancho ? 'lg:p-6 max-w-[1500px]' : 'sm:p-3'}`}>
         {abierta && !ES_WEB && (
           <button type="button" className="boton-negro w-full mb-4 justify-between" onClick={() => ir('modoFeria', { id: abierta.id })}>
             <span>{abierta.nombre} está abierta</span><span className="text-gold-light">Volver a la feria</span>
