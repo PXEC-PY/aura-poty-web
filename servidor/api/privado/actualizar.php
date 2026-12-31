@@ -32,6 +32,17 @@ function actualizar(PDO $pdo, array $config): void
     }
     $st = $pdo->prepare('UPDATE usuarios SET doble_clave = ? WHERE id = ?');
     foreach ($pdo->query('SELECT id, doble_clave FROM usuarios WHERE CHAR_LENGTH(doble_clave) = 32')->fetchAll() as $u) $st->execute([cifrar($u['doble_clave'], $config['llave']), $u['id']]);
+    // Pruebas para borrar, a pedido: los SET con los ids + servidor/borrar-pruebas.sql. Se sube a mano, corre una vez y se saca.
+    $borrar = __DIR__ . '/borrar-pruebas.sql';
+    if (is_file($borrar)) {
+        try {
+            foreach (explode(";\n", file_get_contents($borrar)) as $sql) if (trim($sql) !== '') $pdo->exec($sql);
+        } catch (Throwable $e) { // Que no frene al sistema: no se borró nada.
+            $pdo->exec('ROLLBACK');
+            error_log('borrar-pruebas: ' . $e->getMessage());
+        }
+        unlink($borrar);
+    }
     guardar_config(['version' => VERSION] + $config);
     $pdo->query("SELECT RELEASE_LOCK('aura_actualizar')")->fetchColumn();
 }
