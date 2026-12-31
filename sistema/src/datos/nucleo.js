@@ -20,6 +20,10 @@ function entero(valor, nombre, { minimo = 0 } = {}) {
   return valor
 }
 
+// El movimiento que devuelve el stock al borrar una venta lleva siempre el mismo id. Si la venta se borra en la tablet
+// y también en la web antes de sincronizar, el stock vuelve una sola vez.
+const idContrario = (id) => id.replace(/[0-9a-f]/g, (x) => (15 - parseInt(x, 16)).toString(16))
+
 const texto = (v) => (v ?? '').trim() || null
 
 export async function prepararBase(db, negocioId, nombre) {
@@ -35,10 +39,10 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
   const ahora = () => reloj().toISOString()
   const uno = async (q, sql, p) => (await q.consultar(sql, p))[0]
 
-  async function mover(t, { productoId, cantidad, tipo, motivo = null, ventaId = null, fecha = ahora() }) {
+  async function mover(t, { productoId, cantidad, tipo, motivo = null, ventaId = null, fecha = ahora(), id = nuevoId() }) {
     await t.ejecutar(
       'INSERT INTO movimientos_stock (id, negocio_id, producto_id, cantidad, tipo, motivo, venta_id, creado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [nuevoId(), N, productoId, cantidad, tipo, motivo, ventaId, fecha],
+      [id, N, productoId, cantidad, tipo, motivo, ventaId, fecha],
     )
   }
 
@@ -164,8 +168,8 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
     if (v.estado === 'cerrada') throw new Error('La feria ya está cerrada')
     const a = ahora()
     await t.ejecutar('UPDATE ventas SET anulada_en = ?, actualizado_en = ?, sincronizado = 0 WHERE id = ?', [a, a, id])
-    for (const i of await t.consultar('SELECT producto_id, cantidad FROM venta_items WHERE venta_id = ?', [id])) {
-      await mover(t, { productoId: i.producto_id, cantidad: i.cantidad, tipo: 'anulacion', ventaId: id, fecha: a })
+    for (const i of await t.consultar('SELECT id, producto_id, cantidad FROM venta_items WHERE venta_id = ?', [id])) {
+      await mover(t, { productoId: i.producto_id, cantidad: i.cantidad, tipo: 'anulacion', ventaId: id, fecha: a, id: idContrario(i.id) })
     }
   })
 

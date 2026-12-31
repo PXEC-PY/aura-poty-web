@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { TIPOS_GASTO } from '../datos/nucleo.js'
-import { useApp } from '../estado.js'
+import { useApp, usePuedeCargar } from '../estado.js'
 import { BotonSincronizar, useConexion } from '../App.jsx'
 import { fecha, gs, NOMBRE_GASTO } from '../formato.js'
-import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
 import Distancia, { useCamino } from '../piezas/Distancia.jsx'
 import Mapa from '../piezas/Mapa.jsx'
@@ -21,6 +20,7 @@ export function veredicto(f) {
 
 export default function ResumenFeria({ id, cargarGastos }) {
   const { nucleo, negocio, ir, sincronizando, avance } = useApp()
+  const puede = usePuedeCargar()
   const hayInternet = useConexion()
   const f = useApp((s) => s.ferias.find((x) => x.id === id))
   const [ventas, setVentas] = useState(null)
@@ -41,7 +41,7 @@ export default function ResumenFeria({ id, cargarGastos }) {
         <button type="button" className="boton-claro" onClick={() => ir('ferias')}>Ver todas las ferias</button>
       </header>
       <p className="bg-nude-light border border-gold rounded-2xl p-4 mb-4 text-lg font-medium" data-prueba="veredicto">{veredicto(f)}</p>
-      {!f.gastos_confirmados && <p className="mb-4">Los gastos todavía son los estimados. {!ES_WEB && <button type="button" className="underline font-semibold p-2" onClick={() => setGastos(true)}>Cargar lo que se gastó</button>}</p>}
+      {!f.gastos_confirmados && <p className="mb-4">Los gastos todavía son los estimados. {puede && f.estado === 'cerrada' && <button type="button" className="underline font-semibold p-2" onClick={() => setGastos(true)}>Cargar lo que se gastó</button>}</p>}
       <div className="grid md:grid-cols-2 gap-4 items-start mb-4">
         <section className="tarjeta p-5">
           <h2 className="font-semibold text-lg mb-1">Cuánto quedó</h2>
@@ -49,7 +49,7 @@ export default function ResumenFeria({ id, cargarGastos }) {
           <Linea t="Ganancia de los productos" n={f.gananciaProductos} fuerte />
           {['stand', 'combustible', 'comida', 'otros'].map((t) => <Linea key={t} t={NOMBRE_GASTO[t]} n={-f.gasto[t]} sub={f.gastos_confirmados && f.gasto[t] !== f.estimados[t] ? `Se calculó ${gs(f.estimados[t])}` : null} />)}
           <div className={`rounded-xl p-4 mt-3 text-white flex justify-between items-center ${f.ganancia < 0 ? 'bg-alerta' : 'bg-sage-tinta'}`}><span>Ganancia real</span><strong className="text-2xl tabular-nums" data-prueba="ganancia-real">{gs(f.ganancia)}</strong></div>
-          {!!f.gastos_confirmados && !ES_WEB && <button type="button" className="underline p-2 mt-2" onClick={() => setGastos(true)}>Corregir gastos</button>}
+          {!!f.gastos_confirmados && puede && <button type="button" className="underline p-2 mt-2" onClick={() => setGastos(true)}>Corregir gastos</button>}
         </section>
         <section className="tarjeta p-5">
           <h2 className="font-semibold text-lg mb-1">Cobrado</h2>

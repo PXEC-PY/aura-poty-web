@@ -1,4 +1,4 @@
-import { BarChart3, BookImage, House, Package, RefreshCw, Settings, ShoppingBag, Store } from 'lucide-react'
+import { BarChart3, BookImage, House, Package, RefreshCw, Settings, ShoppingBag, Store, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { App as Aparato } from '@capacitor/app'
@@ -11,6 +11,7 @@ import Comparar from './pantallas/Comparar.jsx'
 import Ferias from './pantallas/Ferias.jsx'
 import Inicio from './pantallas/Inicio.jsx'
 import ModoFeria from './pantallas/ModoFeria.jsx'
+import Ofertas from './pantallas/Ofertas.jsx'
 import PrepararFeria from './pantallas/PrepararFeria.jsx'
 import Productos from './pantallas/Productos.jsx'
 import ResumenFeria from './pantallas/ResumenFeria.jsx'
@@ -19,8 +20,8 @@ import { ES_WEB, publico } from './modo.js'
 import { Ventana } from './piezas/basicas.jsx'
 import Conectar from './piezas/Conectar.jsx'
 
-const MENU = [['inicio', 'Inicio', House], ...(ES_WEB ? [] : [['vender', 'Vender', ShoppingBag]]), ['productos', 'Productos', Package], ['ferias', 'Ferias', Store], ['comparar', 'Comparar', BarChart3], ['catalogo', 'Catálogo', BookImage], ['ajustes', 'Ajustes', Settings]]
-const PANTALLAS = { inicio: Inicio, vender: Vender, productos: Productos, ferias: Ferias, prepararFeria: PrepararFeria, resumenFeria: ResumenFeria, comparar: Comparar, catalogo: Catalogo, ajustes: Ajustes }
+const MENU = [['inicio', 'Inicio', House], ['vender', 'Vender', ShoppingBag], ['productos', 'Productos', Package], ['ofertas', 'Ofertas', Zap, 'Ofertas relámpago'], ['ferias', 'Ferias', Store], ['comparar', 'Comparar', BarChart3], ['catalogo', 'Catálogo', BookImage], ['ajustes', 'Ajustes', Settings]]
+const PANTALLAS = { inicio: Inicio, vender: Vender, productos: Productos, ofertas: Ofertas, ferias: Ferias, prepararFeria: PrepararFeria, resumenFeria: ResumenFeria, comparar: Comparar, catalogo: Catalogo, ajustes: Ajustes }
 const GRUPO = { prepararFeria: 'ferias', resumenFeria: 'ferias' }
 
 export function useConexion() {
@@ -106,9 +107,12 @@ export default function App() {
   const { nombre, ...props } = useApp((s) => s.pantalla)
   const ir = useApp((s) => s.ir)
   const pendientes = useApp((s) => s.pendientes)
+  const rol = useApp((s) => s.rol)
+  const menu = MENU.filter(([k]) => !ES_WEB || rol === 'admin' || !['vender', 'ofertas'].includes(k)) // En la web, quien solo consulta no vende.
   const abierta = useApp((s) => s.ferias.find((f) => f.estado === 'abierta'))
   const conectado = useApp((s) => !!s.conexion?.token)
-  const porMandar = useApp((s) => s.porMandar && !s.sincronizando)
+  const porMandar = useApp((s) => ES_WEB && s.porMandar && !s.sincronizando)
+  const cambios = useApp((s) => s.porMandar && !!s.conexion)
   const hayInternet = useConexion()
   const [error, setError] = useState(null)
 
@@ -142,19 +146,19 @@ export default function App() {
           {ancho && <p className="hidden lg:block font-display font-bold text-2xl text-gold-light mt-1">Aura Poty</p>}
         </div>
         <nav className="flex sm:flex-col gap-0.5 sm:gap-1.5">
-          {MENU.map(([k, t, Icono]) => {
+          {menu.map(([k, t, Icono, largo]) => {
             const aca = (GRUPO[nombre] || nombre) === k
             return (
               <button type="button" key={k} onClick={() => ir(k)} aria-current={aca ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center gap-1 min-h-14 px-1 justify-center rounded-xl text-[11px] sm:text-xs font-medium ${ancho ? 'lg:flex-row lg:gap-3 lg:min-h-12 lg:px-3 lg:justify-start lg:text-base' : ''} focus-visible:outline-gold-light ${aca ? 'bg-gold text-tinta' : 'hover:bg-white/10'}`}>
-                <Icono size={22} /> {t}
+                className={`flex-1 min-w-0 flex flex-col items-center gap-1 min-h-14 px-0.5 sm:px-1 justify-center rounded-xl text-[9px] min-[400px]:text-[10px] sm:text-xs font-medium ${ancho ? 'lg:flex-row lg:gap-3 lg:min-h-12 lg:px-3 lg:justify-start lg:text-base' : ''} focus-visible:outline-gold-light ${aca ? 'bg-gold text-tinta' : 'hover:bg-white/10'}`}>
+                <Icono size={22} className="shrink-0" /> {largo && ancho ? <><span className="lg:hidden">{t}</span><span className="hidden lg:inline text-left leading-tight">{largo}</span></> : t}
               </button>
             )
           })}
         </nav>
         <div className={`hidden sm:block mt-auto bg-white/10 rounded-xl p-1.5 text-[11px] leading-tight text-center break-words ${ancho ? 'lg:p-3 lg:text-sm lg:text-left' : ''}`}>
           <p className="font-semibold text-gold-light">{hayInternet ? 'Con internet' : 'Sin internet'}</p>
-          {!ES_WEB && <p>{pendientes ? `${pendientes} ${pendientes === 1 ? 'venta' : 'ventas'} sin sincronizar` : 'Ventas al día'}</p>}
+          {!ES_WEB && <p>{pendientes ? `${pendientes} ${pendientes === 1 ? 'venta' : 'ventas'} sin sincronizar` : cambios ? 'Hay cambios sin sincronizar' : 'Ventas al día'}</p>}
           {hayInternet && ancho && <span className="hidden lg:block mt-2"><BotonSincronizar className="boton-oro w-full px-2 text-sm leading-tight" /></span>}
         </div>
       </aside>

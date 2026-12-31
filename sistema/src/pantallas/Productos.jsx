@@ -1,4 +1,4 @@
-import { Camera, History, Pencil, Plus, X, Zap } from 'lucide-react'
+import { Camera, History, Pencil, Plus, X } from 'lucide-react'
 import { hexDe, problema, tipoDe, TIPOS } from '../datos/opciones.js'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -9,7 +9,6 @@ import { useApp, usePuedeCargar } from '../estado.js'
 import { fechaHora, gs, miles } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
-import Ofertas from './Ofertas.jsx'
 import { Buscador, Categorias, filtrar } from '../piezas/Caja.jsx'
 
 const ORDEN = {
@@ -20,10 +19,8 @@ const ORDEN = {
   vendidos: ['Más vendidos', (a, b) => b.vendidos - a.vendidos],
 }
 
-export default function Productos({ nuevo, ver, relampago }) {
+export default function Productos({ nuevo, ver }) {
   const puede = usePuedeCargar()
-  const rol = useApp((s) => s.rol)
-  const [ofertas, setOfertas] = useState(!!relampago)
   const productos = useApp((s) => s.productos)
   const [texto, setTexto] = useState('')
   const [categoria, setCategoria] = useState('Todos')
@@ -37,10 +34,7 @@ export default function Productos({ nuevo, ver, relampago }) {
     <>
       <header className="flex items-center justify-between gap-3 mb-4">
         <h1 className="titulo">Productos</h1>
-        <div className="flex flex-wrap justify-end gap-2">
-          {ES_WEB && rol === 'admin' && <button type="button" className="boton-claro" onClick={() => setOfertas(true)}><Zap size={20} /> Ofertas relámpago</button>}
-          {puede && <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>}
-        </div>
+        {puede && <button type="button" className="boton-oro" onClick={() => setEditar({})}><Plus size={20} /> Nuevo producto</button>}
       </header>
       <Buscador valor={texto} alCambiar={setTexto} />
       <Categorias valor={categoria} alCambiar={setCategoria} />
@@ -76,7 +70,6 @@ export default function Productos({ nuevo, ver, relampago }) {
       </div>
       <p className="text-sm text-tinta-media mt-2">Montos en guaraníes.</p>
       {editar && <Editar producto={editar} alCerrar={() => setEditar(null)} />}
-      {ofertas && <Ofertas alCerrar={() => setOfertas(false)} />}
       {elegido && <Stock producto={elegido} alCerrar={() => setStockDe(null)} />}
     </>
   )

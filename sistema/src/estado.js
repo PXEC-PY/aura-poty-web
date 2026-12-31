@@ -2,6 +2,7 @@ import toast from 'react-hot-toast'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { nuevoId } from './datos/nucleo.js'
+import { VACIO } from './datos/panel.js'
 import { llamar } from './datos/sincronizar.js'
 import { ES_WEB, esMasNueva } from './modo.js'
 import { apagar as apagarMapa } from './servicios-mapa.js'
@@ -10,21 +11,20 @@ export const useApp = create((set, get) => ({
   db: null, nucleo: null, sinc: null, conexion: null, sincronizando: false, negocio: null, productos: [], ferias: [], pendientes: 0,
   versionNueva: null, // { version, url } si el servidor avisa que hay una app más nueva.
   avance: null, // Cómo va la sincronización de la tablet: parte (0 a 1), texto, error o listo.
-  rol: null, porMandar: false, // Solo en la web: un administrador carga productos y stock, los demás consultan.
+  rol: null, porMandar: false, // En la web, un administrador carga y los demás consultan. En la tablet, solo un administrador maneja las ofertas.
+  panel: VACIO, // Ofertas, delivery y avisos. Ver datos/panel.js
   pantalla: { nombre: 'inicio' },
   ir: (nombre, extra = {}) => { set({ pantalla: { nombre, ...extra } }); window.scrollTo(0, 0) },
   iniciar: async ({ db, nucleo, sinc }) => {
     set({ db, nucleo, sinc })
     await get().recargar()
-    if (!ES_WEB) {
-      useVenta.setState({ ventas: await nucleo.borradores() })
-      // Cada cambio de la venta a medio armar va a la base. Si falla no se corta la venta: al tocar Vendido se avisa.
-      useVenta.subscribe((s, antes) => {
-        for (const lugar of new Set([...Object.keys(s.ventas), ...Object.keys(antes.ventas)])) {
-          if (s.ventas[lugar] !== antes.ventas[lugar]) nucleo.guardarBorrador(lugar, s.ventas[lugar]).catch(() => {})
-        }
-      })
-    }
+    useVenta.setState({ ventas: await nucleo.borradores() })
+    // Cada cambio de la venta a medio armar va a la base. Si falla no se corta la venta: al tocar Vendido se avisa.
+    useVenta.subscribe((s, antes) => {
+      for (const lugar of new Set([...Object.keys(s.ventas), ...Object.keys(antes.ventas)])) {
+        if (s.ventas[lugar] !== antes.ventas[lugar]) nucleo.guardarBorrador(lugar, s.ventas[lugar]).catch(() => {})
+      }
+    })
     // Si quedó una feria abierta (se bloqueó, se apagó), se vuelve directo a ella.
     if (ES_WEB) { if (get().conexion?.token) get().sincronizar(); return }
     const abierta = get().ferias.find((f) => f.estado === 'abierta')
@@ -33,16 +33,18 @@ export const useApp = create((set, get) => ({
   recargar: async () => {
     const { nucleo, sinc } = get()
     const [negocio, productos, ferias, pendientes, conexion] = await Promise.all([nucleo.negocio(), nucleo.productos(), nucleo.ferias(), nucleo.pendientes(), sinc.conexion()])
-    set({ negocio, productos, ferias, pendientes, conexion, ...(ES_WEB && { porMandar: await sinc.hayPendientes() }) })
+    const panel = await sinc.panel.leer(productos)
+    set({ negocio, productos, ferias, pendientes, conexion, panel, rol: panel.rol, porMandar: await sinc.hayPendientes() })
   },
   sincronizar: async ({ callado = false } = {}) => {
     if (get().sincronizando) return
     const mandadas = get().pendientes
     set({ sincronizando: true, avance: ES_WEB ? null : { parte: 0, texto: 'Conectando…', desde: Date.now() } })
     try {
-      if (ES_WEB) {
+      if (ES_WEB) { // Primero el permiso: de eso depende si puede mandar.
         const c = await get().sinc.conexion()
-        if (c?.token) set({ rol: (await llamar(c.url, 'yo', { token: c.token }).catch((e) => { if (e.estado !== 401) throw e }))?.rol ?? null })
+        if (c?.token) await get().sinc.traerPanel(c).catch((e) => { if (e.estado !== 401) throw e })
+        await get().recargar()
       }
       await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
       if (!callado && ES_WEB) toast.success('Datos al día')
@@ -80,6 +82,21 @@ export const useApp = create((set, get) => ({
     }
   },
 }))
+
+/** Ofertas, delivery y avisos. En la web sale al momento; en la tablet queda guardado hasta sincronizar. */
+export async function accionPanel(accion, cuerpo, aviso) {
+  const { sinc, recargar } = useApp.getState()
+  try {
+    if (ES_WEB) {
+      const c = await sinc.conexion()
+      await llamar(c.url, accion, { token: c.token, cuerpo })
+      await sinc.traerPanel(c)
+    } else await sinc.panel.encolar(accion, cuerpo)
+    await recargar()
+    if (aviso) toast.success(ES_WEB ? aviso : `${aviso}. Sale al sincronizar`)
+    return true
+  } catch (e) { toast.error(e.message); return false }
+}
 
 export const usePuedeCargar = () => useApp((s) => !ES_WEB || s.rol === 'admin')
 

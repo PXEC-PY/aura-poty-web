@@ -3,6 +3,16 @@
 // - Guaraníes enteros (INTEGER), sin decimales.
 // - El stock NO se guarda como número: es la suma de movimientos_stock.
 // - sincronizado = 0 marca lo que falta mandar al servidor.
+import { TABLAS } from './tablas.js'
+
+// Al tocar algo que ya estaba en el servidor se guarda cómo estaba antes. Así el servidor sabe qué dato cambió este
+// aparato y puede juntarlo con lo que cambió el otro, en vez de pisarlo.
+const recordar = ['negocios', 'productos', 'ferias', 'gastos'].map((t) => `CREATE TRIGGER IF NOT EXISTS ${t}_antes AFTER UPDATE ON ${t}
+  WHEN OLD.sincronizado = 1 AND NEW.sincronizado = 0 BEGIN
+    DELETE FROM antes WHERE tabla = '${t}' AND id = OLD.${t === 'negocios' ? 'negocio_id' : 'id'};
+    INSERT INTO antes (tabla, id, datos) VALUES ('${t}', OLD.${t === 'negocios' ? 'negocio_id' : 'id'}, json_object(${TABLAS[t].map((c) => `'${c}', OLD.${c}`).join(', ')}));
+  END`)
+
 export const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS negocios (
     negocio_id TEXT PRIMARY KEY,
@@ -120,6 +130,11 @@ export const ESQUEMA = [
     negocio_id TEXT NOT NULL REFERENCES negocios(negocio_id),
     datos TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS antes (tabla TEXT NOT NULL, id TEXT NOT NULL, datos TEXT NOT NULL, PRIMARY KEY (tabla, id))`,
+  // Acciones de administrador hechas sin internet, y lo último que se supo del servidor. Ver panel.js.
+  `CREATE TABLE IF NOT EXISTS cola (clave TEXT PRIMARY KEY, negocio_id TEXT NOT NULL, id TEXT NOT NULL, accion TEXT NOT NULL, datos TEXT NOT NULL, creado_en TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS guardado (clave TEXT PRIMARY KEY, negocio_id TEXT NOT NULL, datos TEXT NOT NULL)`,
+  ...recordar,
   `CREATE INDEX IF NOT EXISTS mov_producto ON movimientos_stock (producto_id)`,
   `CREATE INDEX IF NOT EXISTS items_venta ON venta_items (venta_id)`,
   `CREATE INDEX IF NOT EXISTS items_producto ON venta_items (producto_id)`,

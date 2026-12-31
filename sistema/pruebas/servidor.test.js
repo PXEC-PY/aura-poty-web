@@ -109,9 +109,14 @@ describe.skipIf(!url)('con servidor', () => {
     expect((await tablet.n.productos()).find((p) => p.id === id)).toMatchObject({ stock: 4, imagen: ruta })
     expect(tablet.caja.get(delColor).size).toBe(foto1.size)
     const a = new Date().toISOString(), m = { id: nuevoId(), producto_id: id, cantidad: 5, tipo: 'ajuste', motivo: null, venta_id: null, creado_en: a }
-    for (const lote of [{ negocios: [{ nombre: 'x' }] }, { ventas: [{}] }, { ferias: [{}] }, { movimientos_stock: [{ ...m, tipo: 'venta' }] }, { movimientos_stock: [{ ...m, venta_id: nuevoId() }] }]) {
-      await expect(llamar(url, 'enviar', { token: t, cuerpo: lote })).rejects.toThrow('solo se cargan productos')
+    // En una feria solo vende la tablet, y solo ella la empieza.
+    const [deFeria] = await db.db.consultar('SELECT * FROM ventas WHERE feria_id IS NOT NULL LIMIT 1')
+    const suelta = { id: nuevoId(), feria_id: deFeria.feria_id, total: 0, efectivo: 0, transferencia: 0, anulada_en: null, creado_en: a, actualizado_en: a }
+    for (const lote of [{ ventas: [suelta] }, { ventas: [{ ...deFeria, anulada_en: a }] }, { movimientos_stock: [{ ...m, tipo: 'anulacion', venta_id: deFeria.id }] }]) {
+      await expect(llamar(url, 'enviar', { token: t, cuerpo: lote })).rejects.toThrow('en la tablet')
     }
+    const nuevaFeria = { id: nuevoId(), nombre: 'x', fecha: '2026-12-31', estado: 'abierta', gastos_confirmados: 0, abierta_en: a, creado_en: a, actualizado_en: a }
+    await expect(llamar(url, 'enviar', { token: t, cuerpo: { ferias: [nuevaFeria] } })).rejects.toThrow('en la tablet')
     await db.n.guardarProducto({ ...(await db.n.productos()).find((p) => p.id === id), costo: 30000 })
     await db.n.cargarMercaderia(id, 2)
     await db.sinc.sincronizar()
@@ -188,6 +193,130 @@ describe.skipIf(!url)('con servidor', () => {
     await web.sinc.sincronizar()
     for (const a of [tablet, web]) expect((await a.n.productos()).find((x) => x.id === p.id).stock).toBe(p.stock + 3)
     expect((await web.n.ferias()).find((x) => x.id === f)).toMatchObject({ estado: 'cerrada', unidades: 2 })
+  })
+  describe('los dos lados con las mismas funciones', () => {
+    const panel = (a) => a.n.productos().then((p) => a.sinc.panel.leer(p))
+    const prod = async (a, id) => (await a.n.productos()).find((x) => x.id === id)
+    const editar = async (a, id, x) => a.n.guardarProducto({ ...await prod(a, id), ...x })
+    const espera = () => new Promise((ok) => setTimeout(ok, 5))
+    let id
+    it('datos distintos del mismo producto se juntan; el mismo dato avisa y se puede elegir', async () => {
+      await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      id = (await tablet.n.productos())[1].id
+      const antes = await prod(tablet, id)
+      await editar(tablet, id, { descripcion: 'De la tablet', stock_minimo: 9 })
+      await espera()
+      await editar(web, id, { costo: 12345, stock_minimo: 17 })
+      await web.sinc.sincronizar()
+      // Se corta después de que el servidor guardó: al reenviar no se repite el aviso.
+      const real = globalThis.fetch
+      globalThis.fetch = async (...a) => { const r = await real(...a); if (String(a[0]).includes('r=enviar')) throw new Error('corte'); return r }
+      await expect(tablet.sinc.sincronizar()).rejects.toThrow('No se perdió nada')
+      globalThis.fetch = real
+      await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      for (const a of [tablet, web]) expect(await prod(a, id)).toMatchObject({ descripcion: 'De la tablet', costo: 12345, stock_minimo: 17, precio: antes.precio })
+      for (const a of [tablet, web]) expect((await panel(a)).choques).toMatchObject([{ fila_id: id, campo: 'stock_minimo', quedo: '17', otro: '9', quedo_de: 'sistema' }])
+      expect((await tablet.db.consultar('SELECT * FROM antes'))).toHaveLength(0)
+      // La tablet lo marca sin internet y sale al sincronizar.
+      await tablet.sinc.panel.encolar('choque_visto', { id: (await panel(tablet)).choques[0].id })
+      expect((await panel(tablet)).choques).toHaveLength(0)
+      expect((await panel(web)).choques).toHaveLength(1)
+      await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      expect((await panel(web)).choques).toHaveLength(0)
+      // Uno solo cambia: no hay aviso.
+      await editar(tablet, id, { precio: antes.precio + 1000 })
+      await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      expect((await prod(web, id)).precio).toBe(antes.precio + 1000)
+      expect((await panel(tablet)).choques).toHaveLength(0)
+    })
+    it('si los dos corrigen el stock, avisa que hay que contar', async () => {
+      const { stock } = await prod(tablet, id)
+      await tablet.n.ajustarStock(id, stock + 3, 'conteo')
+      await tablet.n.ajustarStock(id, stock + 4, 'conteo')
+      await tablet.sinc.sincronizar()
+      expect((await panel(tablet)).choques).toHaveLength(0) // Dos correcciones propias no chocan.
+      await web.n.ajustarStock(id, stock + 4, 'conteo')
+      await web.sinc.sincronizar(); await tablet.sinc.sincronizar()
+      const { choques } = await panel(tablet)
+      expect(choques).toMatchObject([{ fila_id: id, campo: 'stock' }])
+      for (const a of [tablet, web]) expect((await prod(a, id)).stock).toBe(stock + 8)
+      await tablet.sinc.panel.encolar('choque_visto', { id: choques[0].id })
+      await tablet.sinc.sincronizar()
+    })
+    it('la web vende, y una venta borrada en los dos lados devuelve el stock una sola vez', async () => {
+      await web.sinc.sincronizar()
+      const p = await prod(web, id)
+      const v = await web.n.registrarVenta({ id: nuevoId(), items: [{ productoId: id, cantidad: 2, precio: p.precio }], efectivo: 0, transferencia: 2 * p.precio })
+      await web.sinc.sincronizar(); await tablet.sinc.sincronizar()
+      expect((await prod(tablet, id)).stock).toBe(p.stock - 2)
+      await web.n.anularVenta(v); await espera(); await tablet.n.anularVenta(v)
+      await web.sinc.sincronizar(); await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      for (const a of [tablet, web]) expect((await prod(a, id)).stock).toBe(p.stock)
+    })
+    it('la web prepara la feria y corrige gastos; la tablet la empieza y la termina', async () => {
+      const f = await web.n.guardarFeria({ nombre: 'Desde la notebook', fecha: '2026-12-31', estimados: { stand: 50000 } })
+      await web.n.guardarCasa({ lugar: 'Depósito', lat: -25.3, lng: -57.5 })
+      await web.sinc.sincronizar(); await tablet.sinc.sincronizar()
+      expect((await tablet.n.negocio()).casa_lugar).toBe('Depósito')
+      await tablet.n.empezarFeria(f)
+      await espera()
+      await web.n.guardarFeria({ id: f, nombre: 'Nombre nuevo', fecha: '2026-12-31', estimados: { stand: 50000 } })
+      await web.sinc.sincronizar(); await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      for (const a of [tablet, web]) expect((await a.n.ferias()).find((x) => x.id === f)).toMatchObject({ nombre: 'Nombre nuevo', estado: 'abierta' })
+      await tablet.n.terminarFeria(f)
+      await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+      await web.n.guardarGastosReales(f, { combustible: 1, comida: 2, stand: 60000, otros: 0 }, 7)
+      await web.sinc.sincronizar(); await tablet.sinc.sincronizar()
+      expect((await tablet.n.ferias()).find((x) => x.id === f)).toMatchObject({ totalGastos: 60003, personas: 7, estado: 'cerrada' })
+      expect((await panel(tablet)).choques).toHaveLength(0)
+    })
+    it('ofertas y delivery sin internet: salen al sincronizar y no pisan lo que cambió otro', async () => {
+      const t = await token(web), cola = (...x) => tablet.sinc.panel.encolar(...x)
+      const [, , p2, p3] = await tablet.n.productos(), p = await prod(tablet, id)
+      const enWeb = async () => (await llamar(url, 'ofertas', { token: t })).ofertas.map((o) => [o.producto_id, o.precio])
+      await cola('oferta_guardar', { producto_id: id, precio: p.precio - 1000, dias: 3 })
+      await cola('oferta_guardar', { producto_id: p2.id, precio: p2.precio - 1000, dias: 3 })
+      expect((await panel(tablet)).ofertas.filter((o) => o.pendiente)).toHaveLength(2)
+      expect(await tablet.sinc.hayPendientes()).toBe(true)
+      expect(await enWeb()).toEqual([])
+      await cola('oferta_sacar', { producto_id: p2.id }) // Se arrepintió antes de sincronizar.
+      const real = globalThis.fetch
+      globalThis.fetch = async (...a) => { const r = await real(...a); if (String(a[0]).includes('r=oferta_guardar')) throw new Error('corte'); return r }
+      await expect(tablet.sinc.sincronizar()).rejects.toThrow('No se perdió nada')
+      globalThis.fetch = real
+      await tablet.sinc.sincronizar()
+      expect(await enWeb()).toEqual([[id, p.precio - 1000]])
+      expect(await tablet.sinc.hayPendientes()).toBe(false)
+      const o = (await panel(tablet)).ofertas[0]
+      expect(o.pendiente).toBeUndefined()
+      expect(new Date(o.termina_en) - Date.now()).toBeGreaterThan(2.9 * 86400000)
+      expect((await panel(tablet)).choques).toHaveLength(0)
+      // Los dos la cambian: queda la última y avisa.
+      await llamar(url, 'oferta_guardar', { token: t, cuerpo: { producto_id: id, precio: p.precio - 2000, dias: 3 } })
+      await new Promise((ok) => setTimeout(ok, 1100))
+      await cola('oferta_guardar', { producto_id: id, precio: p.precio - 3000, dias: 3 })
+      await cola('oferta_guardar', { producto_id: p3.id, precio: p3.precio, dias: 3 }) // Rechazada: no frena al resto.
+      await cola('envio_guardar', { activo: false, desde: 90000, cosmeticos: 2, ciudades: 'Luque' })
+      await tablet.sinc.sincronizar()
+      expect(await enWeb()).toEqual([[id, p.precio - 3000]])
+      const d = await panel(tablet)
+      expect(d.envio).toMatchObject({ desde: 90000, cosmeticos: 2 })
+      expect(d.choques).toMatchObject([{ tabla: 'ofertas', quedo: String(p.precio - 3000), otro: String(p.precio - 2000), quedo_de: 'tablet' }])
+      expect(d.rechazos).toHaveLength(1)
+      expect(d.rechazos[0].texto).toContain('menor')
+      // Sacar en la tablet una que mientras tanto cambiaron: no se saca.
+      await llamar(url, 'oferta_guardar', { token: t, cuerpo: { producto_id: id, precio: p.precio - 4000, dias: 3 } })
+      await cola('oferta_sacar', { producto_id: id })
+      await tablet.sinc.sincronizar()
+      expect(await enWeb()).toEqual([[id, p.precio - 4000]])
+      await cola('oferta_sacar', { producto_id: id })
+      await tablet.sinc.sincronizar()
+      expect(await enWeb()).toEqual([])
+      for (const r of (await panel(tablet)).rechazos) await tablet.sinc.panel.entendido(r.id)
+      expect((await panel(tablet)).rechazos).toHaveLength(0)
+      for (const c of (await panel(tablet)).choques) await cola('choque_visto', { id: c.id })
+      await tablet.sinc.sincronizar()
+    })
   })
   it('rechaza lotes malos enteros', async () => {
     const t = await token(tablet), a = new Date().toISOString(), [p] = await tablet.n.productos()

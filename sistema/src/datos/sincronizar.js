@@ -2,15 +2,10 @@
 // - Cada fila lleva su id: mandar dos veces lo mismo no duplica nada.
 // - Del stock viajan solo los movimientos (+/-), nunca el número final.
 // - Lo que falta mandar nunca se pisa con lo que llega.
-export const TABLAS = {
-  negocios: ['nombre', 'casa_lugar', 'casa_lat', 'casa_lng', 'creado_en', 'actualizado_en'],
-  productos: ['id', 'nombre', 'marca', 'descripcion', 'precio', 'costo', 'categoria', 'genero', 'emoji', 'imagen', 'colores', 'activo', 'stock_minimo', 'creado_en', 'actualizado_en'],
-  ferias: ['id', 'nombre', 'sale_de', 'lugar', 'lat', 'lng', 'fecha', 'hora', 'estado', 'personas', 'gastos_confirmados', 'abierta_en', 'cerrada_en', 'creado_en', 'actualizado_en'],
-  gastos: ['id', 'feria_id', 'tipo', 'estimado', 'gastado', 'creado_en', 'actualizado_en'],
-  ventas: ['id', 'feria_id', 'total', 'efectivo', 'transferencia', 'anulada_en', 'creado_en', 'actualizado_en'],
-  venta_items: ['id', 'venta_id', 'producto_id', 'nombre', 'cantidad', 'precio', 'costo', 'creado_en'],
-  movimientos_stock: ['id', 'producto_id', 'cantidad', 'tipo', 'motivo', 'venta_id', 'creado_en'],
-}
+// - Lo que se cambia va con cómo estaba antes: el servidor junta los dos lados y, si es el mismo dato, avisa.
+import { crearPanel } from './panel.js'
+import { TABLAS } from './tablas.js'
+export { TABLAS }
 const NOMBRES = Object.keys(TABLAS)
 const claveDe = (tabla) => (tabla === 'negocios' ? 'negocio_id' : 'id')
 const FILAS_POR_LOTE = 400
@@ -54,16 +49,18 @@ export function direccionApi(texto) {
 
 export function crearSincronizador(db, negocioId, fotos) {
   const N = negocioId
+  const panel = crearPanel(db, N)
   const leerConexion = async () => (await db.consultar('SELECT * FROM conexion WHERE negocio_id = ?', [N]))[0] || null
 
   async function hayPendientes() {
     for (const tabla of NOMBRES) if ((await sucias(tabla)).length) return true
-    return false
+    return panel.hayCola()
   }
 
   // El negocio recién creado (sin tocar) no se manda: pisaría el del servidor.
   const sucias = (tabla) => db.consultar(`SELECT * FROM ${tabla} WHERE negocio_id = ? AND sincronizado = 0
     ${tabla === 'negocios' ? 'AND actualizado_en <> creado_en' : ''} ORDER BY rowid`, [N])
+  const antesDe = async (tabla) => new Map((await db.consultar('SELECT id, datos FROM antes WHERE tabla = ?', [tabla])).map((x) => [x.id, JSON.parse(x.datos)]))
 
   async function conectar({ url, usuario, clave, aparato, tipo, codigo, nueva, reemplazar = false }) {
     const s = await llamar(url, 'entrar', { cuerpo: { usuario, clave, aparato, tipo, codigo, nueva, reemplazar } })
@@ -73,6 +70,9 @@ export function crearSincronizador(db, negocioId, fotos) {
         if (tipo === 'consulta') await vaciar(t)
         // Servidor nuevo: hay que mandarle todo desde el principio.
         else for (const tabla of NOMBRES) await t.ejecutar(`UPDATE ${tabla} SET sincronizado = 0 WHERE negocio_id = ?`, [N])
+        await t.ejecutar('DELETE FROM antes')
+        await t.ejecutar('DELETE FROM cola')
+        await t.ejecutar('DELETE FROM guardado')
         await t.ejecutar('DELETE FROM conexion WHERE negocio_id = ?', [N])
       }
       await t.ejecutar(`INSERT INTO conexion (negocio_id, url, servidor_id, token, usuario) VALUES (?, ?, ?, ?, ?)
@@ -82,6 +82,7 @@ export function crearSincronizador(db, negocioId, fotos) {
 
   async function vaciar(t) {
     for (const tabla of [...NOMBRES].reverse()) if (tabla !== 'negocios') await t.ejecutar(`DELETE FROM ${tabla} WHERE negocio_id = ?`, [N])
+    for (const tabla of ['antes', 'cola', 'guardado', 'borradores']) await t.ejecutar(`DELETE FROM ${tabla}`)
   }
 
   const olvidarToken = () => db.transaccion((t) => t.ejecutar('UPDATE conexion SET token = NULL WHERE negocio_id = ?', [N]))
@@ -118,18 +119,31 @@ export function crearSincronizador(db, negocioId, fotos) {
     return r
   }
 
+  const soloDe = (tabla, f) => Object.fromEntries(TABLAS[tabla].map((k) => [k, f[k]]))
+
   async function mandar(c, avanzar) {
     const todos = await lotes()
+    const antes = {}
+    for (const t of ['negocios', 'productos', 'ferias', 'gastos']) antes[t] = await antesDe(t)
+    // Con cada corrección de stock van las que este aparato ya conocía: si el servidor tiene otra, avisa que hay que contar de nuevo.
+    const conocidos = async (f) => (f.tipo === 'ajuste' ? { conocidos: (await db.consultar(`SELECT id FROM movimientos_stock WHERE producto_id = ? AND tipo = 'ajuste' ORDER BY rowid DESC LIMIT 500`, [f.producto_id])).map((x) => x.id) } : {})
     for (const [i, lote] of todos.entries()) {
       avanzar(i / todos.length)
-      const cuerpo = Object.fromEntries(Object.entries(lote).map(([tabla, filas]) => [tabla, filas.map((f) => Object.fromEntries(TABLAS[tabla].map((k) => [k, f[k]])))]))
-      await llamar(c.url, 'enviar', { token: c.token, cuerpo })
+      const cuerpo = {}
+      for (const [tabla, filas] of Object.entries(lote)) {
+        cuerpo[tabla] = []
+        for (const f of filas) cuerpo[tabla].push({ ...soloDe(tabla, f), ...(tabla === 'movimientos_stock' && await conocidos(f)), ...(antes[tabla]?.has(f[claveDe(tabla)]) && { antes: antes[tabla].get(f[claveDe(tabla)]) }) })
+      }
+      await llamar(c.url, 'enviar', { token: c.token, cuerpo, params: { desde: c.posicion } })
       await db.transaccion(async (t) => {
         for (const [tabla, filas] of Object.entries(lote)) for (const f of filas) {
           // Si se tocó mientras viajaba, sigue pendiente.
+          if (antes[tabla]) await t.ejecutar(`DELETE FROM antes WHERE tabla = ? AND id IN (SELECT ${claveDe(tabla)} FROM ${tabla} WHERE ${claveDe(tabla)} = ? AND actualizado_en = ?)`, [tabla, f[claveDe(tabla)], f.actualizado_en])
           const conFecha = f.actualizado_en !== undefined
           await t.ejecutar(`UPDATE ${tabla} SET sincronizado = 1 WHERE ${claveDe(tabla)} = ?${conFecha ? ' AND actualizado_en = ?' : ''}`,
             [f[claveDe(tabla)], ...(conFecha ? [f.actualizado_en] : [])])
+          // Se tocó mientras viajaba: ahora el servidor ya tiene lo que se mandó.
+          if (antes[tabla]) await t.ejecutar(`INSERT OR REPLACE INTO antes (tabla, id, datos) SELECT ?, ${claveDe(tabla)}, ? FROM ${tabla} WHERE ${claveDe(tabla)} = ? AND sincronizado = 0`, [tabla, JSON.stringify(soloDe(tabla, f)), f[claveDe(tabla)]])
         }
       })
     }
@@ -198,6 +212,14 @@ export function crearSincronizador(db, negocioId, fotos) {
     await Promise.all(Array.from({ length: 5 }, una))
   }
 
+  /** Permiso, ofertas, delivery y avisos: solo los ve un administrador. */
+  async function traerPanel(c) {
+    c ??= await leerConexion()
+    const { rol } = await llamar(c.url, 'yo', { token: c.token })
+    await panel.guardar({ rol, ...(rol === 'admin' ? await llamar(c.url, 'ofertas', { token: c.token }) : { ofertas: null, choques: [] }) })
+  }
+  const nombreDe = async (id) => (await db.consultar('SELECT nombre FROM productos WHERE id = ?', [id]))[0]?.nombre || 'un producto'
+
   async function sincronizar({ soloTraer = false, alTraer, alAvanzar = () => {} } = {}) {
     const c = await leerConexion()
     if (!c?.token) throw new ErrorServidor('Hay que entrar con usuario y contraseña.', { estado: 401 })
@@ -207,9 +229,11 @@ export function crearSincronizador(db, negocioId, fotos) {
       if (!soloTraer) {
         await mandar(c, tramo(0.02, 0.45, 'Mandando ventas y ferias…'))
         await mandarFotos(c, tramo(0.45, 0.65, 'Mandando fotos…'))
+        await panel.mandar((accion, cuerpo) => llamar(c.url, accion, { token: c.token, cuerpo }), nombreDe)
       }
       const deFotos = tramo(0.65, 0.75, 'Trayendo lo nuevo…')
       await traer(c)
+      await traerPanel(c)
       await alTraer?.() // Los datos ya se pueden mostrar. Las fotos van apareciendo.
       deFotos(1)
       await traerFotos(c, tramo(0.75, 1, 'Trayendo fotos…'))
@@ -220,5 +244,5 @@ export function crearSincronizador(db, negocioId, fotos) {
     }
   }
 
-  return { conexion: leerConexion, conectar, salir, sincronizar, hayPendientes }
+  return { conexion: leerConexion, conectar, salir, sincronizar, hayPendientes, panel, traerPanel }
 }
