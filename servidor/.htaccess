@@ -24,7 +24,7 @@ AddType image/webp .webp
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set X-Frame-Options "DENY"
   Header set X-Robots-Tag "noindex"
-  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
   Header set Cross-Origin-Opener-Policy "same-origin"
   Header set Cross-Origin-Resource-Policy "same-origin"
   Header set Strict-Transport-Security "max-age=31536000"

@@ -88,4 +88,10 @@ return [
     // Lo que la dueña ajusta para la web: 'envio' (delivery gratis) y 'ofertas_no' (sugerencias rechazadas).
     "CREATE TABLE IF NOT EXISTS ajustes_web (
         $neg, clave VARCHAR(40) NOT NULL, valor TEXT NOT NULL, PRIMARY KEY (negocio_id, clave) $fin",
+
+    // El mismo dato cambiado en la tablet y en el sistema antes de sincronizar: quedó uno, el otro se guarda acá para poder elegirlo.
+    "CREATE TABLE IF NOT EXISTS choques (
+        id $id NOT NULL, $neg, huella CHAR(64) CHARACTER SET ascii NOT NULL, tabla VARCHAR(20) NOT NULL, fila_id VARCHAR(36) NOT NULL, nombre VARCHAR(200) NOT NULL,
+        campo VARCHAR(40) NOT NULL, quedo TEXT NULL, otro TEXT NULL, quedo_de VARCHAR(10) NOT NULL, visto TINYINT NOT NULL DEFAULT 0, creado_en DATETIME NOT NULL,
+        PRIMARY KEY (negocio_id, id), UNIQUE (negocio_id, huella) $fin",
 ];

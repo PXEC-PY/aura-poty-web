@@ -25,7 +25,9 @@ Después abrir http://localhost:5180. Para probar rápido: Ajustes > Cargar dato
 - `src/datos/sqlite.js`: conexión en el navegador. En la tablet la reemplaza `tableta.js` + `TabletaPlugin.java`, con el SQLite de Android y las fotos como archivos.
 - `src/datos/disco.js` y `fotos.js`: dónde se guarda y fotos WebP de hasta 1000 px.
 - `src/datos/sincronizar.js`: envío y recepción con el servidor.
-- `src/modo.js`: la web para teléfono y notebook es el mismo código, solo de consulta.
+- `src/modo.js`: la web para teléfono y notebook es el mismo código. Un administrador hace lo mismo que en la tablet, menos vender en una feria, empezarla o terminarla. Quien solo consulta, mira.
+- `src/datos/panel.js`: ofertas, delivery y avisos. En la tablet cada acción queda en cola y sale al sincronizar.
+- Si el mismo producto, feria o gasto se cambia en los dos lados, el servidor junta dato por dato (`mezclar` en `servidor/api/privado/tablas.php`). Si es el mismo dato, queda el último y Inicio muestra el otro para elegirlo.
 - `src/pantallas` y `src/piezas`: la parte visual.
 
 El stock nunca se guarda como número: es la suma de `movimientos_stock`.

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { TIPOS_GASTO } from '../datos/nucleo.js'
 import { useApp } from '../estado.js'
 import { diaLocal, gs, NOMBRE_GASTO } from '../formato.js'
+import { ES_WEB } from '../modo.js'
 import { Campo, Monto } from '../piezas/basicas.jsx'
 import BuscarLugar from '../piezas/BuscarLugar.jsx'
 import Distancia, { useCamino } from '../piezas/Distancia.jsx'
@@ -85,9 +86,11 @@ export default function PrepararFeria({ id }) {
             <Campo etiqueta="Día"><input type="date" className="campo" value={d.fecha} onChange={poner('fecha')} /></Campo>
             <Campo etiqueta="Hora"><input type="time" className="campo" value={d.hora || ''} onChange={poner('hora')} /></Campo>
           </section>
-          <button type="button" className="boton-oro min-h-14 text-lg" disabled={ocupado || !!abierta} onClick={() => guardar(true)}>Empezar la feria</button>
-          {abierta && <p className="text-sm">Primero terminá {abierta.nombre}, que sigue abierta.</p>}
-          <button type="button" className="boton-claro" disabled={ocupado} onClick={() => guardar(false)}>Guardar para después</button>
+          {ES_WEB
+            ? <><button type="button" className="boton-oro min-h-14 text-lg" disabled={ocupado} onClick={() => guardar(false)}>Guardar feria</button><p className="text-sm">La feria se empieza en la tablet. Antes de salir, tocá Sincronizar en la tablet para que aparezca.</p></>
+            : <button type="button" className="boton-oro min-h-14 text-lg" disabled={ocupado || !!abierta} onClick={() => guardar(true)}>Empezar la feria</button>}
+          {!ES_WEB && abierta && <p className="text-sm">Primero terminá {abierta.nombre}, que sigue abierta.</p>}
+          {!ES_WEB && <button type="button" className="boton-claro" disabled={ocupado} onClick={() => guardar(false)}>Guardar para después</button>}
         </div>
       </div>
     </div>

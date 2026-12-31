@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { borrarTodo } from '../datos/disco.js'
 import { cargarPrueba } from '../datos/prueba.js'
-import { useApp } from '../estado.js'
+import { useApp, usePuedeCargar } from '../estado.js'
 import { fechaHora } from '../formato.js'
 import { VersionNueva } from '../App.jsx'
 import { ES_WEB, VERSION } from '../modo.js'
@@ -17,6 +17,7 @@ import Mapa, { pedirUbicacion } from '../piezas/Mapa.jsx'
 export default function Ajustes() {
   const { db, sinc, conexion, negocio, productos, hacer } = useApp()
   const [casa, setCasa] = useState({ lugar: negocio.casa_lugar || 'Casa', lat: negocio.casa_lat, lng: negocio.casa_lng })
+  const puede = usePuedeCargar()
   const zona = useRef(null)
   const [cargando, setCargando] = useState(false)
   const [paso, setPaso] = useState(0)
@@ -29,7 +30,7 @@ export default function Ajustes() {
     <div className="max-w-2xl grid gap-5">
       <h1 className="titulo">Ajustes</h1>
       <Servidor />
-      {!ES_WEB && <><section className="tarjeta p-5 grid gap-4">
+      {puede && <section className="tarjeta p-5 grid gap-4">
         <h2 className="font-semibold text-lg">Desde dónde salís</h2>
         <Campo etiqueta="Nombre del lugar"><input className="campo" value={casa.lugar} onChange={(e) => setCasa({ ...casa, lugar: e.target.value })} /></Campo>
         <BuscarLugar zona={zona} para="salida" alElegir={({ lat, lng }) => setCasa((c) => ({ ...c, lat, lng }))} />
@@ -38,8 +39,8 @@ export default function Ajustes() {
           <button type="button" className="boton-claro" onClick={aca}>Estoy acá</button>
           <button type="button" className="boton-oro" onClick={() => hacer((n) => n.guardarCasa(casa), 'Lugar guardado')}>Guardar</button>
         </div>
-      </section>
-      <section className="tarjeta p-5">
+      </section>}
+      {!ES_WEB && <><section className="tarjeta p-5">
         <h2 className="font-semibold text-lg mb-1">Pruebas</h2>
         <p className="mb-4">Los datos de prueba son inventados: 14 productos y 2 ferias terminadas. Al borrar todo, el sistema queda vacío.</p>
         <div className="flex flex-wrap gap-3">
@@ -95,7 +96,7 @@ function Servidor() {
       {ventana === 'clave' && <CambiarClave conexion={conexion} alCerrar={() => setVentana(null)} />}
       {ventana === 'doble' && yo && <DobleClave conexion={conexion} activo={yo.doble} alCerrar={() => { setVentana(null); setVez((n) => n + 1) }} />}
     </section>
-    {ES_WEB && yo?.rol === 'admin' && <Usuarios key={vez} conexion={conexion} />}
+    {yo?.rol === 'admin' && <Usuarios key={vez} conexion={conexion} />}
   </>)
 }
 

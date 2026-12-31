@@ -51,12 +51,12 @@ function sesion(?string $tipo = null): array
     return $s;
 }
 
-/** El aparato que vende manda todo. Un administrador desde la web, solo productos, stock y fotos. */
+/** El aparato que vende manda todo. Un administrador desde la web, todo menos lo que pasa en una feria. */
 function sesion_que_carga(): array
 {
     $s = sesion();
-    if ($s['tipo'] === 'consulta' && $s['rol'] === 'admin') return $s + ['solo_productos' => true];
-    return sesion('vende') + ['solo_productos' => false];
+    if ($s['tipo'] === 'consulta' && $s['rol'] === 'admin') return $s + ['desde_web' => true];
+    return sesion('vende') + ['desde_web' => false];
 }
 
 function anotar(string $negocio, string $usuario, string $que): void
@@ -198,10 +198,12 @@ try {
         'POST oferta_sacar' => oferta_sacar(),
         'POST oferta_no' => oferta_no(),
         'POST envio_guardar' => envio_guardar(),
+        'POST choque_visto' => choque_visto(),
         'POST enviar' => (function () {
             $s = sesion_que_carga();
             $lote = cuerpo();
-            transaccion(fn () => guardar_lote($s['negocio_id'], $lote, $s['solo_productos'], fn (string $que) => anotar($s['negocio_id'], $s['usuario'], $que)));
+            transaccion(fn () => guardar_lote($s['negocio_id'], $lote, $s['desde_web'], fn (string $que) => anotar($s['negocio_id'], $s['usuario'], $que),
+                isset($_GET['desde']) ? max(0, (int) $_GET['desde']) : null));
             return ['bien' => true];
         })(),
         'GET novedades' => novedades(sesion()['negocio_id'], max(0, (int) ($_GET['desde'] ?? 0))),

@@ -99,6 +99,11 @@ try {
   await W(1000); cap('feria')
   await B('Terminar feria').click(); await B('Sí, terminar').click(); await B('Terminar la feria').click(); await B('Guardar gastos').click()
   await p.getByText('Al llegar a tu casa').waitFor(); await W(500); cap('aviso'); await B(/^Entendido/).click()
+  // Sin internet: una oferta y un precio nuevo. Mientras tanto, en el sistema web cambian el costo del mismo producto.
+  await ir('Ofertas'); await B('Crear una oferta').click(); await p.getByLabel('Producto').selectOption(productos[8].id); await p.getByLabel('Precio de oferta (Gs.)').fill('70000'); await B('Poner en oferta').click()
+  await p.getByText('Sale al sincronizar', { exact: true }).first().waitFor(); await W(2500); cap('ofertas'); console.log('ok oferta guardada sin internet')
+  await ir('Productos'); await B('Editar Producto 9').click(); await p.getByLabel('Precio (Gs.)').fill('95000'); await p.getByRole('dialog').getByRole('button', { name: /Guardar/ }).last().click(); await p.getByRole('dialog').waitFor({ state: 'detached' })
+  await pedir('enviar', JSON.stringify({ productos: [{ ...productos[8], costo: 55555, actualizado_en: new Date().toISOString() }] }), token)
   await ir('Inicio'); await p.getByText('solo en esta tablet').waitFor()
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('No se pudo terminar').waitFor(); await B('Más tarde').click(); console.log('ok sin internet avisa y no pierde nada')
 
@@ -110,6 +115,9 @@ try {
   igual('avisos de pendientes', await p.getByText('solo en esta tablet').count(), 0)
   igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `8 1 ${total}`)
   igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 83)
+  igual('oferta en el servidor', sql('SELECT COUNT(*), SUM(precio), SUM(termina_en IS NOT NULL) FROM ofertas'), '1 70000 1')
+  igual('precio de la tablet y costo de la web, los dos', sql(`SELECT precio, costo FROM productos WHERE id = '${productos[8].id}'`), '95000 55555')
+  igual('avisos de choque', sql('SELECT COUNT(*) FROM choques'), 0)
   igual('feria en el servidor', sql('SELECT estado, COUNT(*) FROM ferias GROUP BY estado'), 'cerrada 1')
   // Aviso de versión nueva.
   writeFileSync('/tmp/servidor/api/privado/app.txt', '9.9\n')
