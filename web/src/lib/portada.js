@@ -21,28 +21,29 @@ export function zonaDe(p) {
   return ZONAS_POR_NOMBRE.find(([, r]) => r.test(nombre))?.[0] ?? null
 }
 
-// Fotos recortadas a mano, sin fondo: producto, comienzo del nombre de su foto, archivo y color de la luz.
+// El orden es el de la portada, con colores variados.
+// Fotos recortadas a mano, sin fondo: producto, comienzo del nombre de su foto y archivo.
 // Si le cambian la foto al producto, el recorte deja de usarse y se muestra la foto nueva.
 const RECORTES = [
-  ['7d9fac1d', '2619f9db', 'crema-disaar', '#ff7d92'],
-  ['70fb0fc9', 'a697b875', 'blush', '#ff8f7a'],
-  ['5303f0e7', '94c1096e', 'primer-facial', '#ff9dbb'],
-  ['146d9e0b', 'b6f2fa36', 'gloss-rhode', '#ff4d6d'],
-  ['1a094920', 'dc18b3ae', 'protector-solar', '#ffab4a'],
-  ['1631f498', '1b3a6d00', 'paleta-rubor', '#ffab8a'],
-  ['eabee244', 'b7126d4f', 'balsamos', '#f0468c'],
-  ['d493e41a', '3d82d6b2', 'primer-barra', '#ff9dbb'],
-  ['9770868a', '6b561803', 'paleta-sombras', '#d62f8c'],
-  ['4c4769d3', '13f226e2', 'polvo-compacto', '#ffb08a'],
-  ['9e4a6700', 'e4f5af55', 'gloss-dhermosa', '#ff7d7d'],
-  ['c11a3703', '57f3e406', 'crema-ponds', '#ff86ad'],
-  ['6114a648', 'd803f68f', 'yara-rosa', '#e8307f'],
-  ['7947a153', '71ef9cfd', 'yara-amarillo', '#ffab2e'],
+  ['1a094920', 'dc18b3ae', 'protector-solar'],
+  ['eabee244', 'b7126d4f', 'balsamos'],
+  ['1631f498', '1b3a6d00', 'paleta-rubor'],
+  ['70fb0fc9', 'a697b875', 'blush'],
+  ['7d9fac1d', '2619f9db', 'crema-disaar'],
+  ['4c4769d3', '13f226e2', 'polvo-compacto'],
+  ['5303f0e7', '94c1096e', 'primer-facial'],
+  ['9770868a', '6b561803', 'paleta-sombras'],
+  ['146d9e0b', 'b6f2fa36', 'gloss-rhode'],
+  ['d493e41a', '3d82d6b2', 'primer-barra'],
+  ['9e4a6700', 'e4f5af55', 'gloss-dhermosa'],
+  ['c11a3703', '57f3e406', 'crema-ponds'],
+  ['6114a648', 'd803f68f', 'yara-rosa'],
+  ['7947a153', '71ef9cfd', 'yara-amarillo'],
 ]
 
 export function recorteDe(p) {
   const r = p && RECORTES.find(([id, foto]) => p.id.startsWith(id) && p.image_url?.includes(foto))
-  return r ? { src: `/recortes/${r[2]}.webp`, luz: r[3] } : null
+  return r ? { src: `/recortes/${r[2]}.webp` } : null
 }
 
 /** Hasta `cuantas` imágenes de productos en stock, primero las recortadas. */

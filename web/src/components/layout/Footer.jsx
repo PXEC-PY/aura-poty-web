@@ -44,7 +44,7 @@ export default function Footer() {
                 { to: '/carrito', label: 'Carrito' },
               ].map(link => (
                 <Link key={link.to} to={link.to}
-                  className="text-white/65 hover:text-rosa text-sm transition-colors">
+                  className="text-white/65 hover:text-arena text-sm transition-colors">
                   {link.label}
                 </Link>
               ))}
@@ -54,7 +54,7 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Categorías</h4>
             <div className="flex flex-col gap-2">
-              {CATEGORIES.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white/65 hover:text-rosa text-sm transition-colors">{c}</Link>)}
+              {CATEGORIES.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white/65 hover:text-arena text-sm transition-colors">{c}</Link>)}
             </div>
           </div>
 

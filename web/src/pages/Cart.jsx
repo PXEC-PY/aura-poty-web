@@ -37,7 +37,7 @@ export default function Cart() {
           <h2 className="font-display text-3xl text-white mb-2">Tu carrito está vacío</h2>
           {changed && <p role="status" className="text-nude/70 mb-2">Lo que tenías guardado ya no está disponible.</p>}
           <p className="text-nude/50 mb-8">Agregá productos del catálogo o creá un combo.</p>
-          <Link to="/catalogo" className="btn-rosa">Ver Catálogo</Link>
+          <Link to="/catalogo" className="btn-arena">Ver Catálogo</Link>
         </div>
       </div>
     )
@@ -61,7 +61,7 @@ export default function Cart() {
 
           {/* Items */}
           <div className="lg:col-span-2 space-y-3">
-            {changed && <p role="status" className="border border-rosa/40 bg-rosa/10 text-nude rounded-xl p-3 text-sm">Actualizamos tu carrito, porque cambió el precio o el stock de algún producto.</p>}
+            {changed && <p role="status" className="border border-arena/40 bg-arena/10 text-nude rounded-xl p-3 text-sm">Actualizamos tu carrito, porque cambió el precio o el stock de algún producto.</p>}
             {items.map(item => {
               const key = getKey(item)
               return (
@@ -88,7 +88,7 @@ export default function Cart() {
                         <span className="text-nude/50 text-xs">{item.color_name}</span>
                       </div>
                     )}
-                    <p className="text-rosa font-semibold text-sm mt-1">
+                    <p className="text-arena font-semibold text-sm mt-1">
                       Gs. {item.price?.toLocaleString('es-PY')}
                     </p>
                   </div>
@@ -97,7 +97,7 @@ export default function Cart() {
                     <button
                       onClick={() => updateQuantity(key, item.quantity - 1)}
                       aria-label="Quitar uno"
-                      className="w-7 h-7 rounded-full bg-dark-600 border border-dark-500 flex items-center justify-center hover:border-rosa/50 text-nude/70 hover:text-white transition-all"
+                      className="w-7 h-7 rounded-full bg-dark-600 border border-dark-500 flex items-center justify-center hover:border-arena/50 text-nude/70 hover:text-white transition-all"
                     >
                       <Minus size={12} />
                     </button>
@@ -105,7 +105,7 @@ export default function Cart() {
                     <button
                       onClick={() => updateQuantity(key, item.quantity + 1) === false && toast.error('No queda más stock de este producto')}
                       aria-label="Agregar uno"
-                      className="w-7 h-7 rounded-full bg-dark-600 border border-dark-500 flex items-center justify-center hover:border-rosa/50 text-nude/70 hover:text-white transition-all"
+                      className="w-7 h-7 rounded-full bg-dark-600 border border-dark-500 flex items-center justify-center hover:border-arena/50 text-nude/70 hover:text-white transition-all"
                     >
                       <Plus size={12} />
                     </button>
@@ -176,7 +176,7 @@ export default function Cart() {
               <div className="border-t border-dark-500 pt-4 mb-6">
                 <div className="flex justify-between items-center">
                   <span className="text-nude/60">Total</span>
-                  <span className="text-rosa font-bold text-xl">
+                  <span className="text-arena font-bold text-xl">
                     Gs. {total.toLocaleString('es-PY')}
                   </span>
                 </div>
@@ -187,7 +187,7 @@ export default function Cart() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setTimeout(clearCart, 500)}
-                className="btn-rosa w-full flex items-center justify-center gap-2 text-sm"
+                className="btn-arena w-full flex items-center justify-center gap-2 text-sm"
               >
                 <MessageCircle size={18} />
                 Pedir por WhatsApp

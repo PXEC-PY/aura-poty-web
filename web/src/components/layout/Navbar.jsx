@@ -40,7 +40,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-16 md:h-20">
 
             <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center overflow-hidden group-hover:border-rosa transition-colors">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center overflow-hidden group-hover:border-arena transition-colors">
                 <img src="/logo.jpeg" alt="Aura Poty" className="w-full h-full object-cover" />
               </div>
               <div className="hidden sm:block">
@@ -53,16 +53,16 @@ export default function Navbar() {
               {links.map(link => (
                 <Link key={link.to} to={link.to}
                   className={`text-sm font-medium tracking-wide transition-colors duration-200 ${
-                    (link.to === '/' ? location.pathname === '/' : location.pathname.startsWith(link.to)) ? 'text-rosa' : 'text-white/70 hover:text-white'
+                    (link.to === '/' ? location.pathname === '/' : location.pathname.startsWith(link.to)) ? 'text-arena' : 'text-white/70 hover:text-white'
                   }`}>
                   {link.to === '/combo' ? (
                     <span className="inline-flex items-center gap-1">
-                      <Sparkles size={14} className="text-rosa" />
+                      <Sparkles size={14} className="text-arena" />
                       {link.label}
                     </span>
                   ) : link.to === '/ofertas' ? (
                     <span className="inline-flex items-center gap-1">
-                      <Zap size={13} className="text-orange-400 fill-current" />
+                      <Zap size={13} className="text-arena fill-current" />
                       {link.label}
                     </span>
                   ) : link.label}
@@ -94,7 +94,7 @@ export default function Navbar() {
               <Link to="/carrito" aria-label="Carrito" className="relative p-2 text-white/70 hover:text-white transition-colors">
                 <ShoppingCart size={22} />
                 {count > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-rosa text-dark-900 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-arena text-dark-900 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
                     {count}
                   </span>
                 )}
@@ -113,7 +113,7 @@ export default function Navbar() {
               {links.map(link => (
                 <Link key={link.to} to={link.to}
                   className={`text-sm font-medium py-3 px-2 border-b border-white/10 ${
-                    location.pathname === link.to ? 'text-rosa' : 'text-white/70'
+                    location.pathname === link.to ? 'text-arena' : 'text-white/70'
                   }`}>
                   {link.label}
                 </Link>

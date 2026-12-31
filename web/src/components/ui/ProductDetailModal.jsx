@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 const genderBadge = {
-  femenino: { label: 'Femenino', className: 'bg-pink-500/20 text-pink-200 text-xs px-2.5 py-1 rounded-full border border-pink-500/30' },
+  femenino: { label: 'Femenino', className: 'bg-arena/15 text-arena-light text-xs px-2.5 py-1 rounded-full border border-arena/30' },
   masculino: { label: 'Masculino', className: 'bg-blue-500/20 text-blue-200 text-xs px-2.5 py-1 rounded-full border border-blue-500/30' },
   unisex: { label: 'Unisex', className: 'bg-white/10 text-white/70 text-xs px-2.5 py-1 rounded-full border border-white/20' },
 }
@@ -124,8 +124,8 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
       if (!addItem(currentProduct, selectedVariant)) return toast.error('No queda más stock de este producto')
       const colorText = selectedVariant ? ` — ${selectedVariant.color_name}` : ''
       toast.success(`${currentProduct.name}${colorText} agregado`, {
-        style: { background: '#281732', color: '#fff', border: '1px solid #ff9dbb' },
-        iconTheme: { primary: '#ff9dbb', secondary: '#281732' },
+        style: { background: '#282522', color: '#fff', border: '1px solid #dcc7a3' },
+        iconTheme: { primary: '#dcc7a3', secondary: '#282522' },
       })
     }
     onClose()
@@ -238,7 +238,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                     <button
                       onClick={() => { setImgLoaded(false); setSelectedVariant(null) }}
                       className={`shrink-0 w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${
-                        selectedVariant === null ? 'border-rosa scale-105' : 'border-white/20 opacity-70'
+                        selectedVariant === null ? 'border-arena scale-105' : 'border-white/20 opacity-70'
                       }`}
                     >
                       <img src={currentProduct.image_url} alt="Principal" className="w-full h-full object-cover" />
@@ -250,7 +250,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                       onClick={() => handleSelectVariant(v)}
                       className={`shrink-0 w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${
                         selectedVariant?.color_name === v.color_name
-                          ? 'border-rosa scale-105'
+                          ? 'border-arena scale-105'
                           : 'border-white/20 opacity-70'
                       }`}
                     >
@@ -272,7 +272,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                   {selectedVariant?.title || currentProduct.name}
                 </h2>
                 {selectedVariant && !selectedVariant.title && (
-                  <p className="text-rosa/70 text-sm mt-0.5">{selectedVariant.color_name}</p>
+                  <p className="text-arena/70 text-sm mt-0.5">{selectedVariant.color_name}</p>
                 )}
                 {currentProduct.brand && (
                   <p className="text-white/40 text-sm mt-1">{currentProduct.brand}</p>
@@ -303,11 +303,11 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                         }`}
                       >
                         <div className={`w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${
-                          selectedVariant === null ? 'border-rosa shadow-lg shadow-rosa/20' : 'border-white/15'
+                          selectedVariant === null ? 'border-arena shadow-lg shadow-arena/20' : 'border-white/15'
                         }`}>
                           <img src={currentProduct.image_url} alt="Principal" className="w-full h-full object-cover" />
                         </div>
-                        <span className={`text-xs leading-none ${selectedVariant === null ? 'text-rosa font-medium' : 'text-white/40'}`}>
+                        <span className={`text-xs leading-none ${selectedVariant === null ? 'text-arena font-medium' : 'text-white/40'}`}>
                           Principal
                         </span>
                       </button>
@@ -324,7 +324,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                           }`}
                         >
                           <div className={`w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${
-                            isSelected ? 'border-rosa shadow-lg shadow-rosa/20' : 'border-white/15'
+                            isSelected ? 'border-arena shadow-lg shadow-arena/20' : 'border-white/15'
                           }`}>
                             {v.image_url ? (
                               <img src={v.image_url} alt={v.color_name} className="w-full h-full object-cover" />
@@ -334,7 +334,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                               </div>
                             )}
                           </div>
-                          <span className={`text-xs leading-none ${isSelected ? 'text-rosa font-medium' : 'text-white/40'}`}>
+                          <span className={`text-xs leading-none ${isSelected ? 'text-arena font-medium' : 'text-white/40'}`}>
                             {v.color_name}
                           </span>
                         </button>
@@ -350,14 +350,14 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               <div className="border-t border-white/5 pt-4 mt-auto">
                 <div className="mb-4">
                   <p className="text-white/30 text-xs uppercase tracking-widest mb-1">Precio</p>
-                  <span className="text-rosa font-bold text-3xl">
+                  <span className="text-arena font-bold text-3xl">
                     Gs. {currentProduct.price?.toLocaleString('es-PY')}
                   </span>
                 </div>
                 <button
                   onClick={handleAdd}
                   disabled={soldOut}
-                  className="w-full btn-rosa disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2.5 text-sm py-3.5"
+                  className="w-full btn-arena disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2.5 text-sm py-3.5"
                 >
                   <ShoppingCart size={18} />
                   {soldOut ? 'Agotado' : addLabel || 'Agregar al carrito'}
@@ -369,11 +369,11 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
 
           {/* ── Ofertas Relámpago relacionadas ── */}
           {flashDeals.length > 0 && (
-            <div className="border-t border-orange-500/15 px-5 sm:px-7 pt-6 pb-6 bg-gradient-to-b from-orange-950/20 to-transparent">
+            <div className="border-t border-arena/15 px-5 sm:px-7 pt-6 pb-6 bg-gradient-to-b from-arena/5 to-transparent">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Zap size={12} className="text-orange-400 fill-current" />
-                  <p className="text-orange-400/80 text-xs uppercase tracking-widest font-bold">Ofertas Relámpago</p>
+                  <Zap size={12} className="text-arena fill-current" />
+                  <p className="text-arena/80 text-xs uppercase tracking-widest font-bold">Ofertas Relámpago</p>
                 </div>
                 <div className="flex gap-1.5">
                   <button onClick={() => scrollFlash(-1)} disabled={!flashCanLeft}
@@ -404,14 +404,14 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                       className="shrink-0 w-[72%] sm:w-[calc(25%-9px)] text-left group block"
                       style={{ scrollSnapAlign: 'start' }}
                     >
-                      <div className="bg-dark-700 border border-orange-500/20 rounded-xl overflow-hidden group-hover:border-orange-400/50 transition-all duration-300">
+                      <div className="bg-dark-700 border border-arena/20 rounded-xl overflow-hidden group-hover:border-arena/50 transition-all duration-300">
                         <div className="relative aspect-square bg-dark-600 overflow-hidden">
                           {deal.image_url ? (
                             <img src={deal.image_url} alt={deal.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-300">{deal.emoji || '⚡'}</div>
                           )}
-                          <div className="absolute top-2 left-2 bg-gradient-to-r from-orange-500 to-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow-md">
+                          <div className="absolute top-2 left-2 bg-arena text-dark-900 text-[9px] font-black px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow-md">
                             <Zap size={7} className="fill-current" /> FLASH
                           </div>
                           {discount && (
@@ -419,9 +419,9 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                           )}
                         </div>
                         <div className="p-2.5">
-                          <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-orange-300 transition-colors">{deal.name}</p>
+                          <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-arena-light transition-colors">{deal.name}</p>
                           <div className="flex items-baseline gap-1.5 mt-1">
-                            <span className="text-orange-400 font-bold text-sm">Gs. {Number(displayPrice).toLocaleString('es-PY')}</span>
+                            <span className="text-arena font-bold text-sm">Gs. {Number(displayPrice).toLocaleString('es-PY')}</span>
                             {deal.sale_price && <span className="text-nude/35 text-xs line-through">Gs. {Number(deal.price).toLocaleString('es-PY')}</span>}
                           </div>
                         </div>
@@ -480,7 +480,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                     className="shrink-0 w-[72%] sm:w-[calc(25%-9px)] text-left group"
                     style={{ scrollSnapAlign: 'start' }}
                   >
-                    <div className="bg-dark-700 border border-white/10 rounded-xl overflow-hidden group-hover:border-rosa/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
+                    <div className="bg-dark-700 border border-white/10 rounded-xl overflow-hidden group-hover:border-arena/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
                       <div className="aspect-square bg-dark-600 overflow-hidden">
                         {rel.image_url ? (
                           <img
@@ -495,13 +495,13 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                         )}
                       </div>
                       <div className="p-2.5">
-                        <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-rosa transition-colors duration-200">
+                        <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-arena transition-colors duration-200">
                           {rel.name}
                         </p>
                         {rel.brand && (
                           <p className="text-white/30 text-xs mt-0.5">{rel.brand}</p>
                         )}
-                        <p className="text-rosa text-sm font-bold mt-1.5">
+                        <p className="text-arena text-sm font-bold mt-1.5">
                           Gs. {rel.price?.toLocaleString('es-PY')}
                         </p>
                       </div>

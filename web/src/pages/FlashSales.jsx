@@ -42,7 +42,7 @@ function Countdown({ endsAt, onExpire }) {
   const urgent = remaining < 10 * 60 * 1000
 
   return (
-    <div className={`flex items-center gap-1.5 ${urgent ? 'text-red-400' : 'text-orange-300'}`}>
+    <div className={`flex items-center gap-1.5 ${urgent ? 'text-red-400' : 'text-arena-light'}`}>
       <Clock size={11} className={urgent ? 'animate-pulse' : ''} />
       <span className="font-mono font-bold text-xs tabular-nums">
         {h > 0 ? `${String(h).padStart(2, '0')}:` : ''}
@@ -64,7 +64,7 @@ function FlashCard({ item, onExpire, onOpen }) {
     <div className={`relative rounded-2xl overflow-hidden transition-all duration-300 group ${
       isExpired
         ? 'bg-dark-800 border border-dark-600 opacity-55 grayscale'
-        : 'bg-dark-800 border border-orange-500/25 hover:border-orange-400/50 shadow-lg shadow-orange-900/20 hover:shadow-orange-500/15 hover:-translate-y-0.5'
+        : 'bg-dark-800 border border-arena/25 hover:border-arena/50 shadow-lg shadow-arena-dark/20 hover:shadow-arena/15 hover:-translate-y-0.5'
     }`}>
       {isExpired && (
         <div className="absolute inset-0 bg-dark-900/60 z-10 flex items-center justify-center">
@@ -87,7 +87,7 @@ function FlashCard({ item, onExpire, onOpen }) {
         )}
 
         {!isExpired && (
-          <div className="absolute top-2.5 left-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-lg shadow-red-900/50 tracking-wider">
+          <div className="absolute top-2.5 left-2.5 bg-arena text-dark-900 text-[10px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-lg shadow-red-900/50 tracking-wider">
             <Zap size={9} className="fill-current" />
             FLASH
           </div>
@@ -102,7 +102,7 @@ function FlashCard({ item, onExpire, onOpen }) {
         {!isExpired && item.ends_at && (
           <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent px-3 py-2.5">
             <div className="flex items-center gap-1.5">
-              <Flame size={11} className="text-orange-400 fill-current shrink-0" />
+              <Flame size={11} className="text-arena fill-current shrink-0" />
               <span className="text-white/60 text-[10px]">Termina en:</span>
               <Countdown endsAt={item.ends_at} onExpire={onExpire} />
             </div>
@@ -113,12 +113,12 @@ function FlashCard({ item, onExpire, onOpen }) {
       <div className="p-3.5">
         <p className="text-nude/40 text-[10px] uppercase tracking-wider mb-0.5">{item.brand}</p>
         <h3
-          className={`text-white font-semibold text-sm mb-3 line-clamp-2 leading-snug ${!isExpired && onOpen ? 'cursor-pointer hover:text-orange-300 transition-colors' : ''}`}
+          className={`text-white font-semibold text-sm mb-3 line-clamp-2 leading-snug ${!isExpired && onOpen ? 'cursor-pointer hover:text-arena-light transition-colors' : ''}`}
           onClick={() => !isExpired && onOpen?.(item)}
         >{item.name}</h3>
 
         <div className="flex items-baseline gap-2 mb-3">
-          <span className={`font-bold text-base ${isExpired ? 'text-nude/40' : 'text-orange-400'}`}>
+          <span className={`font-bold text-base ${isExpired ? 'text-nude/40' : 'text-arena'}`}>
             Gs. {Number(displayPrice).toLocaleString('es-PY')}
           </span>
           {item.sale_price && (
@@ -138,7 +138,7 @@ function FlashCard({ item, onExpire, onOpen }) {
           className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-200 ${
             isExpired
               ? 'bg-dark-600 text-nude/25 cursor-not-allowed'
-              : 'bg-gradient-to-r from-orange-500 to-red-600 text-white hover:from-orange-400 hover:to-red-500 active:scale-95 shadow-md shadow-orange-900/40'
+              : 'bg-arena text-dark-900 hover:bg-arena-light active:scale-95 shadow-md shadow-arena-dark/40'
           }`}
         >
           <ShoppingCart size={13} />
@@ -198,19 +198,19 @@ export default function FlashSales() {
   return (
     <div className="min-h-screen bg-dark-900">
       {/* Hero */}
-      <div className="relative overflow-hidden pt-24 pb-14 border-b border-orange-500/15">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(249,115,22,0.18),transparent)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_80%_60%,rgba(239,68,68,0.08),transparent)]" />
+      <div className="relative overflow-hidden pt-24 pb-14 border-b border-arena/15">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(226,209,179,0.18),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_80%_60%,rgba(226,209,179,0.08),transparent)]" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-14 h-14 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center shadow-xl shadow-orange-500/40 shrink-0">
-              <Zap size={28} className="text-white fill-current" />
+            <div className="w-14 h-14 bg-arena rounded-2xl flex items-center justify-center shadow-xl shadow-arena/40 shrink-0">
+              <Zap size={28} className="text-dark-900 fill-current" />
             </div>
             <div>
-              <p className="text-orange-400 text-xs font-black uppercase tracking-[0.25em] mb-1">Tiempo limitado</p>
+              <p className="text-arena text-xs font-black uppercase tracking-[0.25em] mb-1">Tiempo limitado</p>
               <h1 className="text-white text-3xl sm:text-4xl font-display font-bold leading-none">
-                Ofertas <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">Relámpago</span>
+                Ofertas <span className="text-gradient">Relámpago</span>
               </h1>
             </div>
           </div>
@@ -220,12 +220,12 @@ export default function FlashSales() {
           </p>
 
           {!loading && activeItems.length > 0 && (
-            <div className="mt-5 inline-flex items-center gap-2.5 bg-orange-500/10 border border-orange-500/20 rounded-full px-4 py-2">
+            <div className="mt-5 inline-flex items-center gap-2.5 bg-arena/10 border border-arena/20 rounded-full px-4 py-2">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-arena opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-arena" />
               </span>
-              <span className="text-orange-300 text-sm font-semibold">
+              <span className="text-arena-light text-sm font-semibold">
                 {activeItems.length} oferta{activeItems.length !== 1 ? 's' : ''} activa{activeItems.length !== 1 ? 's' : ''} ahora
               </span>
             </div>
@@ -243,7 +243,7 @@ export default function FlashSales() {
         ) : status === 'error' ? <LoadError /> : items.length === 0 ? (
           <div className="text-center py-24">
             <div className="w-20 h-20 bg-dark-800 border border-dark-600 rounded-3xl flex items-center justify-center mx-auto mb-5">
-              <Zap size={36} className="text-orange-500/30" />
+              <Zap size={36} className="text-arena/30" />
             </div>
             <p className="text-white/50 text-lg font-medium">No hay ofertas relámpago en este momento</p>
             <p className="text-nude/30 text-sm mt-2">Volvé pronto para no perderte las próximas promociones</p>
@@ -253,9 +253,9 @@ export default function FlashSales() {
             {activeItems.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-5">
-                  <Zap size={16} className="text-orange-400 fill-current" />
+                  <Zap size={16} className="text-arena fill-current" />
                   <h2 className="text-white font-semibold">Activas ahora</h2>
-                  <span className="text-orange-400/60 text-sm">({activeItems.length})</span>
+                  <span className="text-arena/60 text-sm">({activeItems.length})</span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {activeItems.map(item => (
@@ -320,7 +320,7 @@ export default function FlashSales() {
                 className="shrink-0 w-[45%] sm:w-[calc(20%-10px)] text-left group"
                 style={{ scrollSnapAlign: 'start' }}
               >
-                <div className="bg-dark-800 border border-white/10 rounded-xl overflow-hidden group-hover:border-rosa/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
+                <div className="bg-dark-800 border border-white/10 rounded-xl overflow-hidden group-hover:border-arena/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
                   <div className="aspect-square bg-dark-700 overflow-hidden">
                     {product.image_url ? (
                       <img src={product.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -329,9 +329,9 @@ export default function FlashSales() {
                     )}
                   </div>
                   <div className="p-2.5">
-                    <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-rosa transition-colors duration-200">{product.name}</p>
+                    <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-arena transition-colors duration-200">{product.name}</p>
                     {product.brand && <p className="text-white/30 text-xs mt-0.5">{product.brand}</p>}
-                    <p className="text-rosa text-sm font-bold mt-1.5">Gs. {Number(product.price).toLocaleString('es-PY')}</p>
+                    <p className="text-arena text-sm font-bold mt-1.5">Gs. {Number(product.price).toLocaleString('es-PY')}</p>
                   </div>
                 </div>
               </button>

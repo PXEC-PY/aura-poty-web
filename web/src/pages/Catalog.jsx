@@ -74,7 +74,7 @@ export default function Catalog() {
               placeholder="Buscar productos o marcas..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full bg-dark-700 border border-white/10 rounded-full pl-11 pr-4 py-3 text-white placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:border-rosa/50 text-sm"
+              className="w-full bg-dark-700 border border-white/10 rounded-full pl-11 pr-4 py-3 text-white placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:border-arena/50 text-sm"
             />
             {search && (
               <button aria-label="Borrar búsqueda" onClick={() => setSearch('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">
@@ -82,13 +82,13 @@ export default function Catalog() {
               </button>
             )}
           </div>
-          <select aria-label="Ordenar" value={orden} onChange={e => setOrden(e.target.value)} className="hidden sm:block bg-dark-700 border border-white/15 rounded-full px-4 text-sm text-white/80 focus:outline-none focus:border-rosa/50">
+          <select aria-label="Ordenar" value={orden} onChange={e => setOrden(e.target.value)} className="hidden sm:block bg-dark-700 border border-white/15 rounded-full px-4 text-sm text-white/80 focus:outline-none focus:border-arena/50">
             <option value="">Más nuevos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option>
           </select>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-3 rounded-full border text-sm font-medium transition-all ${
-              showFilters ? 'bg-rosa text-dark-900 border-rosa' : 'border-white/15 text-white/70 hover:border-rosa/50 hover:text-white'
+              showFilters ? 'bg-arena text-dark-900 border-arena' : 'border-white/15 text-white/70 hover:border-arena/50 hover:text-white'
             }`}
           >
             <SlidersHorizontal size={16} />
@@ -107,8 +107,8 @@ export default function Catalog() {
                     <button key={cat} onClick={() => setFilter('cat', cat)}
                       className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
                         activeCategory === cat && !zona
-                          ? 'bg-rosa text-dark-900 border-rosa font-medium'
-                          : 'border-white/15 text-white/70 hover:border-rosa/40 hover:text-white'
+                          ? 'bg-arena text-dark-900 border-arena font-medium'
+                          : 'border-white/15 text-white/70 hover:border-arena/40 hover:text-white'
                       }`}>
                       {cat}
                     </button>
@@ -122,8 +122,8 @@ export default function Catalog() {
                     <button key={g} onClick={() => setFilter('gender', g)}
                       className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
                         activeGender === g
-                          ? 'bg-rosa text-dark-900 border-rosa font-medium'
-                          : 'border-white/15 text-white/70 hover:border-rosa/40 hover:text-white'
+                          ? 'bg-arena text-dark-900 border-arena font-medium'
+                          : 'border-white/15 text-white/70 hover:border-arena/40 hover:text-white'
                       }`}>
                       {g}
                     </button>
@@ -140,8 +140,8 @@ export default function Catalog() {
             <button key={cat} onClick={() => setFilter('cat', cat)}
               className={`shrink-0 px-4 py-2 rounded-full text-sm border transition-all ${
                 activeCategory === cat && !zona
-                  ? 'bg-rosa text-dark-900 border-rosa font-medium'
-                  : 'border-white/15 text-white/60 hover:border-rosa/40 hover:text-white'
+                  ? 'bg-arena text-dark-900 border-arena font-medium'
+                  : 'border-white/15 text-white/60 hover:border-arena/40 hover:text-white'
               }`}>
               {cat}
             </button>
@@ -168,7 +168,7 @@ export default function Catalog() {
           </div>
         )}
       </div>
-      {producto && status === 'ready' && !abierto && <p role="alert" className="fixed bottom-24 inset-x-4 mx-auto max-w-md z-50 text-center rounded-xl bg-dark-600 border border-rosa/40 text-white p-4">Ese producto ya no está disponible.</p>}
+      {producto && status === 'ready' && !abierto && <p role="alert" className="fixed bottom-24 inset-x-4 mx-auto max-w-md z-50 text-center rounded-xl bg-dark-600 border border-arena/40 text-white p-4">Ese producto ya no está disponible.</p>}
       {abierto && <ProductDetailModal key={abierto.id} product={abierto} onClose={cerrar} />}
     </div>
   )

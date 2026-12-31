@@ -35,8 +35,8 @@ export default function ProductCard({ product }) {
     if (!addItem(product, selectedVariant)) return toast.error('No queda más stock de este producto')
     const label = selectedVariant?.title || selectedVariant?.color_name
     toast.success(`${product.name}${label ? ` — ${label}` : ''} agregado`, {
-      style: { background: '#281732', color: '#fff', border: '1px solid #ff9dbb' },
-      iconTheme: { primary: '#ff9dbb', secondary: '#281732' },
+      style: { background: '#282522', color: '#fff', border: '1px solid #dcc7a3' },
+      iconTheme: { primary: '#dcc7a3', secondary: '#282522' },
     })
   }
 
@@ -45,7 +45,7 @@ export default function ProductCard({ product }) {
 
   return (
     <>
-      <div className="bg-dark-700 border border-white/10 rounded-2xl md:rounded-3xl overflow-hidden group hover:border-rosa/40 transition-all duration-300 flex flex-col">
+      <div className="bg-dark-700 border border-white/10 rounded-2xl md:rounded-3xl overflow-hidden group hover:border-arena/40 transition-all duration-300 flex flex-col">
 
         {/* Imagen — click abre modal */}
         <div
@@ -68,7 +68,7 @@ export default function ProductCard({ product }) {
           )}
 
           {(soldOut || product.stock <= 3) && (
-            <span className={`absolute top-2.5 left-2.5 text-xs font-medium px-2.5 py-1 rounded-full ${soldOut ? 'bg-dark-900/85 text-white' : 'bg-rosa text-dark-900'}`}>
+            <span className={`absolute top-2.5 left-2.5 text-xs font-medium px-2.5 py-1 rounded-full ${soldOut ? 'bg-dark-900/85 text-white' : 'bg-arena text-dark-900'}`}>
               {soldOut ? 'Agotado' : product.stock === 1 ? 'Queda 1' : `Quedan ${product.stock}`}
             </span>
           )}
@@ -88,7 +88,7 @@ export default function ProductCard({ product }) {
         {/* Info */}
         <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2">
           <div>
-            <h3 className="text-white font-medium text-sm md:text-base leading-snug line-clamp-2 group-hover:text-rosa transition-colors">
+            <h3 className="text-white font-medium text-sm md:text-base leading-snug line-clamp-2 group-hover:text-arena transition-colors">
               <a href={product.url} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setShowDetail(true) }}>{displayName}</a>
             </h3>
             {displaySub && <p className="text-white/40 text-xs mt-0.5">{displaySub}</p>}
@@ -106,7 +106,7 @@ export default function ProductCard({ product }) {
                   title="Color principal"
                   className={`w-6 h-6 rounded-md overflow-hidden transition-all duration-150 ${
                     selectedVariant === null
-                      ? 'ring-2 ring-rosa ring-offset-1 ring-offset-dark-700 scale-110'
+                      ? 'ring-2 ring-arena ring-offset-1 ring-offset-dark-700 scale-110'
                       : 'ring-1 ring-white/20 hover:ring-white/50 hover:scale-105'
                   }`}
                 >
@@ -124,7 +124,7 @@ export default function ProductCard({ product }) {
                     title={v.color_name}
                     className={`w-6 h-6 rounded-md transition-all duration-150 overflow-hidden ${
                       isSelected
-                        ? 'ring-2 ring-rosa ring-offset-1 ring-offset-dark-700 scale-110'
+                        ? 'ring-2 ring-arena ring-offset-1 ring-offset-dark-700 scale-110'
                         : 'ring-1 ring-white/20 hover:ring-white/50 hover:scale-105'
                     }`}
                   >
@@ -144,7 +144,7 @@ export default function ProductCard({ product }) {
 
           {/* Precio + botón */}
           <div className="flex items-center justify-between gap-2 mt-auto pt-1">
-            <span className="text-rosa font-bold text-base sm:text-lg leading-none">
+            <span className="text-arena font-bold text-base sm:text-lg leading-none">
               Gs. {product.price?.toLocaleString('es-PY')}
             </span>
           </div>
@@ -152,7 +152,7 @@ export default function ProductCard({ product }) {
           <button
             onClick={handleAddToCart}
             disabled={soldOut}
-            className="disabled:opacity-40 disabled:pointer-events-none w-full flex items-center justify-center gap-2 bg-rosa/10 hover:bg-rosa border border-rosa/30 hover:border-rosa text-rosa hover:text-dark-900 text-xs font-semibold py-3 rounded-xl transition-all duration-200 active:scale-95"
+            className="disabled:opacity-40 disabled:pointer-events-none w-full flex items-center justify-center gap-2 bg-arena/10 hover:bg-arena border border-arena/30 hover:border-arena text-arena hover:text-dark-900 text-xs font-semibold py-3 rounded-xl transition-all duration-200 active:scale-95"
           >
             <ShoppingCart size={14} />
             {soldOut ? 'Agotado' : 'Agregar al carrito'}

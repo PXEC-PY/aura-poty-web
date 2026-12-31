@@ -46,10 +46,10 @@ const CONTAINERS = [
     label: 'Caja Regalo',
     price: 7000,
     priceLabel: '+Gs. 7.000',
-    badgeClass: 'bg-rosa/20 text-rosa border border-rosa/30',
-    activeClass: 'border-rosa bg-rosa/10 shadow-rosa/20',
-    idleClass:   'border-white/15 bg-dark-700/50 hover:border-rosa/50',
-    textActive:  'text-rosa',
+    badgeClass: 'bg-arena/20 text-arena border border-arena/30',
+    activeClass: 'border-arena bg-arena/10 shadow-arena/20',
+    idleClass:   'border-white/15 bg-dark-700/50 hover:border-arena/50',
+    textActive:  'text-arena',
   },
 ]
 
@@ -86,11 +86,11 @@ function CajaSVG() {
       <ellipse cx="55" cy="99" rx="40" ry="4" fill="rgba(0,0,0,0.3)" />
       <rect x="10" y="45" width="90" height="51" rx="2" fill="#c8956c" stroke="#a0714a" strokeWidth="1.5" />
       <rect x="7" y="33" width="96" height="15" rx="2" fill="#d4956a" stroke="#a0714a" strokeWidth="1.5" />
-      <rect x="49" y="33" width="12" height="63" fill="#ff9dbb" opacity="0.85" />
-      <rect x="10" y="66" width="90" height="10" fill="#ff9dbb" opacity="0.85" />
-      <path d="M46 33 Q40 22 44 18 Q51 24 53 33" fill="#e8c98a" stroke="#ff9dbb" strokeWidth="1.2" />
-      <path d="M64 33 Q70 22 66 18 Q59 24 57 33" fill="#e8c98a" stroke="#ff9dbb" strokeWidth="1.2" />
-      <ellipse cx="55" cy="33" rx="5" ry="4" fill="#f0d49a" stroke="#ff9dbb" strokeWidth="1" />
+      <rect x="49" y="33" width="12" height="63" fill="#dcc7a3" opacity="0.85" />
+      <rect x="10" y="66" width="90" height="10" fill="#dcc7a3" opacity="0.85" />
+      <path d="M46 33 Q40 22 44 18 Q51 24 53 33" fill="#e8c98a" stroke="#dcc7a3" strokeWidth="1.2" />
+      <path d="M64 33 Q70 22 66 18 Q59 24 57 33" fill="#e8c98a" stroke="#dcc7a3" strokeWidth="1.2" />
+      <ellipse cx="55" cy="33" rx="5" ry="4" fill="#f0d49a" stroke="#dcc7a3" strokeWidth="1" />
     </svg>
   )
 }
@@ -122,7 +122,7 @@ function DraggableProduct({ product, onAdd, isMobile }) {
           onPointerDown={e => e.stopPropagation()}
           onClick={e => { e.stopPropagation(); setSelectedVariant(null) }}
           className={`shrink-0 w-7 h-7 rounded-md overflow-hidden border-2 transition-all ${
-            selectedVariant === null ? 'border-rosa' : 'border-white/30 opacity-60'
+            selectedVariant === null ? 'border-arena' : 'border-white/30 opacity-60'
           }`}
         >
           <img src={product.image_url} alt="Principal" className="w-full h-full object-cover" />
@@ -134,7 +134,7 @@ function DraggableProduct({ product, onAdd, isMobile }) {
           onPointerDown={e => e.stopPropagation()}
           onClick={e => { e.stopPropagation(); setSelectedVariant(v) }}
           className={`shrink-0 w-7 h-7 rounded-md overflow-hidden border-2 transition-all ${
-            selectedVariant?.color_name === v.color_name ? 'border-rosa' : 'border-white/30 opacity-60'
+            selectedVariant?.color_name === v.color_name ? 'border-arena' : 'border-white/30 opacity-60'
           }`}
           style={!v.image_url ? { backgroundColor: v.color_hex } : {}}
         >
@@ -166,7 +166,7 @@ function DraggableProduct({ product, onAdd, isMobile }) {
                 <button
                   onClick={() => setSelectedVariant(null)}
                   className={`shrink-0 w-9 h-9 rounded-lg overflow-hidden border-2 transition-all ${
-                    selectedVariant === null ? 'border-rosa' : 'border-white/20 opacity-60'
+                    selectedVariant === null ? 'border-arena' : 'border-white/20 opacity-60'
                   }`}
                 >
                   <img src={product.image_url} alt="Principal" className="w-full h-full object-cover" />
@@ -177,7 +177,7 @@ function DraggableProduct({ product, onAdd, isMobile }) {
                   key={i}
                   onClick={() => setSelectedVariant(v)}
                   className={`shrink-0 w-9 h-9 rounded-lg overflow-hidden border-2 transition-all ${
-                    selectedVariant?.color_name === v.color_name ? 'border-rosa' : 'border-white/20 opacity-60'
+                    selectedVariant?.color_name === v.color_name ? 'border-arena' : 'border-white/20 opacity-60'
                   }`}
                   style={!v.image_url ? { backgroundColor: v.color_hex } : {}}
                 >
@@ -191,13 +191,13 @@ function DraggableProduct({ product, onAdd, isMobile }) {
           <div className="px-2 pt-1.5 pb-1">
             <p className="text-white text-xs font-semibold line-clamp-1 leading-tight">{product.name}</p>
             <p className="text-white/40 text-xs">{selectedVariant?.color_name || product.brand}</p>
-            <p className="text-rosa text-xs font-bold mt-0.5">Gs. {product.price?.toLocaleString('es-PY')}</p>
+            <p className="text-arena text-xs font-bold mt-0.5">Gs. {product.price?.toLocaleString('es-PY')}</p>
           </div>
 
           {/* Botón agregar directo */}
           <button
             onClick={() => onAdd(activeProduct)}
-            className="mt-auto w-full bg-rosa/10 active:bg-rosa border-t border-rosa/20 text-rosa active:text-dark-900 text-xs font-semibold py-2 transition-all"
+            className="mt-auto w-full bg-arena/10 active:bg-arena border-t border-arena/20 text-arena active:text-dark-900 text-xs font-semibold py-2 transition-all"
           >
             + Agregar
           </button>
@@ -224,7 +224,7 @@ function DraggableProduct({ product, onAdd, isMobile }) {
       <div
         ref={setNodeRef} style={style} {...listeners} {...attributes}
         className={`bg-dark-700 border rounded-xl overflow-hidden select-none transition-all duration-200 group
-          ${isDragging ? 'opacity-20 cursor-grabbing' : 'cursor-grab border-white/10 hover:border-rosa/50'}`}
+          ${isDragging ? 'opacity-20 cursor-grabbing' : 'cursor-grab border-white/10 hover:border-arena/50'}`}
       >
         <div
           className="aspect-square bg-dark-600 relative overflow-hidden"
@@ -250,14 +250,14 @@ function DraggableProduct({ product, onAdd, isMobile }) {
             ? <p className="text-white/40 text-xs">{selectedVariant.color_name}</p>
             : <p className="text-white/40 text-xs">{product.brand}</p>
           }
-          <p className="text-rosa text-xs font-bold mt-0.5">Gs. {product.price?.toLocaleString('es-PY')}</p>
+          <p className="text-arena text-xs font-bold mt-0.5">Gs. {product.price?.toLocaleString('es-PY')}</p>
         </div>
       </div>
 
       <button
         onPointerDown={e => e.stopPropagation()}
         onClick={() => onAdd(activeProduct)}
-        className="absolute top-1 right-1 bg-rosa text-dark-900 font-bold w-6 h-6 rounded-full
+        className="absolute top-1 right-1 bg-arena text-dark-900 font-bold w-6 h-6 rounded-full
           flex items-center justify-center text-sm shadow-lg z-10
           opacity-0 group-hover/card:opacity-100 hover:scale-110 transition-all duration-200"
       >+</button>
@@ -286,14 +286,14 @@ function BigDropZone({ items, onRemoveItem, isMobile }) {
     <div
       ref={setNodeRef}
       className={`border-2 border-dashed rounded-2xl transition-all duration-300 min-h-[420px] flex flex-col
-        ${isOver ? 'border-rosa bg-rosa/8 scale-[1.01]' : 'border-white/15 bg-dark-800/40'}`}
+        ${isOver ? 'border-arena bg-arena/8 scale-[1.01]' : 'border-white/15 bg-dark-800/40'}`}
     >
       {items.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-center">
           <div className={`text-6xl transition-transform duration-300 ${isOver ? 'scale-125' : ''}`}>
             {isOver ? '✨' : '🛍️'}
           </div>
-          <p className={`font-medium transition-colors ${isOver ? 'text-rosa' : 'text-white/30'}`}>
+          <p className={`font-medium transition-colors ${isOver ? 'text-arena' : 'text-white/30'}`}>
             {isOver ? 'Soltalo aqui!' : isMobile ? 'Toca un producto para agregarlo' : 'Arrastra productos aqui'}
           </p>
           {!isMobile && <p className="text-white/20 text-xs">O usa el boton + en cada producto</p>}
@@ -312,7 +312,7 @@ function BigDropZone({ items, onRemoveItem, isMobile }) {
                 </div>
                 <div className="p-1.5">
                   <p className="text-white text-xs font-medium line-clamp-1 leading-tight">{item.name}</p>
-                  <p className="text-rosa text-xs font-semibold">Gs. {item.price?.toLocaleString('es-PY')}</p>
+                  <p className="text-arena text-xs font-semibold">Gs. {item.price?.toLocaleString('es-PY')}</p>
                 </div>
                 <button
                   onClick={() => onRemoveItem(idx)}
@@ -327,8 +327,8 @@ function BigDropZone({ items, onRemoveItem, isMobile }) {
 
             {/* Drop hint while items exist */}
             {isOver && (
-              <div className="aspect-square rounded-xl border-2 border-dashed border-rosa/50 bg-rosa/5 flex items-center justify-center">
-                <span className="text-rosa text-xl">+</span>
+              <div className="aspect-square rounded-xl border-2 border-dashed border-arena/50 bg-arena/5 flex items-center justify-center">
+                <span className="text-arena text-xl">+</span>
               </div>
             )}
           </div>
@@ -358,8 +358,8 @@ export default function ComboCreator() {
     if (comboItems.filter(p => p.id === product.id).length >= product.stock) return toast.error('No queda más stock de este producto')
     setComboItems(prev => [...prev, product])
     toast.success(`${product.name} agregado al combo`, {
-      style: { background: '#281732', color: '#fff', border: '1px solid #ff9dbb' },
-      iconTheme: { primary: '#ff9dbb', secondary: '#281732' },
+      style: { background: '#282522', color: '#fff', border: '1px solid #dcc7a3' },
+      iconTheme: { primary: '#dcc7a3', secondary: '#282522' },
     })
   }
 
@@ -395,15 +395,15 @@ export default function ComboCreator() {
 
         {/* Header */}
         <div className="text-center mb-10">
-          <p className="text-rosa/70 text-xs tracking-widest uppercase mb-2">Personaliza tu regalo</p>
+          <p className="text-arena/70 text-xs tracking-widest uppercase mb-2">Personaliza tu regalo</p>
           <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide flex items-center justify-center gap-3">
-            <Sparkles className="text-rosa" size={32} />
+            <Sparkles className="text-arena" size={32} />
             Creá tu Combo
           </h1>
           <p className="text-white/50 mt-3 max-w-xl mx-auto text-sm leading-relaxed">
             {isMobile
               ? <>Toca los productos para agregarlos al combo. Luego elegis el contenedor.</>
-              : <>Arrastra los productos a la zona o usa el <span className="text-rosa font-semibold">+</span>. Luego elegis el contenedor. El precio se calcula solo.</>
+              : <>Arrastra los productos a la zona o usa el <span className="text-arena font-semibold">+</span>. Luego elegis el contenedor. El precio se calcula solo.</>
             }
           </p>
         </div>
@@ -415,7 +415,7 @@ export default function ComboCreator() {
             {/* Productos — 3 columnas, scrolleable */}
             <div className="lg:col-span-3">
               <h2 className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-rosa text-dark-900 text-xs font-bold flex items-center justify-center">1</span>
+                <span className="w-6 h-6 rounded-full bg-arena text-dark-900 text-xs font-bold flex items-center justify-center">1</span>
                 Elegís los productos
                 <span className="text-white/30 text-xs font-normal ml-1">({filteredProducts.length} disponibles)</span>
               </h2>
@@ -428,7 +428,7 @@ export default function ComboCreator() {
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Buscar producto o marca..."
-                  className="w-full bg-dark-700 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-white text-xs placeholder-white/30 focus:outline-none focus:border-rosa/50 transition-colors"
+                  className="w-full bg-dark-700 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-white text-xs placeholder-white/30 focus:outline-none focus:border-arena/50 transition-colors"
                 />
                 {search && (
                   <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors">
@@ -445,8 +445,8 @@ export default function ComboCreator() {
                     onClick={() => setActiveCategory(cat)}
                     className={`text-xs px-3 py-1 rounded-full border transition-all duration-200 ${
                       activeCategory === cat
-                        ? 'bg-rosa text-dark-900 border-rosa font-semibold'
-                        : 'border-white/15 text-white/50 hover:border-rosa/40 hover:text-white/80'
+                        ? 'bg-arena text-dark-900 border-arena font-semibold'
+                        : 'border-white/15 text-white/50 hover:border-arena/40 hover:text-white/80'
                     }`}
                   >
                     {cat}
@@ -469,10 +469,10 @@ export default function ComboCreator() {
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-white font-semibold text-sm flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-rosa text-dark-900 text-xs font-bold flex items-center justify-center">2</span>
+                  <span className="w-6 h-6 rounded-full bg-arena text-dark-900 text-xs font-bold flex items-center justify-center">2</span>
                   Tu combo
                   {comboItems.length > 0 && (
-                    <span className="bg-rosa/20 text-rosa text-xs px-2 py-0.5 rounded-full border border-rosa/30">
+                    <span className="bg-arena/20 text-arena text-xs px-2 py-0.5 rounded-full border border-arena/30">
                       {comboItems.length} items
                     </span>
                   )}
@@ -490,7 +490,7 @@ export default function ComboCreator() {
 
           <DragOverlay dropAnimation={null}>
             {activeProduct && (
-              <div className="bg-dark-700 border-2 border-rosa rounded-xl overflow-hidden w-28 shadow-2xl shadow-rosa/30 rotate-6 scale-110 pointer-events-none">
+              <div className="bg-dark-700 border-2 border-arena rounded-xl overflow-hidden w-28 shadow-2xl shadow-arena/30 rotate-6 scale-110 pointer-events-none">
                 <div className="aspect-square bg-dark-600 flex items-center justify-center">
                   {activeProduct.image_url
                     ? <img src={activeProduct.image_url} alt={activeProduct.name} className="w-full h-full object-cover" />
@@ -499,7 +499,7 @@ export default function ComboCreator() {
                 </div>
                 <div className="p-2">
                   <p className="text-white text-xs font-medium line-clamp-1">{activeProduct.name}</p>
-                  <p className="text-rosa text-xs">Gs. {activeProduct.price?.toLocaleString('es-PY')}</p>
+                  <p className="text-arena text-xs">Gs. {activeProduct.price?.toLocaleString('es-PY')}</p>
                 </div>
               </div>
             )}
@@ -510,7 +510,7 @@ export default function ComboCreator() {
         {comboItems.length > 0 && (
           <div className="mt-10 animate-slide-up">
             <h2 className="text-white font-semibold text-sm mb-4 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-rosa text-dark-900 text-xs font-bold flex items-center justify-center">3</span>
+              <span className="w-6 h-6 rounded-full bg-arena text-dark-900 text-xs font-bold flex items-center justify-center">3</span>
               Elegís el contenedor
               <span className="text-white/30 text-xs font-normal">(opcional)</span>
             </h2>
@@ -560,7 +560,7 @@ export default function ComboCreator() {
                 <div className="flex flex-wrap gap-3 mt-2">
                   <span className="text-white/40 text-xs">{comboItems.length} producto(s)</span>
                   {selectedContainer && containerPrice > 0 && (
-                    <span className="text-rosa/60 text-xs">
+                    <span className="text-arena/60 text-xs">
                       + {CONTAINERS.find(c => c.id === selectedContainer)?.priceLabel} contenedor
                     </span>
                   )}
@@ -574,7 +574,7 @@ export default function ComboCreator() {
                   setContainer(containerObj ? { id: containerObj.id, label: containerObj.label, price: containerObj.price, priceLabel: containerObj.priceLabel } : null)
                   navigate('/carrito')
                 }}
-                className="btn-rosa text-sm flex items-center gap-2 shrink-0"
+                className="btn-arena text-sm flex items-center gap-2 shrink-0"
               >
                 <ShoppingCart size={15} /> Agregar al carrito
               </button>

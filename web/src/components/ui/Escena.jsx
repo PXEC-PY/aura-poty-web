@@ -23,7 +23,7 @@ export default function Escena({ productos }) {
 
   const r = recorteDe(p)
   return (
-    <div className="escena relative w-full max-w-[620px] mx-auto" style={{ '--luz': r?.luz || '#ff9dbb' }} onPointerEnter={(e) => e.pointerType === 'mouse' && setPausa(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setPausa(QUIETO.matches)}>
+    <div className="relative w-full max-w-[620px] mx-auto" onPointerEnter={(e) => e.pointerType === 'mouse' && setPausa(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setPausa(QUIETO.matches)}>
       <div className="relative aspect-square max-w-[300px] sm:max-w-none sm:max-h-[62vh] mx-auto">
         <div className="resplandor absolute -inset-[14%]" />
         <div className="halo absolute inset-[3%] rounded-full" />
@@ -41,10 +41,10 @@ export default function Escena({ productos }) {
         {p && <>
           <Link to={p.url} className="flex-1 min-w-0 pl-1">
             <p className="text-white font-medium leading-snug line-clamp-2">{p.name}</p>
-            <p className="text-white/70 text-sm mt-0.5">{p.brand && `${p.brand.replace(/\.$/, '')}, `}<span className="text-rosa font-semibold">Gs. {p.price.toLocaleString('es-PY')}</span></p>
+            <p className="text-white/70 text-sm mt-0.5">{p.brand && `${p.brand.replace(/\.$/, '')}, `}<span className="text-arena font-semibold">Gs. {p.price.toLocaleString('es-PY')}</span></p>
           </Link>
           <button type="button" aria-label={`Agregar ${p.name} al carrito`} onClick={() => (addItem(p, null) ? toast.success(`${p.name} agregado`) : toast.error('No queda más stock de este producto'))}
-            className="btn-rosa !px-4 inline-flex items-center gap-1.5 text-sm shrink-0"><Plus size={18} /> Agregar</button>
+            className="btn-arena !px-4 inline-flex items-center gap-1.5 text-sm shrink-0"><Plus size={18} /> Agregar</button>
         </>}
       </div>
 
@@ -53,7 +53,7 @@ export default function Escena({ productos }) {
           const rx = recorteDe(x)
           return (
             <button key={x.id} type="button" aria-label={x.name} aria-pressed={x === p} onClick={() => { setN(i); setPausa(true) }}
-              className={`w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl p-1.5 border transition-colors ${x === p ? 'border-rosa bg-rosa/20' : 'border-white/10 bg-white/5 hover:border-white/40'}`}>
+              className={`w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl p-1.5 border transition-colors ${x === p ? 'border-arena bg-arena/20' : 'border-white/10 bg-white/5 hover:border-white/40'}`}>
               <img src={rx?.src || x.image_url} alt="" className="w-full h-full object-contain rounded-lg" />
             </button>
           )

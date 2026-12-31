@@ -17,8 +17,8 @@ export default function RecentlyViewedPanel({ onClose }) {
     e.stopPropagation()
     if (!addItem(product, null)) return toast.error('No queda más stock de este producto')
     toast.success(`${product.name} agregado`, {
-      style: { background: '#281732', color: '#fff', border: '1px solid #ff9dbb' },
-      iconTheme: { primary: '#ff9dbb', secondary: '#281732' },
+      style: { background: '#282522', color: '#fff', border: '1px solid #dcc7a3' },
+      iconTheme: { primary: '#dcc7a3', secondary: '#282522' },
     })
   }
 
@@ -37,7 +37,7 @@ export default function RecentlyViewedPanel({ onClose }) {
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
             <div className="flex items-center gap-2">
-              <Clock size={18} className="text-rosa" />
+              <Clock size={18} className="text-arena" />
               <span className="font-semibold text-white text-sm">Vistos recientemente</span>
             </div>
             <div className="flex items-center gap-2">
@@ -115,7 +115,7 @@ function ProductRow({ product, onOpen, onAddCart, onToggleFav }) {
       <div className="flex-1 min-w-0">
         <p className="text-white text-xs font-medium line-clamp-2 leading-tight">{product.name}</p>
         {product.brand && <p className="text-white/30 text-xs mt-0.5">{product.brand}</p>}
-        <p className="text-rosa text-sm font-bold mt-1">
+        <p className="text-arena text-sm font-bold mt-1">
           Gs. {product.price?.toLocaleString('es-PY')}
         </p>
       </div>
@@ -132,7 +132,7 @@ function ProductRow({ product, onOpen, onAddCart, onToggleFav }) {
         </button>
         <button
           onClick={(e) => onAddCart(e, product)}
-          className="p-1.5 rounded-lg text-white/30 hover:text-rosa transition-colors"
+          className="p-1.5 rounded-lg text-white/30 hover:text-arena transition-colors"
           title="Agregar al carrito"
         >
           <ShoppingCart size={14} />

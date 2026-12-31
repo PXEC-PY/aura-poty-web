@@ -9,16 +9,16 @@ export default {
     extend: {
       colors: {
         dark: {
-          900: '#0d0611',
-          800: '#150a1b',
-          700: '#1f1127',
-          600: '#2b1836',
-          500: '#3b2349',
+          900: '#0e0d0c',
+          800: '#151413',
+          700: '#1d1b19',
+          600: '#282522',
+          500: '#38342f',
         },
-        rosa: {
-          DEFAULT: '#ff9dbb',
-          light: '#ffc6d7',
-          dark: '#d9567f',
+        arena: {
+          DEFAULT: '#dcc7a3',
+          light: '#eee0c6',
+          dark: '#a88c5f',
         },
         sage: {
           DEFAULT: '#8fac8a',
