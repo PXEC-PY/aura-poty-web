@@ -247,7 +247,23 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
     await t.ejecutar(`UPDATE ferias SET estado = 'cerrada', cerrada_en = ?, actualizado_en = ?, sincronizado = 0 WHERE id = ?`, [a, a, id])
   })
 
-  const guardarGastosReales = (feriaId, gastado, personas = null) => db.transaccion(async (t) => {
+  /** Datos de una feria que ya empezó o terminó: el lugar y los gastos se pueden completar después. Las ventas no se tocan. */
+  const corregirFeria = (d, gastos, personas = null) => db.transaccion(async (t) => {
+    const nombre = texto(d.nombre)
+    if (!nombre) throw new Error('Poné un nombre a la feria')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '')) throw new Error('Elegí el día de la feria')
+    const f = await uno(t, 'SELECT * FROM ferias WHERE id = ? AND negocio_id = ?', [d.id, N])
+    if (!f || f.estado === 'preparada') throw new Error('Esa feria todavía no empezó')
+    await t.ejecutar('UPDATE ferias SET nombre = ?, sale_de = ?, lugar = ?, lat = ?, lng = ?, fecha = ?, hora = ?, actualizado_en = ?, sincronizado = 0 WHERE id = ?',
+      [nombre, texto(d.sale_de), texto(d.lugar), d.lat ?? null, d.lng ?? null, d.fecha, d.hora || null, ahora(), d.id])
+    if (!gastos) return
+    if (f.estado === 'cerrada') return gastosReales(t, d.id, gastos, personas)
+    // Todavía abierta: se corrige lo estimado. Lo gastado de verdad se carga al terminar.
+    for (const tipo of TIPOS_GASTO) await t.ejecutar('UPDATE gastos SET estimado = ?, actualizado_en = ?, sincronizado = 0 WHERE feria_id = ? AND tipo = ? AND negocio_id = ?', [entero(gastos[tipo], 'Gasto'), ahora(), d.id, tipo, N])
+  })
+
+  const guardarGastosReales = (feriaId, gastado, personas) => db.transaccion((t) => gastosReales(t, feriaId, gastado, personas))
+  async function gastosReales(t, feriaId, gastado, personas = null) {
     if (personas !== null) entero(personas, 'Personas')
     const a = ahora()
     for (const tipo of TIPOS_GASTO) {
@@ -255,7 +271,7 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
         [entero(gastado[tipo], 'Gasto'), a, feriaId, tipo, N])
     }
     await t.ejecutar('UPDATE ferias SET gastos_confirmados = 1, personas = ?, actualizado_en = ?, sincronizado = 0 WHERE id = ? AND negocio_id = ?', [personas, a, feriaId, N])
-  })
+  }
 
   // Mientras no se cargue lo gastado de verdad, se usa el estimado.
   async function ferias() {
@@ -291,7 +307,9 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
       WHERE v.negocio_id = ? AND v.anulada_en IS NULL AND v.creado_en >= ? AND v.creado_en < ?`, [N, desde, hasta])
     const { gastos } = await uno(db, `SELECT COALESCE(SUM(COALESCE(g.gastado, g.estimado)), 0) AS gastos FROM gastos g JOIN ferias f ON f.id = g.feria_id
       WHERE f.negocio_id = ? AND f.estado <> 'preparada' AND f.fecha >= ? AND f.fecha < ?`, [N, fechaDesde, fechaHasta])
-    return { ...v, gastos, ganancia: v.ventas - v.costo - gastos }
+    const pagos = await uno(db, `SELECT COALESCE(SUM(efectivo), 0) AS efectivo, COALESCE(SUM(transferencia), 0) AS transferencia FROM ventas
+      WHERE negocio_id = ? AND anulada_en IS NULL AND creado_en >= ? AND creado_en < ?`, [N, desde, hasta])
+    return { ...v, ...pagos, gastos, ganancia: v.ventas - v.costo - gastos }
   }
 
   const ranking = ({ desde, hasta }) => db.consultar(`
@@ -303,7 +321,7 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
   return {
     negocio, guardarCasa, productos, guardarProducto, cargarMercaderia, ajustarStock, historial,
     registrarVenta, borradores, guardarBorrador, anularVenta, ventasDeFeria, ventasSinFeria, todasLasVentas, pendientes,
-    guardarFeria, empezarFeria, terminarFeria, guardarGastosReales, ferias, resumen, ranking,
+    guardarFeria, empezarFeria, terminarFeria, corregirFeria, guardarGastosReales, ferias, resumen, ranking,
   }
 }
 

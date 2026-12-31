@@ -49,8 +49,10 @@ export default function Inicio() {
       </header>
       {rol === 'admin' && <><Choques /><PocasOfertas /></>}
       {d && (
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
           <Dato t="Ventas" n={d.ventas} sub={`${d.unidades} ${d.unidades === 1 ? 'producto' : 'productos'}`} />
+          <Dato t="Cobrado en efectivo" n={d.efectivo} sub="del total de ventas" />
+          <Dato t="Cobrado por transferencia" n={d.transferencia} sub="del total de ventas" />
           <Dato t="Costo de productos" n={d.costo} />
           <Dato t="Gastos de ferias" n={d.gastos} />
           <Dato t="Ganancia" n={d.ganancia} sub="ventas menos costo y gastos" fuerte />

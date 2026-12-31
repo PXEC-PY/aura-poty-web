@@ -1,10 +1,10 @@
-import { ChevronDown, Download } from 'lucide-react'
+import { ChevronDown, Download, Pencil } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { BotonSincronizar, useConexion } from '../App.jsx'
 import { planilla } from '../datos/historial.js'
 import { compartirPlanilla, EN_TABLETA } from '../datos/tableta.js'
-import { useApp } from '../estado.js'
+import { useApp, usePuedeCargar } from '../estado.js'
 import { diaLocal, fecha, fechaHora, gs } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Vacio } from '../piezas/basicas.jsx'
@@ -14,9 +14,11 @@ const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 const sumar = (l) => l.reduce((s, v) => (v.anulada_en || v.borrada ? s : { total: s.total + v.total, efectivo: s.efectivo + v.efectivo, transferencia: s.transferencia + v.transferencia }), { total: 0, efectivo: 0, transferencia: 0 })
 const Plata = ({ de }) => <span className="block text-sm text-tinta-media">Efectivo {gs(de.efectivo)}, transferencia {gs(de.transferencia)}</span>
 
-// Todo lo que se cargó, sincronizado o no, y cada vez que se tocó Sincronizar. Solo se mira: acá no se borra ni se cambia nada.
+// Todo lo que se cargó, sincronizado o no, y cada vez que se tocó Sincronizar. Las ventas no se tocan; de una feria se pueden corregir el lugar y los gastos.
 export default function Historial() {
   const { nucleo, sinc, productos, ferias, sincronizando, pendientes, porMandar, conexion } = useApp()
+  const ir = useApp((s) => s.ir)
+  const puede = usePuedeCargar()
   const hayInternet = useConexion()
   const [ver, setVer] = useState('ventas')
   const [solo, setSolo] = useState(false)
@@ -37,8 +39,13 @@ export default function Historial() {
       if (!m.has(k)) m.set(k, { k, titulo: v.feria || 'Ventas fuera de ferias', dia, ventas: [] })
       m.get(k).ventas.push(v)
     }
-    return [...m.values()]
-  }, [ventas, solo])
+    // Las ferias van con su día, también las que todavía no tienen ventas.
+    for (const f of ferias) {
+      if (!m.has(f.id) && !(solo && f.sincronizado)) m.set(f.id, { k: f.id, titulo: f.nombre, ventas: [] })
+      if (m.has(f.id)) Object.assign(m.get(f.id), { feria: f, titulo: f.nombre, dia: f.fecha })
+    }
+    return [...m.values()].sort((a, b) => b.dia.localeCompare(a.dia))
+  }, [ventas, ferias, solo])
   const faltan = (ventas || []).filter((v) => !v.sincronizado)
 
   async function copia() {
@@ -67,11 +74,15 @@ export default function Historial() {
         {[['ventas', 'Ventas'], ['veces', 'Sincronizaciones']].map(([k, t]) => <button type="button" key={k} aria-pressed={ver === k} onClick={() => setVer(k)} className={`min-h-12 rounded-xl border-2 font-medium ${ver === k ? 'border-gold-tinta bg-nude-light' : 'border-nude-linea bg-white'}`}>{t}</button>)}
       </div>
       {ver === 'ventas' ? <>
-        {(faltan.length > 0 || solo) && <label className="flex items-center gap-3 min-h-11 mb-2"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={solo} onChange={(e) => setSolo(e.target.checked)} /> Ver solo lo que falta sincronizar</label>}
+        {(faltan.length > 0 || ferias.some((f) => !f.sincronizado) || solo) && <label className="flex items-center gap-3 min-h-11 mb-2"><input type="checkbox" className="w-6 h-6 accent-gold-tinta" checked={solo} onChange={(e) => setSolo(e.target.checked)} /> Ver solo lo que falta sincronizar</label>}
         {!grupos.length && <div className="tarjeta"><Vacio>{solo ? 'No falta nada.' : 'Todavía no hay ventas.'}</Vacio></div>}
         <div className="grid gap-3">{grupos.slice(0, cuantas).map((g) => {
           const t = sumar(g.ventas), n = g.ventas.filter((v) => !v.sincronizado).length, hechas = g.ventas.filter((v) => !v.anulada_en).length
-          return <Pliegue key={g.k} titulo={g.titulo} aviso={n > 0 && `${n} sin sincronizar`} sub={<>{fecha(g.dia)}, {cuantos(hechas, 'venta', 'ventas')}{hechas < g.ventas.length && ` y ${cuantos(g.ventas.length - hechas, 'borrada', 'borradas')}`}<Plata de={t} /></>} monto={t.total}>
+          return <Pliegue key={g.k} titulo={g.titulo} aviso={n > 0 ? `${n} sin sincronizar` : g.feria && !g.feria.sincronizado && 'Cambios sin sincronizar'} sub={<>{fecha(g.dia)}, {cuantos(hechas, 'venta', 'ventas')}{hechas < g.ventas.length && ` y ${cuantos(g.ventas.length - hechas, 'borrada', 'borradas')}`}<Plata de={t} /></>} monto={t.total}>
+            {g.feria && <div className="flex flex-wrap items-center gap-3 pt-3">
+              <p className="flex-1 min-w-48">{g.feria.lugar || (g.feria.lat == null ? 'Falta el lugar' : 'Marcada en el mapa')}. Gastos: {gs(g.feria.totalGastos)}{!g.feria.gastos_confirmados && ' (estimados)'}</p>
+              {puede && <button type="button" className="boton-claro" onClick={() => ir('prepararFeria', { id: g.feria.id, volver: 'historial' })}><Pencil size={18} /> Editar feria</button>}
+            </div>}
             <Vendidos ventas={g.ventas} soloVer estado />
           </Pliegue>
         })}</div>

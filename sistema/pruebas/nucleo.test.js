@@ -140,6 +140,10 @@ describe('ferias', () => {
     await n.terminarFeria(f)
     await n.guardarGastosReales(f, { combustible: 120000, comida: 30000, stand: 0, otros: 0 }, 40)
     expect((await n.ferias())[0]).toMatchObject({ totalGastos: 150000, ganancia: 250000, personas: 40, estimados: { stand: 200000 } })
+    const [antes] = await n.ferias()
+    await n.corregirFeria({ ...antes, nombre: 'Corregida', lugar: 'Plaza', lat: -25.3, lng: -57.5 }, null)
+    expect((await n.ferias())[0]).toMatchObject({ nombre: 'Corregida', lat: -25.3, estado: antes.estado, ventas: antes.ventas, gasto: antes.gasto, gastos_confirmados: antes.gastos_confirmados, sincronizado: 0 })
+    await n.corregirFeria({ ...antes, nombre: ' ' }, null).then(() => { throw new Error('tenía que fallar') }, (e) => expect(e.message).toContain('nombre'))
     expect(await n.resumen(SIEMPRE)).toMatchObject({ ventas: 1100000, gastos: 150000, ganancia: 290000 })
   })
   it('una sola abierta, y cerrada no se toca', async () => {

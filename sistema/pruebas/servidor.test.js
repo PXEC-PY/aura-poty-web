@@ -344,6 +344,12 @@ describe.skipIf(!url)('con servidor', () => {
     await tablet.n.guardarProducto({ ...p, nombre: 'Otro nombre' })
     await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
     const enWeb = await web.sinc.historial.lista(500)
+    // Feria ya sincronizada: en la tablet se completa el lugar y en la web los gastos. Quedan los dos.
+    const mia = async (a) => (await a.n.ferias()).find((x) => x.id === f)
+    await tablet.n.corregirFeria({ ...await mia(tablet), lugar: 'Luque', lat: -25.27, lng: -57.48 }, null)
+    await web.n.corregirFeria(await mia(web), { combustible: 7, comida: 8, stand: 9, otros: 0 }, 30)
+    await web.sinc.sincronizar(); await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+    for (const a of [tablet, web]) expect(await mia(a)).toMatchObject({ lugar: 'Luque', lat: -25.27, estado: 'cerrada', personas: 30, gastos_confirmados: 1, totalGastos: 24, ventas: 2000 })
     for (const r of mios) expect(enWeb.find((x) => x.id === r.id)).toMatchObject({ aparato: 'Prueba vende', usuario, estado: r.estado, mensaje: r.mensaje, detalle: r.detalle })
     expect((await web.n.todasLasVentas())[0]).toMatchObject({ sincronizado: 1, feria: 'Feria del historial' })
     await tablet.n.guardarProducto(p); await tablet.sinc.sincronizar()

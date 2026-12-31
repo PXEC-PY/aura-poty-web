@@ -10,10 +10,12 @@ import BuscarLugar from '../piezas/BuscarLugar.jsx'
 import Distancia, { useCamino } from '../piezas/Distancia.jsx'
 import Mapa, { pedirUbicacion } from '../piezas/Mapa.jsx'
 
-export default function PrepararFeria({ id }) {
+export default function PrepararFeria({ id, volver = 'resumenFeria' }) {
   const { ferias, negocio, hacer, ir } = useApp()
   const f = ferias.find((x) => x.id === id)
   const [d, setD] = useState(f || { nombre: '', sale_de: negocio.casa_lugar || 'Casa', lugar: '', lat: null, lng: null, fecha: diaLocal(), hora: '', estimados: {} })
+  // Si ya empezó o terminó se corrigen el lugar y los gastos. Las ventas no.
+  const hecha = !!f && f.estado !== 'preparada', campo = f?.estado === 'cerrada' ? 'gasto' : 'estimados'
   const [ocupado, setOcupado] = useState(false)
   const poner = (k) => (e) => setD((x) => ({ ...x, [k]: e.target.value }))
   const [casa, setCasa] = useState({ lat: negocio.casa_lat, lng: negocio.casa_lng })
@@ -32,16 +34,25 @@ export default function PrepararFeria({ id }) {
   }
   const referencia = (n) => setD((x) => ({ ...x, lugar: (x.lugar?.trim() ? `${x.lugar.trim()}, cerca de ${n}` : `Cerca de ${n}`).slice(0, 200) }))
   const sugeridos = marcando === 'feria' ? cerca.filter((n) => !d.lugar?.includes(n)) : []
-  const total = TIPOS_GASTO.reduce((s, t) => s + (d.estimados[t] ?? 0), 0)
+  const total = TIPOS_GASTO.reduce((s, t) => s + (d[campo][t] ?? 0), 0)
   const abierta = ferias.find((x) => x.estado === 'abierta')
   const aca = async () => { try { const p = await pedirUbicacion(); marcar(p) } catch (e) { toast.error(e.message) } }
 
+  const guardarCasa = async (n) => { if (casa.lat !== negocio.casa_lat || casa.lng !== negocio.casa_lng) await n.guardarCasa({ lugar: negocio.casa_lugar || d.sale_de, ...casa }) }
+  async function corregir() {
+    if (ocupado) return
+    setOcupado(true)
+    const g = Object.fromEntries(TIPOS_GASTO.map((t) => [t, d[campo][t] ?? 0]))
+    const cambio = TIPOS_GASTO.some((t) => g[t] !== f[campo][t]) || d.personas !== f.personas
+    if (await hacer(async (n) => { await guardarCasa(n); await n.corregirFeria(d, cambio ? g : null, d.personas) }, 'Cambios guardados')) ir(volver, { id })
+    setOcupado(false)
+  }
   async function guardar(empezar) {
     if (ocupado) return
     setOcupado(true)
     let nueva
     const ok = await hacer(async (n) => {
-      if (casa.lat !== negocio.casa_lat || casa.lng !== negocio.casa_lng) await n.guardarCasa({ lugar: negocio.casa_lugar || d.sale_de, ...casa })
+      await guardarCasa(n)
       nueva = await n.guardarFeria({ ...d, estimados: Object.fromEntries(TIPOS_GASTO.map((t) => [t, d.estimados[t] ?? 0])) })
     }, empezar ? null : 'Feria guardada')
     if (ok) setD((x) => ({ ...x, id: nueva }))
@@ -51,7 +62,7 @@ export default function PrepararFeria({ id }) {
   }
   return (
     <div className="max-w-5xl">
-      <h1 className="titulo mb-4">Preparar feria</h1>
+      <h1 className="titulo mb-4">{hecha ? 'Editar feria' : 'Preparar feria'}</h1>
       <div className="grid md:grid-cols-2 gap-4 items-start">
         <section className="tarjeta p-5 grid gap-4">
           <Campo etiqueta="Nombre de la feria"><input className="campo" value={d.nombre} onChange={poner('nombre')} placeholder="Feria de…" /></Campo>
@@ -73,24 +84,29 @@ export default function PrepararFeria({ id }) {
           <Distancia casa={casa} feria={d} camino={camino} />
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="boton-claro" onClick={aca}>Estoy acá</button>
-            <p className="text-sm text-tinta-media flex-1">Marca el lugar donde estás ahora. El mapa es opcional: podés empezar la feria igual.</p>
+            <p className="text-sm text-tinta-media flex-1">Marca el lugar donde estás ahora. {hecha ? 'Si no hay internet, el mapa se completa después.' : 'El mapa es opcional: podés empezar la feria igual.'}</p>
           </div>
         </section>
         <div className="grid gap-4">
           <section className="tarjeta p-5">
-            <h2 className="font-semibold text-lg mb-3">Cuánto calculás gastar</h2>
-            <div className="grid grid-cols-2 gap-3">{TIPOS_GASTO.map((t) => <Campo key={t} etiqueta={NOMBRE_GASTO[t]}><Monto valor={d.estimados[t] || null} alCambiar={(n) => setD((x) => ({ ...x, estimados: { ...x.estimados, [t]: n } }))} /></Campo>)}</div>
-            <p className="flex justify-between mt-4 text-lg"><span>Total estimado</span><strong className="tabular-nums">{gs(total)}</strong></p>
+            <h2 className="font-semibold text-lg mb-3">{campo === 'gasto' ? 'Cuánto se gastó' : 'Cuánto calculás gastar'}</h2>
+            <div className="grid grid-cols-2 gap-3">{TIPOS_GASTO.map((t) => <Campo key={t} etiqueta={NOMBRE_GASTO[t]}><Monto valor={d[campo][t] || null} alCambiar={(n) => setD((x) => ({ ...x, [campo]: { ...x[campo], [t]: n } }))} /></Campo>)}</div>
+            <p className="flex justify-between mt-4 text-lg"><span>{campo === 'gasto' ? 'Total' : 'Total estimado'}</span><strong className="tabular-nums">{gs(total)}</strong></p>
+            {campo === 'gasto' && <Campo etiqueta="Personas que se acercaron (opcional)" className="mt-4"><Monto valor={d.personas} alCambiar={(n) => setD((x) => ({ ...x, personas: n }))} /></Campo>}
           </section>
           <section className="tarjeta p-5 grid grid-cols-2 gap-3">
             <Campo etiqueta="Día"><input type="date" className="campo" value={d.fecha} onChange={poner('fecha')} /></Campo>
             <Campo etiqueta="Hora"><input type="time" className="campo" value={d.hora || ''} onChange={poner('hora')} /></Campo>
           </section>
-          {ES_WEB
+          {hecha ? <>
+            <button type="button" className="boton-oro min-h-14 text-lg" disabled={ocupado} onClick={corregir}>Guardar cambios</button>
+            <button type="button" className="boton-claro" onClick={() => ir(volver, { id })}>Cancelar</button>
+            <p className="text-sm">{ES_WEB ? 'Las ventas de la feria no cambian.' : 'Las ventas de la feria no cambian. El cambio queda en la tablet y sale al sincronizar.'}</p>
+          </> : <>{ES_WEB
             ? <><button type="button" className="boton-oro min-h-14 text-lg" disabled={ocupado} onClick={() => guardar(false)}>Guardar feria</button><p className="text-sm">La feria se empieza en la tablet. Antes de salir, tocá Sincronizar en la tablet para que aparezca.</p></>
             : <button type="button" className="boton-oro min-h-14 text-lg" disabled={ocupado || !!abierta} onClick={() => guardar(true)}>Empezar la feria</button>}
           {!ES_WEB && abierta && <p className="text-sm">Primero terminá {abierta.nombre}, que sigue abierta.</p>}
-          {!ES_WEB && <button type="button" className="boton-claro" disabled={ocupado} onClick={() => guardar(false)}>Guardar para después</button>}
+          {!ES_WEB && <button type="button" className="boton-claro" disabled={ocupado} onClick={() => guardar(false)}>Guardar para después</button>}</>}
         </div>
       </div>
     </div>

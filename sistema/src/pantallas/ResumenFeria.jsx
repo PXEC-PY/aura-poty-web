@@ -1,3 +1,4 @@
+import { Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { TIPOS_GASTO } from '../datos/nucleo.js'
 import { useApp, usePuedeCargar } from '../estado.js'
@@ -38,6 +39,7 @@ export default function ResumenFeria({ id, cargarGastos }) {
     <div className="max-w-6xl">
       <header className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div><h1 className="titulo">{f.nombre}</h1><p className="text-tinta-media">{fecha(f.fecha)}{f.hora && `, ${f.hora}`}{f.lugar && ` · de ${f.sale_de || 'casa'} a ${f.lugar}`}</p></div>
+        {puede && f.estado !== 'preparada' && <button type="button" className="boton-claro ml-auto" onClick={() => ir('prepararFeria', { id })}><Pencil size={18} /> Editar feria</button>}
         <button type="button" className="boton-claro" onClick={() => ir('ferias')}>Ver todas las ferias</button>
       </header>
       <p className="bg-nude-light border border-gold rounded-2xl p-4 mb-4 text-lg font-medium" data-prueba="veredicto">{veredicto(f)}</p>
