@@ -81,7 +81,7 @@ try {
   await B('Borrar').first().click(); await B('Sí, borrar').click(); await vendidos(7); total -= 80000
   await W(1000); cap('feria')
   await B('Terminar feria').click(); await B('Sí, terminar').click(); await B('Terminar la feria').click(); await B('Guardar gastos').click()
-  await p.getByText('Al llegar a tu casa').waitFor(); await W(500); cap('aviso'); await B('Entendido').click()
+  await p.getByText('Al llegar a tu casa').waitFor(); await W(500); cap('aviso'); await B(/^Entendido/).click()
   await ir('Inicio'); await p.getByText('solo en esta tablet').waitFor()
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('No se pudo terminar').waitFor(); await B('Más tarde').click(); console.log('ok sin internet avisa y no pierde nada')
 

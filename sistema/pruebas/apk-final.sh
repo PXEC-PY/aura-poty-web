@@ -3,7 +3,7 @@
 set -euo pipefail
 mkdir -p capturas
 ver() { for _ in 1 2 3 4 5 6; do adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1 && adb exec-out cat /sdcard/v.xml > /tmp/v.xml && return; sleep 2; done; }
-# tocar TEXTO [n]: toca el elemento cuyo texto empieza así
+# tocar TEXTO [n]: toca el elemento cuyo texto empieza así (=TEXTO: exacto). Si no está a la vista, baja por el borde derecho.
 tocar() {
   for _ in $(seq 12); do
     ver; P=$(python3 - "$1" "${2:-0}" <<'P'
@@ -11,14 +11,14 @@ import re,sys,html
 s=open('/tmp/v.xml',encoding='utf8').read();r=[]
 for n in re.findall(r'<node [^>]*>',s):
     t=[html.unescape(x) for x in re.findall(r' (?:text|content-desc)="([^"]*)"',n)]
-    if any(x.startswith(sys.argv[1]) for x in t):
+    if any(x==sys.argv[1][1:] if sys.argv[1][0]=='=' else x.startswith(sys.argv[1]) for x in t):
         a=list(map(int,re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"',n).groups()))
         if a[2]>a[0] and a[3]>a[1]: r.append(((a[0]+a[2])//2,(a[1]+a[3])//2))
 i=int(sys.argv[2])
 if len(r)>abs(i) or (i<0 and len(r)>=-i): print(*r[i])
 P
 )
-    [ -n "$P" ] && { adb shell input tap $P; sleep 2; echo "ok $1"; return; }; sleep 2
+    [ -n "$P" ] && { adb shell input tap $P; sleep 2; echo "ok $1"; return; }; adb shell input swipe 2480 1200 2480 500 400; sleep 2
   done
   echo "FALLA: no encontré $1"; adb exec-out screencap -p > capturas/f-falla.png; grep -oE 'text="[^"]+"' /tmp/v.xml | head -60; exit 1
 }
@@ -34,9 +34,8 @@ P=$(python3 -c "
 import re;s=open('/tmp/v.xml',encoding='utf8').read()
 a=[re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups() for n in re.findall(r'<node [^>]*>',s) if 'android.widget.EditText' in n][0];a=list(map(int,a));print((a[0]+a[2])//2,(a[1]+a[3])//2)")
 adb shell input tap $P; sleep 1; adb shell input text Prueba; adb shell input keyevent 111; sleep 1
-for _ in 1 2 3; do ver; grep -q 'Empezar la feria' /tmp/v.xml && break; adb shell input swipe 1200 1200 1200 400; sleep 1; done
-adb shell input swipe 1200 1200 1200 300 300; sleep 1; tocar 'Empezar la feria'
-hay 'Perfume Yara Rosa'; tocar 'Perfume Yara Rosa'; tocar 'Efectivo'; tocar 'Vendido' -1; sleep 2
+tocar 'Empezar la feria'
+hay 'Perfume Yara Rosa'; tocar 'Perfume Yara Rosa'; tocar 'Efectivo'; tocar '=Vendido'; sleep 2
 adb exec-out screencap -p > capturas/f-venta.png
 adb shell am force-stop com.pxec.aurapoty; sleep 2; adb shell am start -W -n com.pxec.aurapoty/.MainActivity; sleep 12
 hay 'Terminar feria'; hay 'Borrar'
