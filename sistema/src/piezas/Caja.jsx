@@ -1,5 +1,6 @@
 import { Minus, Plus, Search, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { CATEGORIAS } from '../datos/nucleo.js'
 import { useApp, useVenta } from '../estado.js'
 import { gs, sinAcentos } from '../formato.js'
@@ -48,13 +49,17 @@ export default function Caja({ lugar, feriaId = null, alVender, logo }) {
   const [guardando, setGuardando] = useState(false)
   const entrada = useRef(null)
 
-  const lista = useMemo(() => filtrar(todos.filter((p) => p.activo), texto, categoria), [todos, texto, categoria])
+  const lista = useMemo(() => filtrar(todos.filter((p) => p.activo && p.stock > 0), texto, categoria), [todos, texto, categoria])
   const items = (venta?.items || []).map((i) => ({ ...i, p: todos.find((p) => p.id === i.productoId) })).filter((i) => i.p)
   const total = items.reduce((s, i) => s + (i.precio ?? 0) * i.cantidad, 0)
   const pago = venta?.pago
   const efectivo = pago === 'efectivo' ? total : pago === 'dividido' ? venta.efectivo ?? 0 : 0
   const partidoOk = pago !== 'dividido' || (efectivo > 0 && efectivo < total)
-  const listo = items.length > 0 && pago && partidoOk && items.every((i) => i.precio !== null)
+  const pasados = items.filter((i) => i.cantidad > i.p.stock)
+  const listo = items.length > 0 && !pasados.length && pago && partidoOk && items.every((i) => i.precio !== null)
+
+  // Solo se vende lo que figura en stock.
+  const sumar = (p, tiene) => (tiene < p.stock ? agregar(lugar, p) : toast.error(`De ${p.nombre} no hay más: figuran ${p.stock}.`, { id: 'sin-mas' }))
 
   async function vender() {
     if (guardando) return
@@ -75,20 +80,20 @@ export default function Caja({ lugar, feriaId = null, alVender, logo }) {
           <div className="flex items-center gap-3">{logo}<div className="flex-1 min-w-0"><Buscador valor={texto} alCambiar={setTexto} entrada={entrada} /></div></div>
           <Categorias enFila valor={categoria} alCambiar={setCategoria} />
         </div>
-        {lista.length === 0 && <Vacio>{todos.length ? 'No hay productos con esa búsqueda.' : 'Todavía no hay productos. Cargalos en Productos.'}</Vacio>}
+        {lista.length === 0 && <Vacio>{todos.length ? 'No hay productos con stock en esta búsqueda. Si lo tenés, corregí su stock en Productos.' : 'Todavía no hay productos. Cargalos en Productos.'}</Vacio>}
         <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))]">
           {lista.map((p) => {
             const enVenta = items.find((i) => i.productoId === p.id)?.cantidad
             return (
               <div key={p.id} className="relative flex">
-                <button type="button" onClick={() => agregar(lugar, p)}
+                <button type="button" onClick={() => sumar(p, enVenta || 0)}
                   className={`w-full flex flex-col text-left bg-white rounded-xl overflow-hidden border-2 active:scale-[.97] transition-transform ${enVenta ? 'border-gold-tinta' : 'border-nude-linea'}`}>
                   <Foto producto={p} className="w-full h-[4.75rem] shrink-0" />
                   {enVenta && <span className="absolute top-1 right-1 bg-tinta text-white font-semibold rounded-full min-w-8 h-8 px-2 flex items-center justify-center">{enVenta}</span>}
                   <span className="flex-1 flex flex-col justify-between p-1.5">
                     <span className="text-[13px] leading-[1.15] line-clamp-2 min-h-[1.9rem]">{p.nombre}</span>
                     <span className="flex flex-wrap items-baseline justify-between gap-x-1 mt-0.5"><span className="font-semibold text-[15px]">{gs(p.precio)}</span>
-                      <span className={`text-xs ${p.stock <= p.stock_minimo ? 'text-alerta font-semibold' : 'text-tinta-media'}`}>{p.stock > 0 ? `Hay ${p.stock}` : 'Sin stock'}</span></span>
+                      <span className={`text-xs ${p.stock <= p.stock_minimo ? 'text-alerta font-semibold' : 'text-tinta-media'}`}>Hay {p.stock}</span></span>
                   </span>
                 </button>
                 {enVenta && <button type="button" aria-label={`Sacar uno de ${p.nombre}`} onClick={() => cantidad(lugar, p.id, enVenta - 1)} className="absolute top-0 left-0 w-11 h-11 flex items-center justify-center"><span className="w-8 h-8 rounded-full bg-white border border-gold-dark flex items-center justify-center"><Minus size={18} /></span></button>}
@@ -108,11 +113,11 @@ export default function Caja({ lugar, feriaId = null, alVender, logo }) {
           {items.map((i) => (
             <li key={i.productoId} className="border-t border-nude-light py-2.5">
               <p className="text-sm font-medium leading-tight">{i.p.nombre}</p>
-              {i.cantidad > i.p.stock && <p className="text-sm text-alerta font-semibold">Ojo: figuran {Math.max(0, i.p.stock)} en stock</p>}
+              {i.cantidad > i.p.stock && <p className="text-sm text-alerta font-semibold">{i.p.stock > 0 ? `Solo hay ${i.p.stock}. Bajá la cantidad.` : 'No tiene stock. Sacalo de la venta.'}</p>}
               <div className="flex items-center gap-1 mt-1.5">
                 <button type="button" aria-label={`Quitar uno de ${i.p.nombre}`} className="w-11 h-11 shrink-0 rounded-lg border border-gold-dark flex items-center justify-center" onClick={() => cantidad(lugar, i.productoId, i.cantidad - 1)}><Minus size={18} /></button>
                 <span className="w-8 text-center font-semibold tabular-nums">{i.cantidad}</span>
-                <button type="button" aria-label={`Agregar uno de ${i.p.nombre}`} className="w-11 h-11 shrink-0 rounded-lg border border-gold-dark flex items-center justify-center" onClick={() => cantidad(lugar, i.productoId, i.cantidad + 1)}><Plus size={18} /></button>
+                <button type="button" aria-label={`Agregar uno de ${i.p.nombre}`} className="w-11 h-11 shrink-0 rounded-lg border border-gold-dark flex items-center justify-center" onClick={() => sumar(i.p, i.cantidad)}><Plus size={18} /></button>
                 <Monto valor={i.precio} alCambiar={(n) => precio(lugar, i.productoId, n)} aria-label={`Precio de ${i.p.nombre}`} className="ml-auto w-24 min-w-0 h-11 border border-nude-linea rounded-lg px-2" />
               </div>
             </li>

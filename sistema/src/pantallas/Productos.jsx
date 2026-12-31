@@ -1,4 +1,4 @@
-import { Camera, History, Pencil, Plus, X } from 'lucide-react'
+import { Camera, Check, History, Pencil, Plus, X } from 'lucide-react'
 import { hexDe, problema, tipoDe, TIPOS } from '../datos/opciones.js'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -45,7 +45,7 @@ export default function Productos({ nuevo, ver }) {
         <table className="w-full text-right tabular-nums">
           <thead className="text-sm text-tinta-media"><tr>
             <th scope="col" className="text-left font-medium p-3">Producto</th>
-            {['Costo', 'Precio', 'Ganás', 'Vendidos', 'Stock'].map((t) => <th scope="col" key={t} className={`font-medium p-2 ${['Precio', 'Stock'].includes(t) ? '' : 'hidden sm:table-cell'}`}>{t}</th>)}
+            {['Costo', 'Precio', 'Ganás', 'Vendidos', 'Stock actual'].map((t) => <th scope="col" key={t} className={`font-medium p-2 ${['Precio', 'Stock actual'].includes(t) ? '' : 'hidden sm:table-cell'}`}>{t}</th>)}
             <th scope="col"><span className="sr-only">Acciones</span></th>
           </tr></thead>
           <tbody>
@@ -57,7 +57,7 @@ export default function Productos({ nuevo, ver }) {
                 <td className="p-2">{miles(p.precio)}</td>
                 <td className={`hidden sm:table-cell p-2 font-semibold ${p.precio < p.costo ? 'text-alerta' : 'text-sage-tinta'}`}>{p.costo ? `${p.precio < p.costo ? '− ' : ''}${miles(p.precio - p.costo)}` : '—'}</td>
                 <td className="p-2 hidden sm:table-cell">{p.vendidos}</td>
-                <td className={`p-2 font-semibold ${p.stock <= p.stock_minimo ? 'text-alerta' : ''}`}>{p.stock}</td>
+                <td className={`p-2 font-semibold ${p.stock <= p.stock_minimo ? 'text-alerta' : ''}`}>{puede ? <StockRapido p={p} /> : p.stock}</td>
                 <td className="p-2 whitespace-nowrap">
                   <button type="button" className="boton-claro px-3 mr-1" onClick={() => setStockDe(p.id)}><History size={18} /> <span className="sr-only sm:not-sr-only">Stock</span></button>
                   {puede && <button type="button" aria-label={`Editar ${p.nombre}`} className="boton px-3 hover:bg-nude-light" onClick={() => setEditar(p)}><Pencil size={18} /></button>}
@@ -68,17 +68,39 @@ export default function Productos({ nuevo, ver }) {
         </table>
         {!lista.length && <Vacio>{productos.length ? 'No hay productos con esa búsqueda.' : 'Todavía no hay productos.'}</Vacio>}
       </div>
-      <p className="text-sm text-tinta-media mt-2">Montos en guaraníes.</p>
+      <p className="text-sm text-tinta-media mt-2">Montos en guaraníes.{puede && ' Para cambiar el stock, tocá el número, escribí cuántos hay y guardá.'}{puede && ES_WEB && ' Si hubo una feria, primero sincronizá la tablet: si no, lo vendido se descuenta dos veces.'}</p>
       {editar && <Editar producto={editar} alCerrar={() => setEditar(null)} />}
       {elegido && <Stock producto={elegido} alCerrar={() => setStockDe(null)} />}
     </>
   )
 }
 
+/** El stock se cambia ahí mismo, sin abrir nada. */
+function StockRapido({ p }) {
+  const hacer = useApp((s) => s.hacer)
+  const [n, setN] = useState(p.stock)
+  const [ocupado, setOcupado] = useState(false)
+  useEffect(() => setN(p.stock), [p.stock])
+  const cambio = n !== null && n !== p.stock
+  async function guardar(e) {
+    e.preventDefault()
+    if (!cambio || ocupado) return
+    setOcupado(true)
+    await hacer((x) => x.ajustarStock(p.id, n), `${p.nombre}: ahora hay ${n}`)
+    setOcupado(false)
+  }
+  return (
+    <form onSubmit={guardar} className="inline-flex items-center gap-1">
+      <Monto valor={n} alCambiar={setN} aria-label={`Stock actual de ${p.nombre}`} className="w-16 h-11 border border-nude-linea rounded-lg px-2 bg-white font-semibold" onBlur={() => n === null && setN(p.stock)} />
+      {cambio && <button type="submit" disabled={ocupado} aria-label={`Guardar stock de ${p.nombre}`} className="w-11 h-11 rounded-lg bg-gold flex items-center justify-center"><Check size={20} /></button>}
+    </form>
+  )
+}
+
 function Editar({ producto, alCerrar }) {
   const hacer = useApp((s) => s.hacer)
   const [d, setD] = useState({ nombre: '', marca: '', descripcion: '', precio: null, costo: null, categoria: CATEGORIAS[0], genero: 'unisex', emoji: '✨', imagen: null, colores: [], activo: true, stock_minimo: 1, ...producto })
-  const [stockInicial, setStockInicial] = useState(null)
+  const [stock, setStock] = useState(producto.stock ?? null)
   const [ocupado, setOcupado] = useState(false)
   const poner = (k) => (e) => setD((x) => ({ ...x, [k]: e?.target ? e.target.value : e }))
 
@@ -99,11 +121,12 @@ function Editar({ producto, alCerrar }) {
   async function guardar(e) {
     e.preventDefault()
     if (d.precio === null || d.costo === null) return toast.error('Faltan el costo o el precio')
+    if (d.id && stock === null) return toast.error('Falta el stock actual')
     const mal = problema(d.colores)
     if (mal) return toast.error(mal)
     const colores = d.colores.map((c) => ({ id: c.id || crypto.randomUUID(), nombre: c.nombre.trim(), tipo: tipoDe(d), ...(c.hex && { hex: c.hex }), ...(c.imagen && { imagen: c.imagen }) }))
     setOcupado(true)
-    const ok = await hacer((n) => n.guardarProducto({ ...d, colores, imagen: d.imagen || colores.find((c) => c.imagen)?.imagen || null, stock_minimo: d.stock_minimo ?? 0 }, { stockInicial: stockInicial ?? 0 }), 'Producto guardado')
+    const ok = await hacer((n) => n.guardarProducto({ ...d, colores, imagen: d.imagen || colores.find((c) => c.imagen)?.imagen || null, stock_minimo: d.stock_minimo ?? 0 }, d.id ? { stock: stock === producto.stock ? null : stock } : { stockInicial: stock ?? 0 }), 'Producto guardado')
     setOcupado(false)
     if (ok) alCerrar()
   }
@@ -122,8 +145,7 @@ function Editar({ producto, alCerrar }) {
         <Campo etiqueta="Costo (Gs.)"><Monto valor={d.costo} alCambiar={poner('costo')} /></Campo>
         <Campo etiqueta="Precio (Gs.)"><Monto valor={d.precio} alCambiar={poner('precio')} /></Campo>
         {d.precio !== null && d.costo !== null && <p className={`sm:col-span-2 -mt-2 text-sm font-medium ${d.precio < d.costo ? 'text-alerta' : 'text-sage-tinta'}`}>{d.precio < d.costo ? 'Perdés' : 'Ganás'} {gs(Math.abs(d.precio - d.costo))} por unidad</p>}
-        {!d.id && <Campo etiqueta="Stock de hoy"><Monto valor={stockInicial} alCambiar={setStockInicial} /></Campo>}
-        <Campo etiqueta="Stock mínimo (avisa al llegar)"><Monto valor={d.stock_minimo} alCambiar={poner('stock_minimo')} /></Campo>
+        <Campo etiqueta="Stock actual (cuántos hay)"><Monto valor={stock} alCambiar={setStock} /></Campo>
         <Campo etiqueta="Género"><select className="campo" value={d.genero} onChange={poner('genero')}>{GENEROS.map((g) => <option key={g} value={g}>{g[0].toUpperCase() + g.slice(1)}</option>)}</select></Campo>
         <Campo etiqueta="Emoji (si no hay foto)"><input className="campo" maxLength={8} value={d.emoji || ''} onChange={poner('emoji')} /></Campo>
         <Campo etiqueta="Descripción" className="sm:col-span-2"><textarea rows={6} className="campo py-2" value={d.descripcion || ''} onChange={poner('descripcion')} /></Campo>
@@ -197,14 +219,14 @@ function Stock({ producto: p, alCerrar }) {
   return (
     <Ventana titulo={p.nombre} alCerrar={alCerrar} ancho="max-w-2xl">
       {ES_WEB && <p className="mb-2">Precio {gs(p.precio)}, {p.costo ? `costo ${gs(p.costo)}` : 'falta el costo'}. Se vendieron {p.vendidos}.</p>}
-      <p className="mb-4">Hay <strong className="text-2xl" data-prueba="stock">{p.stock}</strong> en stock. El mínimo es {p.stock_minimo}.</p>
+      <p className="mb-4">Hay <strong className="text-2xl" data-prueba="stock">{p.stock}</strong> en stock.</p>
       {puede && <><div className="grid grid-cols-2 gap-2 mb-4">
         {[['compra', 'Llegó mercadería'], ['ajuste', 'Corregir stock']].map(([k, t]) => <button type="button" key={k} aria-pressed={modo === k} onClick={() => { setModo(k); setCantidad(null) }} className={`min-h-12 rounded-xl border-2 font-medium ${modo === k ? 'border-gold-tinta bg-nude-light' : 'border-nude-linea'}`}>{t}</button>)}
       </div>
       <form onSubmit={guardar} className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end mb-5">
         <Campo etiqueta={modo === 'compra' ? '¿Cuántos llegaron?' : '¿Cuántos hay de verdad?'}><Monto valor={cantidad} alCambiar={setCantidad} /></Campo>
         {modo === 'compra' ? <Campo etiqueta="Costo por unidad (Gs.)"><Monto valor={costo} alCambiar={setCosto} /></Campo>
-          : <Campo etiqueta="Motivo"><input className="campo" placeholder="Conteo, rotura, pérdida…" value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>}
+          : <Campo etiqueta="Motivo (si querés)"><input className="campo" placeholder="Conteo, rotura, pérdida…" value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>}
         <button type="submit" className="boton-oro">Guardar</button>
         {ES_WEB && modo === 'ajuste' && <p className="sm:col-span-3 text-sm">Si hubo una feria, primero sincronizá la tablet. Si no, lo vendido se descuenta dos veces.</p>}
       </form></>}

@@ -155,11 +155,12 @@ export function crearSincronizador(db, negocioId, fotos) {
   // ── Traer ────────────────────────────────────────────────────────────────
   async function traer(c) {
     const todo = Object.fromEntries(NOMBRES.map((t) => [t, []]))
-    let posicion = c.posicion
+    let posicion = c.posicion, borrados = null
     for (let mas = true; mas;) {
       const d = await llamar(c.url, 'novedades', { token: c.token, params: { desde: posicion } })
       for (const t of NOMBRES) todo[t].push(...d.tablas[t])
       posicion = d.cursor
+      borrados = d.borrados
       mas = d.hay_mas
     }
     // Primero las ferias cerradas, para que nunca haya dos abiertas a la vez.
@@ -178,6 +179,16 @@ export function crearSincronizador(db, negocioId, fotos) {
           await t.ejecutar(`INSERT INTO ${tabla} (${columnas.join(', ')}, sincronizado) VALUES (${columnas.map(() => '?').join(', ')}, 1)
             ON CONFLICT (id) DO UPDATE SET ${fija ? '' : `${TABLAS[tabla].slice(1).map((k) => `${k} = excluded.${k}`).join(', ')}, `}sincronizado = 1
             ${fija ? '' : `WHERE ${tabla}.sincronizado = 1`}`, columnas.map((k) => (k === 'negocio_id' ? N : f[k])))
+        }
+      }
+      // Pruebas que se borraron en el servidor: se sacan también de acá. De a 400, por el límite de SQLite.
+      for (const tabla of ['movimientos_stock', 'venta_items', 'ventas', 'gastos', 'ferias', 'historial']) {
+        const ids = borrados?.[tabla] || []
+        for (let i = 0; i < ids.length; i += 400) {
+          const x = ids.slice(i, i + 400), en = `(${x.map(() => '?').join(', ')})`
+          // Lo que cuelga de una venta borrada (por ejemplo, su anulación hecha en este aparato) también se va.
+          if (tabla === 'ventas') for (const h of ['movimientos_stock', 'venta_items']) await t.ejecutar(`DELETE FROM ${h} WHERE venta_id IN ${en}`, x)
+          await t.ejecutar(`DELETE FROM ${tabla} WHERE id IN ${en}`, x)
         }
       }
       await t.ejecutar('UPDATE conexion SET posicion = ? WHERE negocio_id = ?', [posicion, N])

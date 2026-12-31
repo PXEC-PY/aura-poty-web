@@ -8,10 +8,12 @@ function historial_guardar(): array
     $registros = cuerpo()['registros'] ?? null;
     if (!is_array($registros) || count($registros) > 50) throw new Aviso('Pedido no válido');
     $instante = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/D', $v);
+    $borrados = borrados($s['negocio_id'])['historial'] ?? [];
     foreach ($registros as $r) {
         if (!is_array($r) || !is_string($r['id'] ?? null) || !preg_match('/^[0-9a-f-]{36}$/D', $r['id']) || !$instante($r['empezo_en'] ?? null)
             || (($r['termino_en'] ?? null) !== null && !$instante($r['termino_en'])) || !in_array($r['estado'] ?? null, ['bien', 'error', 'cortada'], true)
             || !is_string($r['detalle'] ?? null) || strlen($r['detalle']) > 4000000 || !historial_valido(json_decode($r['detalle'], true))) throw new Aviso('Pedido no válido');
+        if (isset($borrados[$r['id']])) continue;
         // Reenviar el mismo no cambia nada.
         consulta('INSERT IGNORE INTO historial (id, negocio_id, aparato, usuario, empezo_en, termino_en, estado, mensaje, detalle, creado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())',
             [$r['id'], $s['negocio_id'], $s['aparato'], $s['usuario'], $r['empezo_en'], $r['termino_en'] ?? null, $r['estado'], is_string($r['mensaje'] ?? null) ? mb_substr($r['mensaje'], 0, 500) : null, $r['detalle']]);

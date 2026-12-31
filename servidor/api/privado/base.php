@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 const RUTA_CONFIG = __DIR__ . '/config.php';
 const RUTA_CODIGO = __DIR__ . '/codigo.php';
-const VERSION = 7; // Subirla cuando cambian las tablas, y agregar el paso en actualizar.php
+const VERSION = 8; // Subirla cuando cambian las tablas, y agregar el paso en actualizar.php
 const CARPETA_FOTOS = __DIR__ . '/fotos';
 
 ini_set('zend.exception_ignore_args', '1'); // Que ninguna contraseña termine en el registro de errores.

@@ -11,7 +11,7 @@ execSync(`npx vite build --mode web --outDir "${salida}" --emptyOutDir`, { cwd: 
 const servidor = fileURLToPath(new URL('../../servidor/', import.meta.url))
 cpSync(servidor, salida, {
   recursive: true,
-  filter: (r) => !/README\.md$|\.gitkeep$|config\.php$|codigo\.php$|\.webp$/.test(r),
+  filter: (r) => !/README\.md$|\.gitkeep$|config\.php$|codigo\.php$|\.sql$|\.webp$/.test(r),
 })
 const c = randomBytes(6).toString('hex').toUpperCase().match(/.{4}/g).join('-')
 writeFileSync(`${salida}/api/privado/codigo.php`, `<?php\nreturn '${c}';\n`)

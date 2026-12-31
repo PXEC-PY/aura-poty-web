@@ -51,16 +51,26 @@ describe('stock', () => {
     await Promise.all([n.anularVenta(v), n.anularVenta(v)])
     expect(await stock(id)).toBe(5)
   })
-  it('el ajuste guarda la diferencia y exige motivo', async () => {
+  it('el ajuste guarda la diferencia, con o sin motivo', async () => {
     const id = await n.guardarProducto(prod(), { stockInicial: 5 })
-    await expect(n.ajustarStock(id, 3, ' ')).rejects.toThrow('motivo')
+    expect(await n.ajustarStock(id, 5)).toBe(0)
     expect(await n.ajustarStock(id, 3, 'rotura')).toBe(-2)
     expect(await stock(id)).toBe(3)
+    const [p] = await n.productos()
+    await n.guardarProducto(p) // Editar otra cosa no toca el stock.
+    expect((await n.historial(id)).length).toBe(2)
+    await n.guardarProducto(p, { stock: 8 })
+    expect(await stock(id)).toBe(8)
+    await expect(n.guardarProducto({ ...p, nombre: 'Otro' }, { stock: -1 })).rejects.toThrow('Stock actual')
   })
-  it('deja vender sin stock y queda en negativo', async () => {
+  it('no deja vender lo que no hay', async () => {
     const id = await n.guardarProducto(prod())
-    await vender(id, 1, 100000)
-    expect(await stock(id)).toBe(-1)
+    await expect(vender(id, 1, 100000)).rejects.toThrow('no tiene stock')
+    await n.ajustarStock(id, 3)
+    await expect(n.registrarVenta({ id: nuevoId(), items: [{ productoId: id, cantidad: 2, precio: 1 }, { productoId: id, cantidad: 2, precio: 1 }], efectivo: 4, transferencia: 0 })).rejects.toThrow('hay 3')
+    expect(await stock(id)).toBe(3)
+    await vender(id, 3, 100000)
+    expect(await stock(id)).toBe(0)
   })
 })
 

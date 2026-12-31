@@ -64,12 +64,14 @@ function guardar_lote(string $negocio, array $lote, bool $desde_web = false, ?ca
     $cambio = (int) consulta('SELECT ultimo_cambio FROM negocios WHERE negocio_id = ? FOR UPDATE', [$negocio])->fetchColumn();
     $anotar ??= fn (string $que) => null;
     $ventas = [];
+    $borrados = borrados($negocio);
     if ($desde !== null) avisar_ajustes($negocio, (array) ($lote['movimientos_stock'] ?? []), $desde, $de);
     foreach (TABLAS as $tabla => $columnas) {
         $filas = $lote[$tabla] ?? [];
         if (!is_array($filas) || count($filas) > 5000) throw new Aviso("Demasiados datos juntos en $tabla");
         foreach ($filas as $cruda) {
             $f = revisar($tabla, $cruda);
+            if (isset($borrados[$tabla][$f['id'] ?? '']) || isset($borrados['ventas'][$f['venta_id'] ?? ''])) continue;
             $clave = $tabla === 'negocios' ? [$negocio] : [$negocio, $f['id']];
             $donde = $tabla === 'negocios' ? 'negocio_id = ?' : 'negocio_id = ? AND id = ?';
             $hay = consulta("SELECT * FROM $tabla WHERE $donde", $clave)->fetch();
@@ -196,6 +198,14 @@ function modificacion(string $tabla, array $hay, array $f): array
     return $f;
 }
 
+/** Pruebas borradas: tabla => [id => true]. */
+function borrados(string $negocio): array
+{
+    $r = [];
+    foreach (consulta('SELECT tabla, fila_id FROM borrados WHERE negocio_id = ?', [$negocio])->fetchAll() as $f) $r[$f['tabla']][$f['fila_id']] = true;
+    return $r;
+}
+
 /** Todo lo que cambió después de $desde, en páginas. */
 function novedades(string $negocio, int $desde, int $pagina = 1000): array
 {
@@ -216,5 +226,6 @@ function novedades(string $negocio, int $desde, int $pagina = 1000): array
             $r[$tabla][] = $f;
         }
     }
-    return ['tablas' => $r, 'cursor' => $corte, 'hay_mas' => $corte < $hasta];
+    return ['tablas' => $r, 'cursor' => $corte, 'hay_mas' => $corte < $hasta,
+        'borrados' => $corte < $hasta ? null : (object) array_map('array_keys', borrados($negocio))];
 }

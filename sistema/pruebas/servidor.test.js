@@ -2,6 +2,7 @@
 // AURA_API=http://localhost/aura/api/ AURA_USUARIO=... AURA_CLAVE=... npm test
 import initSqlJs from 'sql.js'
 import { createHmac } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { crearNucleo, nuevoId, prepararBase } from '../src/datos/nucleo.js'
@@ -9,7 +10,7 @@ import { cargarPrueba } from '../src/datos/prueba.js'
 import { crearSincronizador, direccionApi, llamar } from '../src/datos/sincronizar.js'
 import { crearConexion } from '../src/datos/sqlite.js'
 
-const { AURA_WEB: WEB, AURA_API: url, AURA_USUARIO: usuario, AURA_CLAVE: clave } = process.env
+const { AURA_WEB: WEB, AURA_API: url, AURA_USUARIO: usuario, AURA_CLAVE: clave, AURA_BASE: base } = process.env
 const SQL = await initSqlJs()
 const N = 'aura-poty'
 
@@ -352,6 +353,35 @@ describe.skipIf(!url)('con servidor', () => {
     await llamar(url, 'historial_guardar', { token: t, cuerpo: { registros: [{ ...mios[0], estado: 'error', detalle: JSON.stringify(mios[0].detalle) }] } })
     const otra = await aparato('consulta'); await otra.entrar(); await otra.sinc.sincronizar({ soloTraer: true })
     expect((await otra.sinc.historial.lista(500)).find((r) => r.id === mios[0].id).estado).toBe('bien')
+  })
+  // AURA_BASE: nombre de la base local, para correr el mismo SQL que se usa en el hosting.
+  it.skipIf(!base)('las pruebas borradas salen de todos los aparatos y no vuelven, sin tocar lo demás', async () => {
+    await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+    const antes = await foto(tablet)
+    const f = await tablet.n.guardarFeria({ nombre: 'De prueba', fecha: '2026-12-31', estimados: { stand: 5 } })
+    await tablet.n.empezarFeria(f)
+    const p = (await tablet.n.productos()).find((x) => x.stock > 3)
+    const vender = (feriaId) => tablet.n.registrarVenta({ id: nuevoId(), feriaId, items: [{ productoId: p.id, cantidad: 1, precio: 10 }], efectivo: 10, transferencia: 0 })
+    const v = [await vender(f), await vender(f), await vender(null)]
+    await tablet.n.terminarFeria(f); await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+    const [h] = await tablet.sinc.historial.lista(1)
+    // La tablet borra una de esas ventas sin saber que ya no está en el servidor.
+    await tablet.n.anularVenta(v[2])
+    execFileSync('mariadb', [base], { input: `SET @ferias='${f}', @ventas='${v}', @historial='${h.id}';\n${readFileSync(new URL('../../servidor/borrar-pruebas.sql', import.meta.url), 'utf8')}` })
+    for (const a of [tablet, web]) {
+      await a.sinc.sincronizar()
+      expect(await foto(a)).toEqual(antes)
+      expect((await a.n.todasLasVentas()).filter((x) => v.includes(x.id))).toEqual([])
+      expect((await a.sinc.historial.lista(500)).some((x) => x.id === h.id)).toBe(false)
+      expect(await a.db.consultar('PRAGMA foreign_key_check')).toEqual([])
+    }
+    const nueva = await aparato('consulta'); await nueva.entrar(); await nueva.sinc.sincronizar({ soloTraer: true })
+    expect((await foto(nueva)).productos).toEqual(antes.productos)
+    // Un aparato que todavía la tuviera sin mandar tampoco la revive.
+    await tablet.db.transaccion((t) => t.ejecutar("INSERT INTO ventas (id, negocio_id, total, efectivo, transferencia, creado_en, actualizado_en) SELECT ?, negocio_id, 0, 0, 0, creado_en, creado_en FROM negocios", [v[0]]))
+    await tablet.sinc.sincronizar()
+    expect(await foto(tablet)).toEqual(antes)
+    expect((await tablet.n.todasLasVentas()).some((x) => x.id === v[0])).toBe(false)
   })
   it('rechaza lotes malos enteros', async () => {
     const t = await token(tablet), a = new Date().toISOString(), [p] = await tablet.n.productos()

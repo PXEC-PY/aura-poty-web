@@ -100,4 +100,8 @@ return [
         orden BIGINT AUTO_INCREMENT UNIQUE, id $id NOT NULL, $neg, aparato VARCHAR(120) NOT NULL, usuario VARCHAR(60) NOT NULL,
         empezo_en $instante NOT NULL, termino_en $instante, estado ENUM('bien', 'error', 'cortada') NOT NULL, mensaje VARCHAR(500) NULL, detalle MEDIUMTEXT NOT NULL,
         creado_en DATETIME NOT NULL, PRIMARY KEY (negocio_id, id) $fin",
+
+    // Pruebas borradas a pedido de la dueña. Cada aparato las saca al sincronizar y, si las reenvía, no vuelven a entrar.
+    "CREATE TABLE IF NOT EXISTS borrados (
+        $neg, tabla VARCHAR(20) CHARACTER SET ascii NOT NULL, fila_id $id NOT NULL, creado_en DATETIME NOT NULL, PRIMARY KEY (negocio_id, tabla, fila_id) $fin",
 ];

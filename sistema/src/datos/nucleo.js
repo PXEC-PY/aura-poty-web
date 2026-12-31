@@ -64,13 +64,14 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
     FROM productos p WHERE p.negocio_id = ? ORDER BY p.nombre COLLATE NOCASE`, [N]))
     .map((p) => ({ ...p, activo: !!p.activo, colores: JSON.parse(p.colores) }))
 
-  async function guardarProducto(d, { stockInicial = 0 } = {}) {
+  async function guardarProducto(d, { stockInicial = 0, stock = null } = {}) {
     const nombre = texto(d.nombre)
     if (!nombre) throw new Error('Falta el nombre del producto')
     entero(d.precio, 'Precio', { minimo: 1 })
     entero(d.costo, 'Costo')
     entero(d.stock_minimo, 'Stock mínimo')
     entero(stockInicial, 'Stock')
+    if (stock !== null) entero(stock, 'Stock actual')
     if (!CATEGORIAS.includes(d.categoria)) throw new Error('Elegí una categoría')
     const a = ahora()
     const campos = [nombre, texto(d.marca), texto(d.descripcion), d.precio, d.costo, d.categoria, d.genero || 'unisex',
@@ -80,6 +81,7 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
         await t.ejecutar(`UPDATE productos SET nombre = ?, marca = ?, descripcion = ?, precio = ?, costo = ?, categoria = ?, genero = ?,
           emoji = ?, imagen = ?, colores = ?, activo = ?, stock_minimo = ?, actualizado_en = ?, sincronizado = 0
           WHERE id = ? AND negocio_id = ?`, [...campos, a, d.id, N])
+        if (stock !== null) await ajustar(t, d.id, stock)
         return d.id
       }
       const id = nuevoId()
@@ -101,14 +103,14 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
   })
 
   // La persona cuenta y escribe cuántos hay; se guarda la diferencia como movimiento.
-  const ajustarStock = (productoId, contado, motivo) => db.transaccion(async (t) => {
+  const ajustarStock = (productoId, contado, motivo) => db.transaccion((t) => ajustar(t, productoId, contado, motivo))
+  async function ajustar(t, productoId, contado, motivo) {
     entero(contado, 'Cantidad')
-    if (!texto(motivo)) throw new Error('Escribí el motivo del ajuste')
     const { s } = await uno(t, 'SELECT COALESCE(SUM(cantidad), 0) AS s FROM movimientos_stock WHERE producto_id = ?', [productoId])
     if (contado === s) return 0
     await mover(t, { productoId, cantidad: contado - s, tipo: 'ajuste', motivo: texto(motivo) })
     return contado - s
-  })
+  }
 
   const historial = (productoId) => db.consultar(`
     SELECT * FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY creado_en, rowid) AS orden, SUM(cantidad) OVER (ORDER BY creado_en, rowid) AS queda
@@ -149,6 +151,11 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
       if (efectivo + transferencia !== total) throw new Error('El pago no coincide con el total')
       await t.ejecutar('INSERT INTO ventas (id, negocio_id, feria_id, total, efectivo, transferencia, creado_en, actualizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [id, N, feriaId, total, efectivo, transferencia, a, a])
+      const pedidos = items.reduce((m, i) => m.set(i.productoId, (m.get(i.productoId) || 0) + i.cantidad), new Map())
+      for (const [productoId, cuantos] of pedidos) {
+        const p = await uno(t, `SELECT nombre, COALESCE((SELECT SUM(cantidad) FROM movimientos_stock m WHERE m.producto_id = p.id), 0) AS stock FROM productos p WHERE id = ? AND negocio_id = ?`, [productoId, N])
+        if (p && p.stock < cuantos) throw new Error(p.stock > 0 ? `De ${p.nombre} hay ${p.stock}. No se puede vender ${cuantos}.` : `${p.nombre} no tiene stock.`)
+      }
       for (const i of items) {
         const p = await uno(t, 'SELECT nombre, costo FROM productos WHERE id = ? AND negocio_id = ?', [i.productoId, N])
         if (!p) throw new Error('Un producto de la venta ya no existe')
