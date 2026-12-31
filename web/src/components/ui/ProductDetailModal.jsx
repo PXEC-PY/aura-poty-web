@@ -124,8 +124,8 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
       if (!addItem(currentProduct, selectedVariant)) return toast.error('No queda más stock de este producto')
       const colorText = selectedVariant ? ` — ${selectedVariant.color_name}` : ''
       toast.success(`${currentProduct.name}${colorText} agregado`, {
-        style: { background: '#1a1a1a', color: '#fff', border: '1px solid #c9a874' },
-        iconTheme: { primary: '#c9a874', secondary: '#1a1a1a' },
+        style: { background: '#281732', color: '#fff', border: '1px solid #ff9dbb' },
+        iconTheme: { primary: '#ff9dbb', secondary: '#281732' },
       })
     }
     onClose()
@@ -238,7 +238,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                     <button
                       onClick={() => { setImgLoaded(false); setSelectedVariant(null) }}
                       className={`shrink-0 w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${
-                        selectedVariant === null ? 'border-gold scale-105' : 'border-white/20 opacity-70'
+                        selectedVariant === null ? 'border-rosa scale-105' : 'border-white/20 opacity-70'
                       }`}
                     >
                       <img src={currentProduct.image_url} alt="Principal" className="w-full h-full object-cover" />
@@ -250,7 +250,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                       onClick={() => handleSelectVariant(v)}
                       className={`shrink-0 w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${
                         selectedVariant?.color_name === v.color_name
-                          ? 'border-gold scale-105'
+                          ? 'border-rosa scale-105'
                           : 'border-white/20 opacity-70'
                       }`}
                     >
@@ -272,7 +272,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                   {selectedVariant?.title || currentProduct.name}
                 </h2>
                 {selectedVariant && !selectedVariant.title && (
-                  <p className="text-gold/70 text-sm mt-0.5">{selectedVariant.color_name}</p>
+                  <p className="text-rosa/70 text-sm mt-0.5">{selectedVariant.color_name}</p>
                 )}
                 {currentProduct.brand && (
                   <p className="text-white/40 text-sm mt-1">{currentProduct.brand}</p>
@@ -303,11 +303,11 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                         }`}
                       >
                         <div className={`w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${
-                          selectedVariant === null ? 'border-gold shadow-lg shadow-gold/20' : 'border-white/15'
+                          selectedVariant === null ? 'border-rosa shadow-lg shadow-rosa/20' : 'border-white/15'
                         }`}>
                           <img src={currentProduct.image_url} alt="Principal" className="w-full h-full object-cover" />
                         </div>
-                        <span className={`text-xs leading-none ${selectedVariant === null ? 'text-gold font-medium' : 'text-white/40'}`}>
+                        <span className={`text-xs leading-none ${selectedVariant === null ? 'text-rosa font-medium' : 'text-white/40'}`}>
                           Principal
                         </span>
                       </button>
@@ -324,7 +324,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                           }`}
                         >
                           <div className={`w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${
-                            isSelected ? 'border-gold shadow-lg shadow-gold/20' : 'border-white/15'
+                            isSelected ? 'border-rosa shadow-lg shadow-rosa/20' : 'border-white/15'
                           }`}>
                             {v.image_url ? (
                               <img src={v.image_url} alt={v.color_name} className="w-full h-full object-cover" />
@@ -334,7 +334,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                               </div>
                             )}
                           </div>
-                          <span className={`text-xs leading-none ${isSelected ? 'text-gold font-medium' : 'text-white/40'}`}>
+                          <span className={`text-xs leading-none ${isSelected ? 'text-rosa font-medium' : 'text-white/40'}`}>
                             {v.color_name}
                           </span>
                         </button>
@@ -350,14 +350,14 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
               <div className="border-t border-white/5 pt-4 mt-auto">
                 <div className="mb-4">
                   <p className="text-white/30 text-xs uppercase tracking-widest mb-1">Precio</p>
-                  <span className="text-gold font-bold text-3xl">
+                  <span className="text-rosa font-bold text-3xl">
                     Gs. {currentProduct.price?.toLocaleString('es-PY')}
                   </span>
                 </div>
                 <button
                   onClick={handleAdd}
                   disabled={soldOut}
-                  className="w-full btn-gold disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2.5 text-sm py-3.5"
+                  className="w-full btn-rosa disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2.5 text-sm py-3.5"
                 >
                   <ShoppingCart size={18} />
                   {soldOut ? 'Agotado' : addLabel || 'Agregar al carrito'}
@@ -480,7 +480,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                     className="shrink-0 w-[72%] sm:w-[calc(25%-9px)] text-left group"
                     style={{ scrollSnapAlign: 'start' }}
                   >
-                    <div className="bg-dark-700 border border-white/10 rounded-xl overflow-hidden group-hover:border-gold/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
+                    <div className="bg-dark-700 border border-white/10 rounded-xl overflow-hidden group-hover:border-rosa/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
                       <div className="aspect-square bg-dark-600 overflow-hidden">
                         {rel.image_url ? (
                           <img
@@ -495,13 +495,13 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
                         )}
                       </div>
                       <div className="p-2.5">
-                        <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-gold transition-colors duration-200">
+                        <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-rosa transition-colors duration-200">
                           {rel.name}
                         </p>
                         {rel.brand && (
                           <p className="text-white/30 text-xs mt-0.5">{rel.brand}</p>
                         )}
-                        <p className="text-gold text-sm font-bold mt-1.5">
+                        <p className="text-rosa text-sm font-bold mt-1.5">
                           Gs. {rel.price?.toLocaleString('es-PY')}
                         </p>
                       </div>

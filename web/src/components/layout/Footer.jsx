@@ -14,7 +14,7 @@ function InstagramIcon({ size = 16 }) {
 
 export default function Footer() {
   return (
-    <footer className="bg-dark-800 border-t border-white/8 mt-20">
+    <footer className="bg-dark-800 border-t border-white/10 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
 
@@ -24,12 +24,12 @@ export default function Footer() {
                 <img src="/logo.jpeg" alt="Aura Poty" className="w-full h-full object-cover" />
               </div>
               <div>
-                <span className="font-display text-xl text-white">Aura Poty</span>
-                <p className="text-white/60 text-xs tracking-widest">BEAUTY STORE</p>
+                <span className="font-display text-base text-white">Aura Poty</span>
+                <p className="text-white/60 text-xs">Belleza online</p>
               </div>
             </div>
             <p className="text-white/65 text-sm leading-relaxed">
-              Tienda online de perfumes, maquillaje y skincare en Paraguay. No tenemos local: elegís en la web y pedís por WhatsApp.
+              Tienda online de maquillaje, skincare y perfumes en Paraguay. No tenemos local: elegís en la web y pedís por WhatsApp.
               Envíos a todo el país.
             </p>
           </div>
@@ -44,7 +44,7 @@ export default function Footer() {
                 { to: '/carrito', label: 'Carrito' },
               ].map(link => (
                 <Link key={link.to} to={link.to}
-                  className="text-white/65 hover:text-gold text-sm transition-colors">
+                  className="text-white/65 hover:text-rosa text-sm transition-colors">
                   {link.label}
                 </Link>
               ))}
@@ -54,7 +54,7 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Categorías</h4>
             <div className="flex flex-col gap-2">
-              {CATEGORIES.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white/65 hover:text-gold text-sm transition-colors">{c}</Link>)}
+              {CATEGORIES.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white/65 hover:text-rosa text-sm transition-colors">{c}</Link>)}
             </div>
           </div>
 
@@ -79,7 +79,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/8 mt-10 pt-6 text-center text-white/60 text-xs">
+        <div className="border-t border-white/10 mt-10 pt-6 text-center text-white/60 text-xs">
           © {new Date().getFullYear()} Aura Poty. Todos los derechos reservados.
         </div>
       </div>

@@ -9,16 +9,16 @@ export default {
     extend: {
       colors: {
         dark: {
-          900: '#0a0a0a',
-          800: '#111111',
-          700: '#1a1a1a',
-          600: '#222222',
-          500: '#2a2a2a',
+          900: '#0d0611',
+          800: '#150a1b',
+          700: '#1f1127',
+          600: '#2b1836',
+          500: '#3b2349',
         },
-        gold: {
-          DEFAULT: '#c9a874',
-          light: '#dfc49a',
-          dark: '#a8864f',
+        rosa: {
+          DEFAULT: '#ff9dbb',
+          light: '#ffc6d7',
+          dark: '#d9567f',
         },
         sage: {
           DEFAULT: '#8fac8a',
@@ -33,7 +33,7 @@ export default {
       },
       fontFamily: {
         sans: ['Poppins', 'sans-serif'],
-        display: ['Cormorant Garamond', 'serif'],
+        display: ['Unbounded Variable', 'Poppins', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',

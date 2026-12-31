@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
 import LoadError from '../components/ui/LoadError'
 import ProductDetailModal from '../components/ui/ProductDetailModal'
 import { CATEGORIES as BASE_CATEGORIES, CATEGORY_META, categoriaDe, rutaCategoria, TEXTOS } from '../lib/constants'
+import { sinTildes, zonaDe, ZONAS } from '../lib/portada'
 import { useTitulo } from '../lib/useTitulo'
 import { useProductsStore } from '../store/useProductsStore'
 
@@ -19,18 +20,22 @@ export default function Catalog() {
   const products = useProductsStore(s => s.products)
   const status = useProductsStore(s => s.status)
   const loading = status === 'loading'
-  const [search, setSearch] = useState('')
+  const q = searchParams.get('q')
+  const [search, setSearch] = useState(q || '')
+  useEffect(() => { if (q !== null) setSearch(q) }, [q])
+  const [orden, setOrden] = useState('')
   const [showFilters, setShowFilters] = useState(false)
 
   const activeCategory = categoriaDe(categoria) || BASE_CATEGORIES.find(c => c === searchParams.get('cat')) || 'Todos'
   const meta = CATEGORY_META[activeCategory] || TEXTOS.catalogo
   const abierto = producto && products.find(p => p.url === `/producto/${producto}`)
   useTitulo(abierto ? `${abierto.name}${abierto.brand ? ` ${abierto.brand}` : ''} en Paraguay | Aura Poty` : producto ? null : meta.titulo)
+  const zona = ZONAS[searchParams.get('zona')] ? searchParams.get('zona') : null
   const activeGender = searchParams.get('gender') || 'Todos'
 
   const setFilter = (key, value) => {
     const params = new URLSearchParams(searchParams)
-    if (key === 'cat') { params.delete('cat'); return navigate({ pathname: value === 'Todos' ? '/catalogo' : rutaCategoria(value), search: params.toString() }, { preventScrollReset: true }) }
+    if (key === 'cat') { params.delete('cat'); params.delete('zona'); return navigate({ pathname: value === 'Todos' ? '/catalogo' : rutaCategoria(value), search: params.toString() }, { preventScrollReset: true }) }
     if (value === 'Todos') params.delete(key)
     else params.set(key, value)
     setSearchParams(params)
@@ -41,41 +46,49 @@ export default function Catalog() {
   const filtered = products.filter(p => {
     const matchCat = search || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase()
     const matchGender = activeGender === 'Todos' || p.gender?.toLowerCase() === activeGender.toLowerCase()
-    const matchSearch = !search || p.name?.toLowerCase().includes(search.toLowerCase()) || p.brand?.toLowerCase().includes(search.toLowerCase())
-    return matchCat && matchGender && matchSearch
+    const texto = sinTildes(`${p.name} ${p.brand || ''} ${p.category}`)
+    const matchSearch = sinTildes(search).split(/\s+/).every(palabra => texto.includes(palabra))
+    return matchCat && matchGender && matchSearch && (search || !zona || zonaDe(p) === zona)
   })
+  // Lo agotado queda siempre al final.
+  if (orden) filtered.sort((x, y) => (y.stock > 0) - (x.stock > 0) || (orden === 'menor' ? x.price - y.price : y.price - x.price))
 
   return (
     <div className="min-h-screen pt-24 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="mb-10">
-          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">{meta.h1}</h1>
-          <p className="text-white/65 mt-3 max-w-2xl">{meta.intro}</p>
+          <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">{zona ? ZONAS[zona].nombre : meta.h1}</h1>
+          <p className="text-white/65 mt-3 max-w-2xl">{zona ? `${ZONAS[zona].desc}, con envíos a todo el Paraguay.` : meta.intro}</p>
           <p className="text-white/60 mt-3 text-sm">{status === 'ready' ? `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
         </div>
 
         {/* Search + Filter toggle */}
         <div className="flex gap-3 mb-6">
           <div className="flex-1 relative">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/60" />
             <input
-              type="text"
+              type="search"
+              aria-label="Buscar productos o marcas"
+              autoFocus={q === ''}
               placeholder="Buscar productos o marcas..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full bg-dark-700 border border-white/10 rounded-full pl-11 pr-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-gold/50 text-sm"
+              className="w-full bg-dark-700 border border-white/10 rounded-full pl-11 pr-4 py-3 text-white placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:border-rosa/50 text-sm"
             />
             {search && (
-              <button onClick={() => setSearch('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">
+              <button aria-label="Borrar búsqueda" onClick={() => setSearch('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">
                 <X size={16} />
               </button>
             )}
           </div>
+          <select aria-label="Ordenar" value={orden} onChange={e => setOrden(e.target.value)} className="hidden sm:block bg-dark-700 border border-white/15 rounded-full px-4 text-sm text-white/80 focus:outline-none focus:border-rosa/50">
+            <option value="">Más nuevos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option>
+          </select>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-3 rounded-full border text-sm font-medium transition-all ${
-              showFilters ? 'bg-gold text-dark-900 border-gold' : 'border-white/15 text-white/70 hover:border-gold/50 hover:text-white'
+              showFilters ? 'bg-rosa text-dark-900 border-rosa' : 'border-white/15 text-white/70 hover:border-rosa/50 hover:text-white'
             }`}
           >
             <SlidersHorizontal size={16} />
@@ -93,9 +106,9 @@ export default function Catalog() {
                   {CATEGORIES.map(cat => (
                     <button key={cat} onClick={() => setFilter('cat', cat)}
                       className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
-                        activeCategory === cat
-                          ? 'bg-gold text-dark-900 border-gold font-medium'
-                          : 'border-white/15 text-white/70 hover:border-gold/40 hover:text-white'
+                        activeCategory === cat && !zona
+                          ? 'bg-rosa text-dark-900 border-rosa font-medium'
+                          : 'border-white/15 text-white/70 hover:border-rosa/40 hover:text-white'
                       }`}>
                       {cat}
                     </button>
@@ -109,8 +122,8 @@ export default function Catalog() {
                     <button key={g} onClick={() => setFilter('gender', g)}
                       className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
                         activeGender === g
-                          ? 'bg-gold text-dark-900 border-gold font-medium'
-                          : 'border-white/15 text-white/70 hover:border-gold/40 hover:text-white'
+                          ? 'bg-rosa text-dark-900 border-rosa font-medium'
+                          : 'border-white/15 text-white/70 hover:border-rosa/40 hover:text-white'
                       }`}>
                       {g}
                     </button>
@@ -126,9 +139,9 @@ export default function Catalog() {
           {CATEGORIES.map(cat => (
             <button key={cat} onClick={() => setFilter('cat', cat)}
               className={`shrink-0 px-4 py-2 rounded-full text-sm border transition-all ${
-                activeCategory === cat
-                  ? 'bg-gold text-dark-900 border-gold font-medium'
-                  : 'border-white/15 text-white/60 hover:border-gold/40 hover:text-white'
+                activeCategory === cat && !zona
+                  ? 'bg-rosa text-dark-900 border-rosa font-medium'
+                  : 'border-white/15 text-white/60 hover:border-rosa/40 hover:text-white'
               }`}>
               {cat}
             </button>
@@ -155,7 +168,7 @@ export default function Catalog() {
           </div>
         )}
       </div>
-      {producto && status === 'ready' && !abierto && <p role="alert" className="fixed bottom-24 inset-x-4 mx-auto max-w-md z-50 text-center rounded-xl bg-dark-600 border border-gold/40 text-white p-4">Ese producto ya no está disponible.</p>}
+      {producto && status === 'ready' && !abierto && <p role="alert" className="fixed bottom-24 inset-x-4 mx-auto max-w-md z-50 text-center rounded-xl bg-dark-600 border border-rosa/40 text-white p-4">Ese producto ya no está disponible.</p>}
       {abierto && <ProductDetailModal key={abierto.id} product={abierto} onClose={cerrar} />}
     </div>
   )

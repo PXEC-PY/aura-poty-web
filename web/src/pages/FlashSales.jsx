@@ -320,7 +320,7 @@ export default function FlashSales() {
                 className="shrink-0 w-[45%] sm:w-[calc(20%-10px)] text-left group"
                 style={{ scrollSnapAlign: 'start' }}
               >
-                <div className="bg-dark-800 border border-white/10 rounded-xl overflow-hidden group-hover:border-gold/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
+                <div className="bg-dark-800 border border-white/10 rounded-xl overflow-hidden group-hover:border-rosa/40 transition-all duration-300 group-hover:shadow-lg group-hover:shadow-black/30">
                   <div className="aspect-square bg-dark-700 overflow-hidden">
                     {product.image_url ? (
                       <img src={product.image_url} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -329,9 +329,9 @@ export default function FlashSales() {
                     )}
                   </div>
                   <div className="p-2.5">
-                    <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-gold transition-colors duration-200">{product.name}</p>
+                    <p className="text-white text-xs font-medium line-clamp-2 leading-tight group-hover:text-rosa transition-colors duration-200">{product.name}</p>
                     {product.brand && <p className="text-white/30 text-xs mt-0.5">{product.brand}</p>}
-                    <p className="text-gold text-sm font-bold mt-1.5">Gs. {Number(product.price).toLocaleString('es-PY')}</p>
+                    <p className="text-rosa text-sm font-bold mt-1.5">Gs. {Number(product.price).toLocaleString('es-PY')}</p>
                   </div>
                 </div>
               </button>

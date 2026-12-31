@@ -5,7 +5,7 @@ export default function LoadError() {
   return (
     <div className="text-center py-20" role="alert">
       <p className="text-white/60 mb-5">No pudimos cargar los productos. Revisá tu conexión.</p>
-      <button onClick={() => cargar(true)} className="btn-gold text-sm">Probar de nuevo</button>
+      <button onClick={() => cargar(true)} className="btn-rosa text-sm">Probar de nuevo</button>
     </div>
   )
 }

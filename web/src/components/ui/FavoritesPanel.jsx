@@ -15,8 +15,8 @@ export default function FavoritesPanel({ onClose }) {
     e.stopPropagation()
     if (!addItem(product, null)) return toast.error('No queda más stock de este producto')
     toast.success(`${product.name} agregado`, {
-      style: { background: '#1a1a1a', color: '#fff', border: '1px solid #c9a874' },
-      iconTheme: { primary: '#c9a874', secondary: '#1a1a1a' },
+      style: { background: '#281732', color: '#fff', border: '1px solid #ff9dbb' },
+      iconTheme: { primary: '#ff9dbb', secondary: '#281732' },
     })
   }
 
@@ -79,7 +79,7 @@ export default function FavoritesPanel({ onClose }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-white text-xs font-medium line-clamp-2 leading-tight">{product.name}</p>
                       {product.brand && <p className="text-white/30 text-xs mt-0.5">{product.brand}</p>}
-                      <p className="text-gold text-sm font-bold mt-1">
+                      <p className="text-rosa text-sm font-bold mt-1">
                         Gs. {product.price?.toLocaleString('es-PY')}
                       </p>
                     </div>
@@ -94,7 +94,7 @@ export default function FavoritesPanel({ onClose }) {
                       </button>
                       <button
                         onClick={(e) => handleAddCart(e, product)}
-                        className="p-1.5 rounded-lg text-white/30 hover:text-gold transition-colors"
+                        className="p-1.5 rounded-lg text-white/30 hover:text-rosa transition-colors"
                         title="Agregar al carrito"
                       >
                         <ShoppingCart size={14} />
