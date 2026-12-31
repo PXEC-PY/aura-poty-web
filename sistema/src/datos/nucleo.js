@@ -187,6 +187,14 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
   const ventasSinFeria = async (desde, hasta) => conItems(await db.consultar(
     'SELECT * FROM ventas WHERE negocio_id = ? AND feria_id IS NULL AND creado_en >= ? AND creado_en < ? ORDER BY creado_en DESC, rowid DESC', [N, desde, hasta]))
 
+  const todasLasVentas = async () => {
+    const items = await db.consultar(`SELECT i.id, i.venta_id, i.nombre, i.cantidad, i.precio, p.imagen, p.emoji FROM venta_items i JOIN productos p ON p.id = i.producto_id WHERE i.negocio_id = ? ORDER BY i.rowid`, [N])
+    const de = new Map()
+    for (const i of items) { if (de.has(i.venta_id)) de.get(i.venta_id).push(i); else de.set(i.venta_id, [i]) }
+    return (await db.consultar(`SELECT v.*, f.nombre AS feria FROM ventas v LEFT JOIN ferias f ON f.id = v.feria_id WHERE v.negocio_id = ? ORDER BY v.creado_en DESC, v.rowid DESC`, [N]))
+      .map((v) => ({ ...v, items: de.get(v.id) || [] }))
+  }
+
   const pendientes = async () => (await uno(db, 'SELECT COUNT(*) AS n FROM ventas WHERE negocio_id = ? AND sincronizado = 0', [N])).n
 
   // ── Ferias ───────────────────────────────────────────────────────────────
@@ -287,7 +295,7 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
 
   return {
     negocio, guardarCasa, productos, guardarProducto, cargarMercaderia, ajustarStock, historial,
-    registrarVenta, borradores, guardarBorrador, anularVenta, ventasDeFeria, ventasSinFeria, pendientes,
+    registrarVenta, borradores, guardarBorrador, anularVenta, ventasDeFeria, ventasSinFeria, todasLasVentas, pendientes,
     guardarFeria, empezarFeria, terminarFeria, guardarGastosReales, ferias, resumen, ranking,
   }
 }

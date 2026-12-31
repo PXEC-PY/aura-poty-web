@@ -94,4 +94,10 @@ return [
         id $id NOT NULL, $neg, huella CHAR(64) CHARACTER SET ascii NOT NULL, tabla VARCHAR(20) NOT NULL, fila_id VARCHAR(36) NOT NULL, nombre VARCHAR(200) NOT NULL,
         campo VARCHAR(40) NOT NULL, quedo TEXT NULL, otro TEXT NULL, quedo_de VARCHAR(10) NOT NULL, visto TINYINT NOT NULL DEFAULT 0, creado_en DATETIME NOT NULL,
         PRIMARY KEY (negocio_id, id), UNIQUE (negocio_id, huella) $fin",
+
+    // Histórico: qué mandó cada aparato en cada sincronización y cómo salió. Solo se agrega, nunca se cambia ni se borra.
+    "CREATE TABLE IF NOT EXISTS historial (
+        orden BIGINT AUTO_INCREMENT UNIQUE, id $id NOT NULL, $neg, aparato VARCHAR(120) NOT NULL, usuario VARCHAR(60) NOT NULL,
+        empezo_en $instante NOT NULL, termino_en $instante, estado ENUM('bien', 'error', 'cortada') NOT NULL, mensaje VARCHAR(500) NULL, detalle MEDIUMTEXT NOT NULL,
+        creado_en DATETIME NOT NULL, PRIMARY KEY (negocio_id, id) $fin",
 ];

@@ -3,6 +3,7 @@
 // - Del stock viajan solo los movimientos (+/-), nunca el número final.
 // - Lo que falta mandar nunca se pisa con lo que llega.
 // - Lo que se cambia va con cómo estaba antes: el servidor junta los dos lados y, si es el mismo dato, avisa.
+import { crearHistorial } from './historial.js'
 import { crearPanel } from './panel.js'
 import { TABLAS } from './tablas.js'
 export { TABLAS }
@@ -50,6 +51,7 @@ export function direccionApi(texto) {
 export function crearSincronizador(db, negocioId, fotos) {
   const N = negocioId
   const panel = crearPanel(db, N)
+  const historial = crearHistorial(db, N)
   const leerConexion = async () => (await db.consultar('SELECT * FROM conexion WHERE negocio_id = ?', [N]))[0] || null
 
   async function hayPendientes() {
@@ -73,6 +75,7 @@ export function crearSincronizador(db, negocioId, fotos) {
         await t.ejecutar('DELETE FROM antes')
         await t.ejecutar('DELETE FROM cola')
         await t.ejecutar('DELETE FROM guardado')
+        await t.ejecutar('UPDATE historial SET sincronizado = 0 WHERE aparato IS NULL') // El histórico no se borra: va también al servidor nuevo.
         await t.ejecutar('DELETE FROM conexion WHERE negocio_id = ?', [N])
       }
       await t.ejecutar(`INSERT INTO conexion (negocio_id, url, servidor_id, token, usuario) VALUES (?, ?, ?, ?, ?)
@@ -82,7 +85,7 @@ export function crearSincronizador(db, negocioId, fotos) {
 
   async function vaciar(t) {
     for (const tabla of [...NOMBRES].reverse()) if (tabla !== 'negocios') await t.ejecutar(`DELETE FROM ${tabla} WHERE negocio_id = ?`, [N])
-    for (const tabla of ['antes', 'cola', 'guardado', 'borradores']) await t.ejecutar(`DELETE FROM ${tabla}`)
+    for (const tabla of ['antes', 'cola', 'guardado', 'borradores', 'historial']) await t.ejecutar(`DELETE FROM ${tabla}`)
   }
 
   const olvidarToken = () => db.transaccion((t) => t.ejecutar('UPDATE conexion SET token = NULL WHERE negocio_id = ?', [N]))
@@ -220,9 +223,10 @@ export function crearSincronizador(db, negocioId, fotos) {
   }
   const nombreDe = async (id) => (await db.consultar('SELECT nombre FROM productos WHERE id = ?', [id]))[0]?.nombre || 'un producto'
 
-  async function sincronizar({ soloTraer = false, alTraer, alAvanzar = () => {} } = {}) {
+  async function sincronizar({ soloTraer = false, anotarVacias = false, alTraer, alAvanzar = () => {} } = {}) {
     const c = await leerConexion()
     if (!c?.token) throw new ErrorServidor('Hay que entrar con usuario y contraseña.', { estado: 401 })
+    const registro = soloTraer ? null : await historial.empezar({ vacias: anotarVacias })
     try {
       // Cada paso ocupa un tramo de la barra.
       const tramo = (desde, hasta, texto) => { alAvanzar(desde, texto); return (x) => alAvanzar(desde + (hasta - desde) * x, texto) }
@@ -239,10 +243,14 @@ export function crearSincronizador(db, negocioId, fotos) {
       await traerFotos(c, tramo(0.75, 1, 'Trayendo fotos…'))
       await db.transaccion((t) => t.ejecutar('UPDATE conexion SET ultima_vez = ? WHERE negocio_id = ?', [new Date().toISOString(), N]))
     } catch (e) {
+      await historial.terminar(registro, 'error', e.message)
       if (e.estado === 401) await olvidarToken()
       throw e
     }
+    await historial.terminar(registro, 'bien')
+    // Los datos ya llegaron. Si el histórico no sale ahora, sale en la próxima.
+    await historial.compartir((accion, x) => llamar(c.url, accion, { token: c.token, ...x }), { soloTraer }).catch(console.error)
   }
 
-  return { conexion: leerConexion, conectar, salir, sincronizar, hayPendientes, panel, traerPanel }
+  return { conexion: leerConexion, conectar, salir, sincronizar, hayPendientes, panel, historial, traerPanel }
 }

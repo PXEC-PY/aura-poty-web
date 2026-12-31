@@ -104,6 +104,7 @@ try {
   await p.getByText('Sale al sincronizar', { exact: true }).first().waitFor(); await W(2500); cap('ofertas'); console.log('ok oferta guardada sin internet')
   await ir('Productos'); await B('Editar Producto 9').click(); await p.getByLabel('Precio (Gs.)').fill('95000'); await p.getByRole('dialog').getByRole('button', { name: /Guardar/ }).last().click(); await p.getByRole('dialog').waitFor({ state: 'detached' })
   await pedir('enviar', JSON.stringify({ productos: [{ ...productos[8], costo: 55555, actualizado_en: new Date().toISOString() }] }), token)
+  await ir('Historial'); await p.locator('[data-prueba=estado]').getByText(/faltan? sincronizar/).waitFor(); await p.locator('[data-prueba=grupo] button').first().click(); await p.getByText('Falta sincronizar', { exact: false }).last().waitFor(); await W(500); cap('historial-pendiente'); console.log('ok historial muestra lo que falta, sin internet')
   await ir('Inicio'); await p.getByText('solo en esta tablet').waitFor()
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('No se pudo terminar').waitFor(); await B('Más tarde').click(); console.log('ok sin internet avisa y no pierde nada')
 
@@ -112,6 +113,8 @@ try {
   modo = 'colgar'; envios = 0; await B('Probar de nuevo').click(); while (!envios) await W(200)
   await abrir(); modo = 'normal'; await p.getByText('solo en esta tablet').waitFor(); console.log('ok cerrada a mitad de sincronizar: sigue pendiente')
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Listo, quedó sincronizado').waitFor(); await W(500); cap('listo'); await p.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click()
+  igual('historial en el servidor', sql("SELECT SUM(estado='error'), SUM(estado='cortada'), SUM(estado='bien') > 0 FROM historial"), '2 1 1')
+  await ir('Historial'); await p.getByText('Todo está en el servidor').waitFor(); await B('Sincronizaciones').click(); await p.getByText('Se cortó a la mitad').first().waitFor(); await p.locator('[data-prueba=grupo] button').first().click(); await W(500); cap('historial-veces'); await ir('Inicio')
   igual('avisos de pendientes', await p.getByText('solo en esta tablet').count(), 0)
   igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `8 1 ${total}`)
   igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 83)

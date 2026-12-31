@@ -134,6 +134,9 @@ export const ESQUEMA = [
   // Acciones de administrador hechas sin internet, y lo último que se supo del servidor. Ver panel.js.
   `CREATE TABLE IF NOT EXISTS cola (clave TEXT PRIMARY KEY, negocio_id TEXT NOT NULL, id TEXT NOT NULL, accion TEXT NOT NULL, datos TEXT NOT NULL, creado_en TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS guardado (clave TEXT PRIMARY KEY, negocio_id TEXT NOT NULL, datos TEXT NOT NULL)`,
+  // Qué se mandó en cada sincronización y cómo salió. Ver historial.js. "aparato" vacío: este mismo.
+  `CREATE TABLE IF NOT EXISTS historial (id TEXT PRIMARY KEY, negocio_id TEXT NOT NULL, aparato TEXT, usuario TEXT, empezo_en TEXT NOT NULL, termino_en TEXT,
+    estado TEXT NOT NULL, mensaje TEXT, detalle TEXT NOT NULL, sincronizado INTEGER NOT NULL DEFAULT 0)`,
   ...recordar,
   `CREATE INDEX IF NOT EXISTS mov_producto ON movimientos_stock (producto_id)`,
   `CREATE INDEX IF NOT EXISTS items_venta ON venta_items (venta_id)`,

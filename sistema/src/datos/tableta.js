@@ -55,4 +55,6 @@ export async function leerFoto(ruta) {
 /** Abre el menú de Android para mandar el archivo por WhatsApp, correo, etc. */
 export const compartirPdf = async (nombre, blob) => Tableta.compartirPdf({ nombre, datos: await enBase64(blob) })
 
+export const compartirPlanilla = async (nombre, blob) => Tableta.compartirPdf({ nombre, datos: await enBase64(blob), extension: 'csv', tipo: 'text/csv', titulo: 'Guardar una copia' })
+
 export const borrarTodo = () => Tableta.borrarTodo()

@@ -318,6 +318,41 @@ describe.skipIf(!url)('con servidor', () => {
       await tablet.sinc.sincronizar()
     })
   })
+  it('el historial guarda cada sincronización, también las que fallan, y se ve en los dos lados', async () => {
+    await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+    const antes = (await tablet.sinc.historial.lista(500)).length
+    const f = await tablet.n.guardarFeria({ nombre: 'Feria del historial', fecha: '2026-12-31', estimados: {} })
+    await tablet.n.empezarFeria(f)
+    const [p] = await tablet.n.productos()
+    await tablet.n.registrarVenta({ id: nuevoId(), feriaId: f, items: [{ productoId: p.id, cantidad: 2, precio: 1000 }], efectivo: 1500, transferencia: 500 })
+    await tablet.n.terminarFeria(f)
+    // Antes de sincronizar ya se ve, marcada como pendiente.
+    expect((await tablet.n.todasLasVentas())[0]).toMatchObject({ sincronizado: 0, feria: 'Feria del historial', efectivo: 1500, transferencia: 500, items: [{ nombre: p.nombre, cantidad: 2 }] })
+    const real = globalThis.fetch
+    globalThis.fetch = async () => { throw new Error('sin internet') }
+    await expect(tablet.sinc.sincronizar()).rejects.toThrow('No se perdió nada')
+    globalThis.fetch = real
+    // La app se cierra a la mitad: queda anotado como cortado.
+    await new Promise((ok) => setTimeout(ok, 5)); await tablet.sinc.historial.empezar({ vacias: true }); await new Promise((ok) => setTimeout(ok, 5))
+    await tablet.sinc.sincronizar()
+    const mios = (await tablet.sinc.historial.lista(500)).slice(0, 3)
+    expect(mios.map((r) => r.estado)).toEqual(['bien', 'cortada', 'error'])
+    expect((await tablet.sinc.historial.lista(500)).length).toBe(antes + 3)
+    for (const r of mios) expect(r.detalle).toMatchObject({ ventas: [{ feria: 'Feria del historial', total: 2000, efectivo: 1500, transferencia: 500, items: [{ nombre: p.nombre, cantidad: 2, precio: 1000 }] }], ferias: [{ nombre: 'Feria del historial', estado: 'cerrada' }] })
+    // Cambiar el nombre después no toca lo que quedó anotado.
+    await tablet.n.guardarProducto({ ...p, nombre: 'Otro nombre' })
+    await tablet.sinc.sincronizar(); await web.sinc.sincronizar()
+    const enWeb = await web.sinc.historial.lista(500)
+    for (const r of mios) expect(enWeb.find((x) => x.id === r.id)).toMatchObject({ aparato: 'Prueba vende', usuario, estado: r.estado, mensaje: r.mensaje, detalle: r.detalle })
+    expect((await web.n.todasLasVentas())[0]).toMatchObject({ sincronizado: 1, feria: 'Feria del historial' })
+    await tablet.n.guardarProducto(p); await tablet.sinc.sincronizar()
+    const t = await token(web), malo = { id: nuevoId(), empezo_en: new Date().toISOString(), estado: 'bien', detalle: '{"ventas":[{}]}' }
+    await expect(llamar(url, 'historial_guardar', { token: t, cuerpo: { registros: [malo] } })).rejects.toThrow('no válido')
+    // Ni se cambia ni se borra: reenviarlo distinto no hace nada.
+    await llamar(url, 'historial_guardar', { token: t, cuerpo: { registros: [{ ...mios[0], estado: 'error', detalle: JSON.stringify(mios[0].detalle) }] } })
+    const otra = await aparato('consulta'); await otra.entrar(); await otra.sinc.sincronizar({ soloTraer: true })
+    expect((await otra.sinc.historial.lista(500)).find((r) => r.id === mios[0].id).estado).toBe('bien')
+  })
   it('rechaza lotes malos enteros', async () => {
     const t = await token(tablet), a = new Date().toISOString(), [p] = await tablet.n.productos()
     const venta = { id: nuevoId(), feria_id: null, total: 10, efectivo: 10, transferencia: 0, anulada_en: null, creado_en: a, actualizado_en: a }
@@ -393,6 +428,7 @@ describe.skipIf(!url)('con servidor', () => {
         await expect(pedir(a, { mi_clave: 'limonada-fria-7', ...c }, ana)).rejects.toThrow('Solo un administrador')
       }
       await expect(llamar(url, 'enviar', { token: ana, cuerpo: {} })).rejects.toThrow('solo puede consultar')
+      await expect(llamar(url, 'historial_guardar', { token: ana, cuerpo: { registros: [] } })).rejects.toThrow('solo puede consultar')
       await expect(llamar(url, 'foto', { token: ana, blob: new Blob(['x']), params: { ruta: `fotos/${nuevoId()}.webp` } })).rejects.toThrow('solo puede consultar')
       for (const a of ['ofertas', 'administrar']) await expect(llamar(url, a, { token: ana })).rejects.toThrow('Solo un administrador')
       await expect(llamar(url, 'oferta_sacar', { token: ana, cuerpo: { id: 'x' } })).rejects.toThrow('Solo un administrador')

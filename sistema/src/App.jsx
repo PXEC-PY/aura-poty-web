@@ -1,4 +1,4 @@
-import { BarChart3, BookImage, House, Package, RefreshCw, Settings, ShoppingBag, Store, Zap } from 'lucide-react'
+import { BarChart3, BookImage, History, House, Package, RefreshCw, Settings, ShoppingBag, Store, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { App as Aparato } from '@capacitor/app'
@@ -9,6 +9,7 @@ import Ajustes from './pantallas/Ajustes.jsx'
 import Catalogo from './pantallas/Catalogo.jsx'
 import Comparar from './pantallas/Comparar.jsx'
 import Ferias from './pantallas/Ferias.jsx'
+import Historial from './pantallas/Historial.jsx'
 import Inicio from './pantallas/Inicio.jsx'
 import ModoFeria from './pantallas/ModoFeria.jsx'
 import Ofertas from './pantallas/Ofertas.jsx'
@@ -20,8 +21,8 @@ import { ES_WEB, publico } from './modo.js'
 import { Ventana } from './piezas/basicas.jsx'
 import Conectar from './piezas/Conectar.jsx'
 
-const MENU = [['inicio', 'Inicio', House], ['vender', 'Vender', ShoppingBag], ['productos', 'Productos', Package], ['ofertas', 'Ofertas', Zap, 'Ofertas relámpago'], ['ferias', 'Ferias', Store], ['comparar', 'Comparar', BarChart3], ['catalogo', 'Catálogo', BookImage], ['ajustes', 'Ajustes', Settings]]
-const PANTALLAS = { inicio: Inicio, vender: Vender, productos: Productos, ofertas: Ofertas, ferias: Ferias, prepararFeria: PrepararFeria, resumenFeria: ResumenFeria, comparar: Comparar, catalogo: Catalogo, ajustes: Ajustes }
+const MENU = [['inicio', 'Inicio', House], ['vender', 'Vender', ShoppingBag], ['productos', 'Productos', Package], ['ofertas', 'Ofertas', Zap, 'Ofertas relámpago'], ['ferias', 'Ferias', Store], ['comparar', 'Comparar', BarChart3], ['catalogo', 'Catálogo', BookImage], ['historial', 'Historial', History], ['ajustes', 'Ajustes', Settings]]
+const PANTALLAS = { inicio: Inicio, vender: Vender, productos: Productos, ofertas: Ofertas, ferias: Ferias, prepararFeria: PrepararFeria, resumenFeria: ResumenFeria, comparar: Comparar, catalogo: Catalogo, historial: Historial, ajustes: Ajustes }
 const GRUPO = { prepararFeria: 'ferias', resumenFeria: 'ferias' }
 
 export function useConexion() {
@@ -145,12 +146,12 @@ export default function App() {
           <img src={publico('logo.webp')} alt="" className={`w-14 h-14 ${ancho ? 'lg:w-24 lg:h-24' : ''} mx-auto rounded-full border-2 border-gold`} />
           {ancho && <p className="hidden lg:block font-display font-bold text-2xl text-gold-light mt-1">Aura Poty</p>}
         </div>
-        <nav className="flex sm:flex-col gap-0.5 sm:gap-1.5">
+        <nav className="flex overflow-x-auto sm:overflow-visible sm:flex-col gap-0.5 sm:gap-1.5">
           {menu.map(([k, t, Icono, largo]) => {
             const aca = (GRUPO[nombre] || nombre) === k
             return (
               <button type="button" key={k} onClick={() => ir(k)} aria-current={aca ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center gap-1 min-h-14 px-0.5 sm:px-1 justify-center rounded-xl text-[9px] min-[400px]:text-[10px] sm:text-xs font-medium ${ancho ? 'lg:flex-row lg:gap-3 lg:min-h-12 lg:px-3 lg:justify-start lg:text-base' : ''} focus-visible:outline-gold-light ${aca ? 'bg-gold text-tinta' : 'hover:bg-white/10'}`}>
+                className={`flex-1 min-w-[3.4rem] sm:min-w-0 flex flex-col items-center gap-1 min-h-14 px-0.5 sm:px-1 justify-center rounded-xl text-[10px] sm:text-xs font-medium ${ancho ? 'lg:flex-row lg:gap-3 lg:min-h-12 lg:px-3 lg:justify-start lg:text-base' : ''} focus-visible:outline-gold-light ${aca ? 'bg-gold text-tinta' : 'hover:bg-white/10'}`}>
                 <Icono size={22} className="shrink-0" /> {largo && ancho ? <><span className="lg:hidden">{t}</span><span className="hidden lg:inline text-left leading-tight">{largo}</span></> : t}
               </button>
             )

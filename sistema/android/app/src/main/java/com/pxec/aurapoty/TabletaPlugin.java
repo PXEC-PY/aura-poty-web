@@ -153,17 +153,17 @@ public class TabletaPlugin extends Plugin {
             File[] viejos = carpeta.listFiles();
             if (viejos != null) for (File f : viejos) f.delete();
             String nombre = llamada.getString("nombre", "Catálogo").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
-            File archivo = new File(carpeta, nombre + ".pdf");
+            File archivo = new File(carpeta, nombre + "." + llamada.getString("extension", "pdf"));
             try (FileOutputStream salida = new FileOutputStream(archivo)) {
                 salida.write(Base64.decode(llamada.getString("datos", ""), Base64.DEFAULT));
             }
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", archivo);
             Intent mandar = new Intent(Intent.ACTION_SEND)
-                .setType("application/pdf")
+                .setType(llamada.getString("tipo", "application/pdf"))
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             mandar.setClipData(ClipData.newRawUri(nombre, uri));
-            getActivity().startActivity(Intent.createChooser(mandar, "Compartir catálogo"));
+            getActivity().startActivity(Intent.createChooser(mandar, llamada.getString("titulo", "Compartir catálogo")));
             return new JSObject();
         });
     }

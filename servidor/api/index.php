@@ -7,6 +7,7 @@ require __DIR__ . '/privado/base.php';
 require __DIR__ . '/privado/tablas.php';
 require __DIR__ . '/privado/usuarios.php';
 require __DIR__ . '/privado/ofertas.php';
+require __DIR__ . '/privado/historial.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -207,6 +208,8 @@ try {
             return ['bien' => true];
         })(),
         'GET novedades' => novedades(sesion()['negocio_id'], max(0, (int) ($_GET['desde'] ?? 0))),
+        'POST historial_guardar' => historial_guardar(),
+        'GET historial' => historial(sesion()['negocio_id'], max(0, (int) ($_GET['desde'] ?? 0))),
         'POST fotos_que_faltan' => (function () {
             $s = sesion_que_carga();
             $rutas = cuerpo()['rutas'] ?? [];

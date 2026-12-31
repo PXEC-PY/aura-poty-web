@@ -46,7 +46,7 @@ export const useApp = create((set, get) => ({
         if (c?.token) await get().sinc.traerPanel(c).catch((e) => { if (e.estado !== 401) throw e })
         await get().recargar()
       }
-      await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
+      await get().sinc.sincronizar({ anotarVacias: !ES_WEB, soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar, alAvanzar: (parte, texto) => { if (!ES_WEB) set((s) => ({ avance: { ...s.avance, parte, texto } })) } })
       if (!callado && ES_WEB) toast.success('Datos al día')
       if (!ES_WEB) {
         const { url } = await get().sinc.conexion()
