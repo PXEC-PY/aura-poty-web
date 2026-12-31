@@ -31,7 +31,7 @@ export default function Escena({ productos }) {
         {p && (
           <Link key={p.id} to={p.url} aria-label={`Ver ${p.name}`} className="entra absolute inset-[9%] flex items-center justify-center">
             {r
-              ? <img src={r.src} alt={p.name} fetchPriority="high" className="animate-float w-full h-full object-contain drop-shadow-[0_28px_30px_rgba(8,2,12,0.55)]" />
+              ? <img src={r.src} alt={p.name} className="animate-float w-full h-full object-contain drop-shadow-[0_28px_30px_rgba(8,2,12,0.55)]" />
               : <span className="foto block w-[86%] aspect-square rounded-full overflow-hidden"><img src={p.image_url} alt={p.name} className="w-full h-full object-cover" /></span>}
           </Link>
         )}

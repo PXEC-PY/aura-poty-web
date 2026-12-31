@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, ChevronDown, MessageCircle, Package, Search, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
-import Escena from '../components/ui/Escena'
 import LoadError from '../components/ui/LoadError'
 import { CATEGORIES, rutaCategoria, TEXTOS, WHATSAPP } from '../lib/constants'
 import { destacados, imagenes, paraGrilla, recorteDe, zonaDe, ZONAS } from '../lib/portada'
@@ -53,10 +52,15 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden pt-20 md:pt-24">
-        <div className="absolute inset-0 [mask-image:linear-gradient(#000_70%,transparent)] bg-[radial-gradient(ellipse_70%_60%_at_85%_10%,rgba(226,209,179,0.15),transparent_70%),radial-gradient(ellipse_60%_60%_at_0%_100%,rgba(226,209,179,0.08),transparent_70%)]" />
-        <div className={`relative ${ANCHO} grid lg:grid-cols-2 gap-6 lg:gap-12 items-center pt-4 md:pt-6 pb-14 lg:min-h-[calc(100vh-6rem)]`}>
-          <div className="text-center lg:text-left">
+      <section className="relative overflow-hidden lg:h-[82vh] lg:min-h-[600px] lg:flex lg:items-center">
+        {/* La foto se funde con el fondo: a la izquierda en la computadora, abajo en el teléfono. */}
+        <div className="relative lg:absolute lg:inset-y-0 lg:right-0 h-[50svh] min-h-[360px] lg:h-auto lg:w-[60%] [mask-image:linear-gradient(#000_55%,transparent)] lg:[mask-image:linear-gradient(90deg,transparent,#000_38%)]">
+          <img src="/portada/modelo-1224.webp" srcSet="/portada/modelo-780.webp 780w, /portada/modelo-1224.webp 1224w" sizes="(min-width: 1024px) 60vw, 100vw" alt="Mujer con el pelo largo y maquillaje luminoso" fetchPriority="high" className="w-full h-full object-cover object-[50%_8%]" />
+        </div>
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-dark-900/85 to-transparent" />
+        <div className="hidden lg:block absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-dark-900 to-transparent" />
+        <div className={`relative w-full ${ANCHO} -mt-32 lg:mt-0 lg:pb-16 pb-4`}>
+          <div className="text-center lg:text-left lg:max-w-[560px]">
             <h1 className="font-display font-light text-white text-[1.75rem] sm:text-4xl xl:text-5xl leading-[1.18] text-balance mb-5">{TEXTOS.inicio.h1.replace(' en Paraguay', '')} <span className="text-gradient">en Paraguay</span></h1>
             <p className="text-white/75 text-base md:text-lg max-w-lg mx-auto lg:mx-0 mb-5 md:mb-7 leading-relaxed">{TEXTOS.inicio.intro}</p>
             <form className="relative max-w-lg mx-auto lg:mx-0" onSubmit={(e) => { e.preventDefault(); navigate(`/catalogo${buscar.trim() ? `?q=${encodeURIComponent(buscar.trim())}` : ''}`) }}>
@@ -70,11 +74,32 @@ export default function Home() {
               <Link to="/catalogo" className="hidden sm:inline-flex rounded-full px-4 py-2.5 text-sm text-arena hover:text-arena-light font-medium items-center gap-1.5">Ver todo <ArrowRight size={15} /></Link>
             </div>
           </div>
-          <Escena productos={arriba} />
         </div>
       </section>
 
-      <section className={`${ANCHO} pt-10 md:pt-16`}>
+      {(status === 'loading' || arriba.length > 0) && (
+        <section aria-label="Productos en stock" className={`relative ${ANCHO} pt-4 lg:pt-0 lg:-mt-28`}>
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h2 className="font-display text-white text-lg md:text-xl">Nuestros productos</h2>
+            <Link to="/catalogo" className="text-arena hover:text-arena-light text-sm font-medium inline-flex items-center gap-1.5">Ver todo <ArrowRight size={15} /></Link>
+          </div>
+          <div className="flex lg:grid lg:grid-cols-6 gap-3 md:gap-4 overflow-x-auto snap-x -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 [scrollbar-width:none]">
+            {arriba.map(p => {
+              const r = recorteDe(p)
+              return (
+                <Link key={p.id} to={p.url} className="group relative overflow-hidden shrink-0 w-[42vw] max-w-[190px] lg:w-auto lg:max-w-none snap-start scroll-ml-4 rounded-3xl bg-dark-700 border border-white/10 hover:border-arena/60 transition-colors p-4 flex flex-col">
+                  <div className="resplandor absolute w-[130%] aspect-square -left-[15%] -top-[20%] opacity-80 group-hover:opacity-100 transition-opacity" />
+                  <img src={r?.src || p.image_url} alt={p.name} className={`relative h-28 md:h-32 w-full group-hover:scale-105 transition-transform duration-500 ${r ? 'object-contain drop-shadow-[0_14px_16px_rgba(8,2,12,0.5)]' : 'object-cover rounded-2xl'}`} />
+                  <p className="relative text-white text-sm leading-snug line-clamp-2 mt-4 mb-1.5">{p.name}</p>
+                  <p className="relative text-arena text-sm font-semibold mt-auto">Gs. {p.price.toLocaleString('es-PY')}</p>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      <section className={`${ANCHO} pt-20 md:pt-28`}>
         <h2 className={`${H2} mb-7`}>¿Qué estás buscando?</h2>
         <div className="grid grid-cols-2 lg:flex gap-3 md:gap-5 mb-3 md:mb-5">
           {zonas.map(z => (
