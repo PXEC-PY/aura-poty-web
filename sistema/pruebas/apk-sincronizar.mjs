@@ -55,7 +55,7 @@ const B = (t, exact = true) => p.getByRole('button', { name: t, exact })
 const ir = (t) => p.getByRole('navigation').getByRole('button', { name: t }).click()
 const vendidos = (n) => p.waitForFunction((n) => document.querySelector('[data-prueba="vendidos"]')?.innerText === String(n), n)
 const internet = (si) => { sh(`shell cmd connectivity airplane-mode ${si ? 'disable' : 'enable'}`); si ? sh('reverse tcp:8090 tcp:8099') : execSync('adb reverse --remove-all') }
-setTimeout(() => { console.log('FALLA: tardó demasiado'); cap('falla'); process.exit(1) }, 540000).unref()
+setTimeout(() => { console.log('FALLA: tardó demasiado'); cap('falla'); process.exit(1) }, 780000).unref()
 try {
   sh('shell pm clear com.pxec.aurapoty'); internet(true); await abrir()
   await ir('Ajustes'); await B('Conectar').first().click()
@@ -70,8 +70,15 @@ try {
   const vender = async (n, i) => { await p.getByRole('button', { name: new RegExp(`Producto ${i}`) }).first().click(); await B(n % 2 ? 'Efectivo' : 'Transferencia').click(); await B('Vendido').click(); await vendidos(n); total += i * 10000 }
   for (let n = 1; n <= 6; n++) await vender(n, n)
   await abrir(); await vendidos(6); console.log('ok tras cerrar de golpe siguen las 6 ventas')
-  await vender(7, 7)
-  await B('Borrar').first().click(); await B('Sí, borrar').click(); await vendidos(6); total -= 70000
+  // Lo más bravo: matarla apenas se vende, sin darle tiempo a nada. No tiene que volver la venta hecha ni perderse la siguiente.
+  await p.getByText('Tocá un producto para empezar').waitFor()
+  await vender(7, 7); await abrir(); await vendidos(7)
+  await p.getByText('Tocá un producto para empezar').waitFor(); console.log('ok la venta hecha no vuelve al abrir')
+  // Y una venta a medio armar sí tiene que volver.
+  await p.getByRole('button', { name: /Producto 8/ }).first().click(); await B('Efectivo').click(); await W(300); await abrir()
+  igual('venta a medio armar', (await p.locator('[data-prueba="total"]').innerText()).replace(/\D/g, ''), 80000)
+  await B('Vendido').click(); await vendidos(8); total += 80000
+  await B('Borrar').first().click(); await B('Sí, borrar').click(); await vendidos(7); total -= 80000
   await W(1000); cap('feria')
   await B('Terminar feria').click(); await B('Sí, terminar').click(); await B('Terminar la feria').click(); await B('Guardar').click()
   await p.getByText('Al llegar a tu casa').waitFor(); await W(500); cap('aviso'); await B('Entendido').click()
@@ -84,8 +91,8 @@ try {
   await abrir(); modo = 'normal'; await p.getByText('solo en esta tablet').waitFor(); console.log('ok cerrada a mitad de sincronizar: sigue pendiente')
   await p.getByRole('main').getByRole('button', { name: /Sincronizar/ }).first().click(); await p.getByText('Listo, quedó sincronizado').waitFor(); await W(500); cap('listo'); await B('Cerrar').click()
   igual('avisos de pendientes', await p.getByText('solo en esta tablet').count(), 0)
-  igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `7 1 ${total}`)
-  igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 84)
+  igual('ventas en el servidor', sql('SELECT COUNT(*), SUM(anulada_en IS NOT NULL), SUM(IF(anulada_en IS NULL,total,0)) FROM ventas'), `8 1 ${total}`)
+  igual('stock en el servidor', sql('SELECT SUM(cantidad) FROM movimientos_stock'), 83)
   igual('feria en el servidor', sql('SELECT estado, COUNT(*) FROM ferias GROUP BY estado'), 'cerrada 1')
   console.log('TODO BIEN')
 } catch (e) { console.log('FALLA', e.message.slice(0, 900)); cap('falla'); process.exitCode = 1 }

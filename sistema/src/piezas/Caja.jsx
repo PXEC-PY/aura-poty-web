@@ -60,7 +60,7 @@ export default function Caja({ lugar, feriaId = null, alVender }) {
     if (guardando) return
     setGuardando(true)
     const ok = await hacer((n) => n.registrarVenta({
-      id: venta.id, feriaId, efectivo, transferencia: total - efectivo,
+      id: venta.id, lugar, feriaId, efectivo, transferencia: total - efectivo,
       items: items.map(({ productoId, cantidad: c, precio: x }) => ({ productoId, cantidad: c, precio: x })),
     }), `Vendido: ${gs(total)}`)
     if (ok) { vaciar(lugar); setTexto(''); setCategoria('Todos'); window.scrollTo(0, 0); alVender?.() }

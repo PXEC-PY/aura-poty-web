@@ -50,7 +50,7 @@ jobs:
           cd android && AURA_FIRMA=/tmp/f.jks AURA_FIRMA_CLAVE=descartable ./gradlew assembleDebug assembleRelease --console=plain
           unzip -p app/build/outputs/apk/release/app-release.apk 'classes*.dex' | sha256sum
       - name: Probar
-        timeout-minutes: 30
+        timeout-minutes: 35
         run: |
           mkdir -p capturas
           trap 'timeout 30 adb logcat -d > capturas/registro.txt; grep -E "Capacitor|AndroidRuntime|FATAL" capturas/registro.txt | tail -40; tail -15 emulador.log; timeout 30 adb emu kill' EXIT
@@ -61,7 +61,7 @@ jobs:
           adb shell am start -W -n com.pxec.aurapoty/.MainActivity
           npm install --no-save playwright-core
           timeout 480 node pruebas/apk.mjs
-          timeout 600 node pruebas/apk-sincronizar.mjs || { tail -20 /tmp/php.log; exit 1; }
+          timeout 840 node pruebas/apk-sincronizar.mjs || { tail -20 /tmp/php.log; exit 1; }
           timeout 480 bash pruebas/apk-final.sh
       - name: Capturas en el registro
         if: always()

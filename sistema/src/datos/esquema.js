@@ -113,6 +113,13 @@ export const ESQUEMA = [
     posicion INTEGER NOT NULL DEFAULT 0,
     ultima_vez TEXT
   )`,
+  // Ventas a medio armar, una por lugar. Solo de este aparato: no se sincronizan.
+  // Se borran en la misma transacción que guarda la venta, así un cierre de golpe nunca revive una venta ya hecha.
+  `CREATE TABLE IF NOT EXISTS borradores (
+    lugar TEXT PRIMARY KEY,
+    negocio_id TEXT NOT NULL REFERENCES negocios(negocio_id),
+    datos TEXT NOT NULL
+  )`,
   `CREATE INDEX IF NOT EXISTS mov_producto ON movimientos_stock (producto_id)`,
   `CREATE INDEX IF NOT EXISTS items_venta ON venta_items (venta_id)`,
   `CREATE INDEX IF NOT EXISTS items_producto ON venta_items (producto_id)`,

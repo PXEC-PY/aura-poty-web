@@ -14,6 +14,15 @@ export const useApp = create((set, get) => ({
   iniciar: async ({ db, nucleo, sinc }) => {
     set({ db, nucleo, sinc })
     await get().recargar()
+    if (!ES_WEB) {
+      useVenta.setState({ ventas: await nucleo.borradores() })
+      // Cada cambio de la venta a medio armar va a la base. Si falla no se corta la venta: al tocar Vendido se avisa.
+      useVenta.subscribe((s, antes) => {
+        for (const lugar of new Set([...Object.keys(s.ventas), ...Object.keys(antes.ventas)])) {
+          if (s.ventas[lugar] !== antes.ventas[lugar]) nucleo.guardarBorrador(lugar, s.ventas[lugar]).catch(() => {})
+        }
+      })
+    }
     // Si quedó una feria abierta (se bloqueó, se apagó), se vuelve directo a ella.
     if (ES_WEB) { if (get().conexion?.token) get().sincronizar(); return }
     const abierta = get().ferias.find((f) => f.estado === 'abierta')
@@ -66,7 +75,8 @@ export const useApp = create((set, get) => ({
 
 export const usePuedeCargar = () => useApp((s) => !ES_WEB || s.rol === 'admin')
 
-// La venta a medio armar también sobrevive si se bloquea la tablet. Una por lugar: 'tienda' o el id de la feria.
+// La venta a medio armar también sobrevive si se bloquea la tablet: queda en la base (ver iniciar), no en localStorage,
+// que Android guarda con demora. Una por lugar: 'tienda' o el id de la feria.
 const vacia = () => ({ id: nuevoId(), items: [], pago: null, efectivo: 0 })
 export const useVenta = create(persist((set, get) => {
   const cambiar = (lugar, fn) => set((s) => ({ ventas: { ...s.ventas, [lugar]: fn(s.ventas[lugar] || vacia()) } }))
@@ -83,4 +93,4 @@ export const useVenta = create(persist((set, get) => {
     pagar: (lugar, pago, efectivo = 0) => cambiar(lugar, (v) => ({ ...v, pago, efectivo })),
     vaciar: (lugar) => { const { [lugar]: _, ...resto } = get().ventas; set({ ventas: resto }) },
   }
-}, { name: 'aura-poty-venta' }))
+}, { name: 'aura-poty-vista', partialize: ({ ocultarGanancia }) => ({ ocultarGanancia }) }))

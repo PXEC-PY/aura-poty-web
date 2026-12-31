@@ -112,13 +112,30 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
 
   // ── Ventas ───────────────────────────────────────────────────────────────
   // El id llega desde la pantalla: si se manda dos veces la misma venta, se guarda una sola.
-  async function registrarVenta({ id, items, efectivo, transferencia, feriaId = null }) {
+  const borradores = async () => Object.fromEntries((await db.consultar('SELECT lugar, datos FROM borradores WHERE negocio_id = ?', [N])).map((b) => [b.lugar, JSON.parse(b.datos)]))
+  const guardarBorrador = (lugar, venta) => db.transaccion((t) => (venta?.items.length
+    ? t.ejecutar('INSERT INTO borradores (lugar, negocio_id, datos) VALUES (?, ?, ?) ON CONFLICT (lugar) DO UPDATE SET datos = excluded.datos', [lugar, N, JSON.stringify(venta)])
+    : t.ejecutar('DELETE FROM borradores WHERE lugar = ? AND negocio_id = ?', [lugar, N])))
+
+  // ¿Es la misma venta que ya está guardada con ese id, o es otra?
+  async function mismaVenta(t, v, { items, efectivo, transferencia, feriaId }) {
+    const clave = (l) => l.map((i) => `${i.productoId} ${i.cantidad} ${i.precio}`).sort().join('|')
+    const guardados = await t.consultar('SELECT producto_id AS productoId, cantidad, precio FROM venta_items WHERE venta_id = ?', [v.id])
+    return v.efectivo === efectivo && v.transferencia === transferencia && v.feria_id === feriaId && clave(guardados) === clave(items)
+  }
+
+  async function registrarVenta({ id, items, efectivo, transferencia, feriaId = null, lugar = null }) {
     if (!id) throw new Error('Falta el id de la venta')
     if (!items?.length) throw new Error('No hay productos en la venta')
     entero(efectivo, 'Efectivo')
     entero(transferencia, 'Transferencia')
     return db.transaccion(async (t) => {
-      if (await uno(t, 'SELECT id FROM ventas WHERE id = ?', [id])) return id
+      if (lugar) await t.ejecutar('DELETE FROM borradores WHERE lugar = ? AND negocio_id = ?', [lugar, N])
+      const previa = await uno(t, 'SELECT * FROM ventas WHERE id = ?', [id])
+      if (previa) {
+        if (await mismaVenta(t, previa, { items, efectivo, transferencia, feriaId })) return id
+        id = nuevoId() // Otra venta con un id repetido: se guarda aparte, nunca se descarta.
+      }
       if (feriaId) {
         const f = await uno(t, 'SELECT estado FROM ferias WHERE id = ? AND negocio_id = ?', [feriaId, N])
         if (f?.estado !== 'abierta') throw new Error('La feria no está abierta')
@@ -266,7 +283,7 @@ export function crearNucleo(db, negocioId, reloj = () => new Date()) {
 
   return {
     negocio, guardarCasa, productos, guardarProducto, cargarMercaderia, ajustarStock, historial,
-    registrarVenta, anularVenta, ventasDeFeria, ventasSinFeria, pendientes,
+    registrarVenta, borradores, guardarBorrador, anularVenta, ventasDeFeria, ventasSinFeria, pendientes,
     guardarFeria, empezarFeria, terminarFeria, guardarGastosReales, ferias, resumen, ranking,
   }
 }

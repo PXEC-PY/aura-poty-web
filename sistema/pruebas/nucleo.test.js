@@ -53,6 +53,31 @@ describe('stock', () => {
 })
 
 describe('ventas', () => {
+  it('la venta a medio armar se borra junto con la venta guardada, y si falla queda', async () => {
+    const id = await n.guardarProducto(prod(), { stockInicial: 5 })
+    const venta = { id: nuevoId(), items: [{ productoId: id, cantidad: 1, precio: 100000 }], pago: 'efectivo', efectivo: 0 }
+    await n.guardarBorrador('feria', venta)
+    expect(await n.borradores()).toEqual({ feria: venta })
+    const datos = { id: venta.id, lugar: 'feria', items: venta.items, efectivo: 100000, transferencia: 0 }
+    fallar = true
+    await expect(n.registrarVenta(datos)).rejects.toThrow()
+    fallar = false
+    expect(await n.borradores()).toEqual({ feria: venta })
+    await n.registrarVenta(datos)
+    expect(await n.borradores()).toEqual({})
+    await n.guardarBorrador('feria', venta)
+    await n.guardarBorrador('feria', { ...venta, items: [] })
+    expect(await n.borradores()).toEqual({})
+  })
+  it('otra venta con un id repetido se guarda aparte, no se descarta', async () => {
+    const id = await n.guardarProducto(prod(), { stockInicial: 5 })
+    const v = nuevoId()
+    await vender(id, 1, 100000, { id: v })
+    expect(await vender(id, 1, 100000, { id: v })).toBe(v)
+    expect(await stock(id)).toBe(4)
+    expect(await vender(id, 2, 100000, { id: v })).not.toBe(v)
+    expect(await stock(id)).toBe(2)
+  })
   it('la misma venta enviada dos veces se guarda una sola', async () => {
     const id = await n.guardarProducto(prod(), { stockInicial: 5 })
     const venta = { id: nuevoId(), items: [{ productoId: id, cantidad: 1, precio: 100000 }], efectivo: 40000, transferencia: 60000 }

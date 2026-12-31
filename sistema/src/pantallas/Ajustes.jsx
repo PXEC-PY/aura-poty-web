@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { borrarTodo } from '../datos/disco.js'
 import { cargarPrueba } from '../datos/prueba.js'
-import { useApp, useVenta } from '../estado.js'
+import { useApp } from '../estado.js'
 import { fechaHora } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { llamar } from '../datos/sincronizar.js'
@@ -20,7 +20,6 @@ export default function Ajustes() {
   const aca = async () => { try { const p = await pedirUbicacion(); setCasa((c) => ({ ...c, ...p })) } catch (e) { toast.error(e.message) } }
   async function borrar() {
     await borrarTodo()
-    useVenta.setState({ ventas: {} })
     location.reload()
   }
   return (
