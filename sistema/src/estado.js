@@ -31,7 +31,7 @@ export const useApp = create((set, get) => ({
         const c = await get().sinc.conexion()
         if (c?.token) set({ rol: (await llamar(c.url, 'yo', { token: c.token }).catch((e) => { if (e.estado !== 401) throw e }))?.rol ?? null })
       }
-      await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin' })
+      await get().sinc.sincronizar({ soloTraer: ES_WEB && get().rol !== 'admin', alTraer: get().recargar })
       if (!callado) toast.success(ES_WEB ? 'Datos al día' : 'Todo sincronizado')
     } catch (e) {
       toast.error(e.message, { duration: 6000 })

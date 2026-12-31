@@ -180,22 +180,27 @@ export function crearSincronizador(db, negocioId, fotos) {
   }
 
   async function traerFotos(c) {
-    for (const ruta of await rutas()) {
-      if (await fotos.leer(ruta)) continue
-      try {
-        await fotos.guardar(ruta, await llamar(c.url, 'foto', { token: c.token, params: { ruta } }))
-      } catch (e) {
-        if (e.estado !== 404) throw e // Esa foto todavía no subió desde la tablet.
+    const cola = await rutas()
+    const una = async () => {
+      for (let ruta; (ruta = cola.shift());) {
+        if (await fotos.leer(ruta)) continue
+        try {
+          await fotos.guardar(ruta, await llamar(c.url, 'foto', { token: c.token, params: { ruta } }))
+        } catch (e) {
+          if (e.estado !== 404) throw e // Esa foto todavía no subió desde la tablet.
+        }
       }
     }
+    await Promise.all(Array.from({ length: 5 }, una))
   }
 
-  async function sincronizar({ soloTraer = false } = {}) {
+  async function sincronizar({ soloTraer = false, alTraer } = {}) {
     const c = await leerConexion()
     if (!c?.token) throw new ErrorServidor('Hay que entrar con usuario y contraseña.', { estado: 401 })
     try {
       if (!soloTraer) { await mandar(c); await mandarFotos(c) }
       await traer(c)
+      await alTraer?.() // Los datos ya se pueden mostrar. Las fotos van apareciendo.
       await traerFotos(c)
       await db.transaccion((t) => t.ejecutar('UPDATE conexion SET ultima_vez = ? WHERE negocio_id = ?', [new Date().toISOString(), N]))
     } catch (e) {
