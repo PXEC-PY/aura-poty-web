@@ -29,7 +29,7 @@ export default function Catalog() {
   const activeCategory = categoriaDe(categoria) || BASE_CATEGORIES.find(c => c === searchParams.get('cat')) || 'Todos'
   const meta = CATEGORY_META[activeCategory] || TEXTOS.catalogo
   const abierto = producto && products.find(p => p.url === `/producto/${producto}`)
-  useTitulo(abierto ? `${abierto.name}${abierto.brand ? ` ${abierto.brand}` : ''} en Paraguay | Aura Poty` : producto ? null : meta.titulo)
+  useTitulo(abierto ? `${abierto.name}${abierto.brand && !sinTildes(abierto.name).includes(sinTildes(abierto.brand)) ? ` ${abierto.brand}` : ''} en Paraguay | Aura Poty` : producto ? null : meta.titulo)
   const zona = ZONAS[searchParams.get('zona')] ? searchParams.get('zona') : null
   const activeGender = searchParams.get('gender') || 'Todos'
 
