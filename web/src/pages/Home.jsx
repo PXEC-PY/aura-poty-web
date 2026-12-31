@@ -23,7 +23,7 @@ const Imagen = ({ de, clase }) => <img src={de.src} alt="" loading="lazy" classN
 
 function Mosaico({ to, titulo, desc, cantidad, imagen, luz }) {
   return (
-    <Link to={to} style={{ '--luz': luz }} className={`group relative overflow-hidden rounded-[28px] bg-dark-700 border border-white/10 hover:border-rosa/60 transition-colors p-5 md:p-6 flex flex-col min-h-[250px] md:min-h-[330px]`}>
+    <Link to={to} style={{ '--luz': luz }} className={`group relative overflow-hidden rounded-[28px] bg-dark-700 border border-white/10 hover:border-rosa/60 transition-colors p-5 md:p-6 flex flex-col lg:flex-1 min-h-[250px] md:min-h-[330px]`}>
       <div className="resplandor absolute w-[120%] aspect-square -right-[30%] -bottom-[45%] opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
       <div className="relative">
         <h3 className="font-display text-lg md:text-xl text-white">{titulo}</h3>
@@ -76,11 +76,12 @@ export default function Home() {
 
       <section className={`${ANCHO} pt-10 md:pt-16`}>
         <h2 className={`${H2} mb-7`}>¿Qué estás buscando?</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3 md:gap-5">
+        <div className="grid grid-cols-2 lg:flex gap-3 md:gap-5 mb-3 md:mb-5">
           {zonas.map(([z, luz]) => (
             <Mosaico key={z} to={`/catalogo?zona=${z}`} titulo={ZONAS[z].nombre} desc={ZONAS[z].desc} imagen={imagenes(products.filter(p => zonaDe(p) === z), 1, ZONAS[z].recorte)[0]} luz={luz} cantidad={hay.filter(p => zonaDe(p) === z).length} />
           ))}
-          <Link to={rutaCategoria('Perfumes')} style={{ '--luz': '#ffab2e' }} className="group relative overflow-hidden col-span-full rounded-[28px] bg-dark-700 border border-white/10 hover:border-rosa/60 transition-colors p-6 md:px-10 flex items-center justify-between gap-4 min-h-[180px]">
+        </div>
+        <Link to={rutaCategoria('Perfumes')} style={{ '--luz': '#ffab2e' }} className="group relative overflow-hidden rounded-[28px] bg-dark-700 border border-white/10 hover:border-rosa/60 transition-colors p-6 md:px-10 flex items-center justify-between gap-4 min-h-[180px]">
             <div className="resplandor absolute w-[70%] aspect-square right-[-8%] top-1/2 -translate-y-1/2 opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
             <div className="relative max-w-sm">
               <h3 className="font-display text-xl md:text-2xl text-white">Perfumes</h3>
@@ -91,7 +92,6 @@ export default function Home() {
               {perfumes.map((x, i) => <Imagen key={x.id} de={x} clase={`h-28 md:h-44 w-auto ${i ? 'hidden sm:block' : ''}`} />)}
             </div>
           </Link>
-        </div>
         {otras.length > 0 && (
           <p className="mt-5 text-sm text-white/70 flex flex-wrap items-center gap-x-5 gap-y-2">También tenemos:
             {otras.map(c => <Link key={c} to={rutaCategoria(c)} className="text-white underline decoration-white/30 underline-offset-4 hover:text-rosa hover:decoration-rosa">{c}</Link>)}

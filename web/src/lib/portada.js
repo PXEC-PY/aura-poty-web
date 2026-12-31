@@ -51,7 +51,7 @@ export function imagenes(productos, cuantas = 1, preferida) {
   return productos.filter(vendible).sort((a, b) => puntos(b) - puntos(a)).slice(0, cuantas).map((p) => ({ id: p.id, src: recorteDe(p)?.src || p.image_url, recorte: !!recorteDe(p) }))
 }
 
-const vendible = (p) => p.stock > 0 && p.image_url
+const vendible = (p) => p.stock > 0 && p.image_url && !/arqueador|esponja|brocha|pincel/.test(sinTildes(p.name)) // Los accesorios no se destacan.
 export function destacados(productos, cuantos = 6) {
   const orden = (p) => RECORTES.findIndex(([id]) => p.id.startsWith(id))
   const belleza = productos.filter((p) => vendible(p) && zonaDe(p))
