@@ -38,8 +38,10 @@ function productos_de_la_web(string $n): array
             FROM productos p WHERE p.negocio_id = ? AND p.activo = 1 AND p.precio > 0 ORDER BY p.creado_en DESC, p.nombre', [$n])->fetchAll() as $p) {
         $colores = array_filter(json_decode($p['colores'], true) ?: [], fn ($c) => is_array($c) && is_string($c['nombre'] ?? null));
         // Si la foto de portada es la de un color, ese color es el elegido al abrir y no se repite en la lista.
+        // Si varios colores tienen la misma foto, es la de todos juntos: no es ninguno en particular.
         $portada = null;
-        foreach ($colores as $k => $c) if ($p['imagen'] && ($c['imagen'] ?? null) === $p['imagen']) { $portada = $c['nombre']; unset($colores[$k]); break; }
+        $conEsa = count(array_filter($colores, fn ($c) => ($c['imagen'] ?? null) === $p['imagen']));
+        foreach ($colores as $k => $c) if ($p['imagen'] && $conEsa === 1 && ($c['imagen'] ?? null) === $p['imagen']) { $portada = $c['nombre']; unset($colores[$k]); break; }
         $tipo = array_values(array_filter(array_column($colores, 'tipo'), 'is_string'))[0] ?? 'Color';
         $productos[$p['id']] = [
             'id' => $p['id'], 'url' => direccion($p), 'name' => $p['nombre'], 'brand' => $p['marca'], 'description' => $p['descripcion'], 'price' => (int) $p['precio'],

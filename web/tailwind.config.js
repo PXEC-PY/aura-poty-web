@@ -38,9 +38,11 @@ export default {
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
         'slide-up': 'slideUp 0.4s ease-out',
+        'sacudir': 'sacudir 0.45s ease-in-out',
         'float': 'float 3s ease-in-out infinite',
       },
       keyframes: {
+        sacudir: { '0%, 100%': { transform: 'none' }, '25%': { transform: 'translateX(-6px)' }, '75%': { transform: 'translateX(6px)' } },
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X, Heart, ShoppingCart } from 'lucide-react'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
 import { useCartStore } from '../../store/useCartStore'
+import { hayQueElegir } from '../../lib/opciones'
 import toast from 'react-hot-toast'
 import ProductDetailModal from './ProductDetailModal'
 
@@ -13,6 +14,7 @@ export default function FavoritesPanel({ onClose }) {
 
   const handleAddCart = (e, product) => {
     e.stopPropagation()
+    if (hayQueElegir(product)) return setSelected(product)
     if (!addItem(product, null)) return toast.error('No queda más stock de este producto')
     toast.success(`${product.name} agregado`, {
       style: { background: '#282522', color: '#fff', border: '1px solid #dcc7a3' },

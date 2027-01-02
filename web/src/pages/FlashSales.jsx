@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Zap, Clock, ShoppingCart, Flame, ChevronLeft, ChevronRight } from 'lucide-react'
 import LoadError from '../components/ui/LoadError'
 import { useCartStore } from '../store/useCartStore'
+import { hayQueElegir, unaOpcion } from '../lib/opciones'
 import { useProductsStore } from '../store/useProductsStore'
 import ProductDetailModal from '../components/ui/ProductDetailModal'
 import toast from 'react-hot-toast'
@@ -131,6 +132,7 @@ function FlashCard({ item, onExpire, onOpen }) {
         <button
           onClick={() => {
             if (isExpired) return
+            if (hayQueElegir(item)) return onOpen?.(item)
             if (addItem({ ...item, price: displayPrice })) toast.success('Agregado al carrito')
             else toast.error('No queda más stock de este producto')
           }}
@@ -142,7 +144,7 @@ function FlashCard({ item, onExpire, onOpen }) {
           }`}
         >
           <ShoppingCart size={13} />
-          {isExpired ? 'Oferta finalizada' : 'Agregar al carrito'}
+          {isExpired ? 'Oferta finalizada' : hayQueElegir(item) ? `Elegir ${unaOpcion(item).split(' ')[1]}` : 'Agregar al carrito'}
         </button>
       </div>
     </div>

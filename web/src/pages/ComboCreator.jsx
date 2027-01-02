@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DndContext, useDraggable, useDroppable, DragOverlay } from '@dnd-kit/core'
 import { buscar } from '../lib/buscar'
+import { hayQueElegir, opcionesEnPalabras, unaOpcion } from '../lib/opciones'
 import { Sparkles, Trash2, ShoppingCart, X, Search } from 'lucide-react'
 import { useCartStore } from '../store/useCartStore'
 import { useProductsStore } from '../store/useProductsStore'
@@ -98,52 +99,15 @@ function CajaSVG() {
 
 // ── Draggable product card ────────────────────────────────────────────────────
 function DraggableProduct({ product, onAdd, isMobile }) {
-  const variants = product.variants || []
-  const hasMainImage = !!product.image_url
-  const totalColorOptions = variants.length + (hasMainImage && variants.length > 0 ? 1 : 0)
-  const showSwatches = totalColorOptions >= 2
-
-  const [selectedVariant, setSelectedVariant] = useState(null)
+  const opciones = hayQueElegir(product) && <span className="absolute bottom-1.5 left-1.5 bg-dark-900/85 text-white text-xs px-2 py-1 rounded-full">{opcionesEnPalabras(product)}</span>
   const [showModal, setShowModal] = useState(false)
-
-  const displayImage = selectedVariant?.image_url || product.image_url
-  const activeProduct = { ...product, image_url: displayImage, color_name: selectedVariant?.color_name || null }
 
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `product-${product.id}`,
-    data: { product: activeProduct },
+    data: { product },
     disabled: isMobile,
   })
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
-
-  const desktopThumbnailStrip = showSwatches && (
-    <div className="absolute bottom-0 inset-x-0 flex gap-1 p-1.5 bg-gradient-to-t from-black/80 to-transparent overflow-x-auto scrollbar-hide">
-      {hasMainImage && variants.length > 0 && (
-        <button
-          onPointerDown={e => e.stopPropagation()}
-          onClick={e => { e.stopPropagation(); setSelectedVariant(null) }}
-          className={`shrink-0 w-7 h-7 rounded-md overflow-hidden border-2 transition-all ${
-            selectedVariant === null ? 'border-arena' : 'border-white/30 opacity-60'
-          }`}
-        >
-          <img src={product.image_url} alt="Principal" className="w-full h-full object-cover" />
-        </button>
-      )}
-      {variants.map((v, i) => (
-        <button
-          key={i}
-          onPointerDown={e => e.stopPropagation()}
-          onClick={e => { e.stopPropagation(); setSelectedVariant(v) }}
-          className={`shrink-0 w-7 h-7 rounded-md overflow-hidden border-2 transition-all ${
-            selectedVariant?.color_name === v.color_name ? 'border-arena' : 'border-white/30 opacity-60'
-          }`}
-          style={!v.image_url ? { backgroundColor: v.color_hex } : {}}
-        >
-          {v.image_url && <img src={v.image_url} alt={v.color_name} className="w-full h-full object-cover" />}
-        </button>
-      ))}
-    </div>
-  )
 
   if (isMobile) {
     return (
@@ -154,64 +118,36 @@ function DraggableProduct({ product, onAdd, isMobile }) {
             onClick={() => setShowModal(true)}
             className="aspect-square bg-dark-600 relative overflow-hidden cursor-pointer active:opacity-80 transition-opacity"
           >
-            {displayImage
-              ? <img src={displayImage} alt={product.name} className="w-full h-full object-cover" />
+            {product.image_url
+              ? <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
               : <div className="w-full h-full flex items-center justify-center text-3xl">{product.emoji || '✨'}</div>
             }
+            {opciones}
           </div>
-
-          {/* Swatches debajo de la imagen */}
-          {showSwatches && (
-            <div className="flex gap-1.5 px-2 pt-2 overflow-x-auto scrollbar-hide">
-              {hasMainImage && variants.length > 0 && (
-                <button
-                  onClick={() => setSelectedVariant(null)}
-                  className={`shrink-0 w-9 h-9 rounded-lg overflow-hidden border-2 transition-all ${
-                    selectedVariant === null ? 'border-arena' : 'border-white/20 opacity-60'
-                  }`}
-                >
-                  <img src={product.image_url} alt="Principal" className="w-full h-full object-cover" />
-                </button>
-              )}
-              {variants.map((v, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedVariant(v)}
-                  className={`shrink-0 w-9 h-9 rounded-lg overflow-hidden border-2 transition-all ${
-                    selectedVariant?.color_name === v.color_name ? 'border-arena' : 'border-white/20 opacity-60'
-                  }`}
-                  style={!v.image_url ? { backgroundColor: v.color_hex } : {}}
-                >
-                  {v.image_url && <img src={v.image_url} alt={v.color_name} className="w-full h-full object-cover" />}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Info */}
           <div className="px-2 pt-1.5 pb-1">
             <p className="text-white text-xs font-semibold line-clamp-1 leading-tight">{product.name}</p>
-            <p className="text-white/40 text-xs">{selectedVariant?.color_name || product.brand}</p>
+            <p className="text-white/40 text-xs">{product.brand}</p>
             <p className="text-arena text-xs font-bold mt-0.5">Gs. {product.price?.toLocaleString('es-PY')}</p>
           </div>
 
           {/* Botón agregar directo */}
           <button
-            onClick={() => onAdd(activeProduct)}
+            onClick={() => (hayQueElegir(product) ? setShowModal(true) : onAdd(product))}
             className="mt-auto w-full bg-arena/10 active:bg-arena border-t border-arena/20 text-arena active:text-dark-900 text-xs font-semibold py-2 transition-all"
           >
-            + Agregar
+            {hayQueElegir(product) ? `Elegir ${unaOpcion(product).split(' ')[1]}` : '+ Agregar'}
           </button>
         </div>
 
         {showModal && (
           <ProductDetailModal
             product={product}
-            initialVariant={selectedVariant}
             onClose={() => setShowModal(false)}
             addLabel="Agregar a mi combo"
             onAddToCombo={(p, variant) => {
-              const toAdd = { ...p, image_url: variant?.image_url || p.image_url, color_name: variant?.color_name || null }
+              const toAdd = { ...p, image_url: variant?.image_url || p.image_url, color_name: variant?.color_name || p.main_option || null }
               onAdd(toAdd)
             }}
           />
@@ -233,8 +169,8 @@ function DraggableProduct({ product, onAdd, isMobile }) {
           onClick={() => setShowModal(true)}
           style={{ cursor: 'pointer' }}
         >
-          {displayImage
-            ? <img src={displayImage} alt={product.name}
+          {product.image_url
+            ? <img src={product.image_url} alt={product.name}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             : <div className="w-full h-full flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-300">
                 {product.emoji || '✨'}
@@ -243,21 +179,18 @@ function DraggableProduct({ product, onAdd, isMobile }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-1.5">
             <span className="text-white text-xs">Ver detalle</span>
           </div>
-          {desktopThumbnailStrip}
+          {opciones}
         </div>
         <div className="p-2">
           <p className="text-white text-xs font-semibold line-clamp-1 leading-tight">{product.name}</p>
-          {selectedVariant?.color_name
-            ? <p className="text-white/40 text-xs">{selectedVariant.color_name}</p>
-            : <p className="text-white/40 text-xs">{product.brand}</p>
-          }
+          <p className="text-white/40 text-xs">{product.brand}</p>
           <p className="text-arena text-xs font-bold mt-0.5">Gs. {product.price?.toLocaleString('es-PY')}</p>
         </div>
       </div>
 
       <button
         onPointerDown={e => e.stopPropagation()}
-        onClick={() => onAdd(activeProduct)}
+        onClick={() => (hayQueElegir(product) ? setShowModal(true) : onAdd(product))}
         className="absolute top-1 right-1 bg-arena text-dark-900 font-bold w-6 h-6 rounded-full
           flex items-center justify-center text-sm shadow-lg z-10
           opacity-0 group-hover/card:opacity-100 hover:scale-110 transition-all duration-200"
@@ -266,11 +199,10 @@ function DraggableProduct({ product, onAdd, isMobile }) {
       {showModal && (
         <ProductDetailModal
           product={product}
-          initialVariant={selectedVariant}
           onClose={() => setShowModal(false)}
           addLabel="Agregar a mi combo"
           onAddToCombo={(p, variant) => {
-            const toAdd = { ...p, image_url: variant?.image_url || p.image_url, color_name: variant?.color_name || null }
+            const toAdd = { ...p, image_url: variant?.image_url || p.image_url, color_name: variant?.color_name || p.main_option || null }
             onAdd(toAdd)
           }}
         />
@@ -313,6 +245,7 @@ function BigDropZone({ items, onRemoveItem, isMobile }) {
                 </div>
                 <div className="p-1.5">
                   <p className="text-white text-xs font-medium line-clamp-1 leading-tight">{item.name}</p>
+                  {item.color_name && <p className="text-white/70 text-xs">{item.color_name}</p>}
                   <p className="text-arena text-xs font-semibold">Gs. {item.price?.toLocaleString('es-PY')}</p>
                 </div>
                 <button
@@ -346,6 +279,7 @@ export default function ComboCreator() {
   const status = useProductsStore(s => s.status)
   const products = allProducts.filter(p => p.stock > 0)
   const [activeProduct, setActiveProduct] = useState(null)
+  const [elegir, setElegir] = useState(null) // se soltó en el combo un producto con tonos
   const [comboItems, setComboItems] = useState([])
   const [selectedContainer, setSelectedContainer] = useState(null)
   const [search, setSearch] = useState('')
@@ -370,7 +304,8 @@ export default function ComboCreator() {
     setActiveProduct(null)
     if (!over || over.id !== 'combo-zone') return
     const product = active.data.current?.product
-    if (product) add(product)
+    if (product && hayQueElegir(product)) setElegir(product)
+    else if (product) add(product)
   }
 
   const handleClickAdd = add
@@ -388,6 +323,8 @@ export default function ComboCreator() {
 
   return (
     <div className="min-h-screen pt-24 pb-16">
+      {elegir && <ProductDetailModal product={elegir} onClose={() => setElegir(null)} addLabel="Agregar a mi combo"
+        onAddToCombo={(p, v) => add({ ...p, image_url: v?.image_url || p.image_url, color_name: v?.color_name || null })} />}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}

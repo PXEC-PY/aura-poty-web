@@ -4,6 +4,7 @@ import { useTitulo } from '../lib/useTitulo'
 import toast from 'react-hot-toast'
 import { useCartStore } from '../store/useCartStore'
 import { useProductsStore } from '../store/useProductsStore'
+import { hayQueElegir, unaOpcion } from '../lib/opciones'
 import { estadoEnvio } from '../lib/envio'
 import { medirPedido } from '../lib/medir'
 
@@ -24,6 +25,7 @@ export default function Cart() {
   const whatsappText = () => {
     const lines = items.map(i => {
       const displayName = i.variant_title || i.name
+      if (!i.color_name && hayQueElegir(i)) return `• ${displayName} (falta elegir ${unaOpcion(i).split(' ')[1]}) x${i.quantity} — Gs. ${(i.price * i.quantity).toLocaleString('es-PY')}`
       const colorTag = i.color_name && !i.variant_title ? ` (${i.option_type || "Color"}: ${i.color_name})` : ''
       return `• ${displayName}${colorTag} x${i.quantity} — Gs. ${(i.price * i.quantity).toLocaleString('es-PY')}`
     })
@@ -82,6 +84,7 @@ export default function Cart() {
                   <div className="flex-1 min-w-0">
                     <p className="text-white font-medium text-sm line-clamp-3 sm:line-clamp-1">{item.name}</p>
                     {item.brand && <p className="text-nude/40 text-xs">{item.brand}</p>}
+                    {!item.color_name && hayQueElegir(item) && <p className="text-arena text-xs mt-0.5">Falta elegir {unaOpcion(item).split(' ')[1]}. Quitalo y agregalo de nuevo.</p>}
                     {item.color_name && (
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.color_hex && (
@@ -90,7 +93,7 @@ export default function Cart() {
                             style={{ backgroundColor: item.color_hex }}
                           />
                         )}
-                        <span className="text-nude/50 text-xs">{item.color_name}</span>
+                        <span className="text-white/80 text-xs">{item.color_name}</span>
                       </div>
                     )}
                     <p className="hidden sm:block text-arena font-semibold text-sm mt-1">
