@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { medirAgregado } from '../lib/medir'
 
 const getKey = (item) => item.cartKey || String(item.id)
 // El stock va por producto: sus colores y su oferta salen de la misma cantidad.
@@ -41,6 +42,7 @@ export const useCartStore = create(
             }]
           })
         }
+        medirAgregado(product, variant?.color_name || product.main_option)
         return true
       },
 

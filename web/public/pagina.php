@@ -129,6 +129,6 @@ http_response_code($estado);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
 header('X-Content-Type-Options: nosniff');
-header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 $html = preg_replace_callback('#<!--cabeza-->.*?<!--/cabeza-->#s', fn () => $cabeza, $html);
 echo str_replace('<div id="root"></div>', '<div id="root">' . $previa . '</div>', $html);

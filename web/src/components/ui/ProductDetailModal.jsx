@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import { condiciones } from '../../lib/envio'
 import { avisame, WHATSAPP } from '../../lib/constants'
+import { medirVisto } from '../../lib/medir'
 import { parecidos } from '../../lib/parecidos'
 import { useCartStore } from '../../store/useCartStore'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
@@ -58,7 +59,7 @@ export default function ProductDetailModal({ product, initialVariant, onClose, o
   const similares = useMemo(() => parecidos(p, products), [p, products])
   const ofertas = useMemo(() => products.filter(x => x.normal_price && x.id !== p.id && x.stock > 0).slice(0, 8), [p, products])
 
-  useEffect(() => { anotarVisto(p) }, [p.id]) // eslint-disable-line
+  useEffect(() => { anotarVisto(p); medirVisto(p) }, [p.id]) // eslint-disable-line
   useEffect(() => {
     const tecla = (e) => { if (e.key === 'Escape') onClose() }
     const antes = document.activeElement

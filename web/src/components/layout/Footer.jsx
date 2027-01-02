@@ -82,6 +82,7 @@ export default function Footer() {
 
         <div className="border-t border-white/10 mt-10 pt-6 text-center text-white/60 text-xs">
           © {new Date().getFullYear()} Aura Poty. Todos los derechos reservados.
+          <span className="block mt-2">Usamos Google Analytics, que guarda cookies, para contar las visitas y mejorar la página.</span>
         </div>
       </div>
     </footer>

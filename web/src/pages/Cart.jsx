@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { useCartStore } from '../store/useCartStore'
 import { useProductsStore } from '../store/useProductsStore'
 import { estadoEnvio } from '../lib/envio'
+import { medirPedido } from '../lib/medir'
 
 const getKey = (item) => item.cartKey || String(item.id)
 
@@ -197,7 +198,7 @@ export default function Cart() {
                 href={`https://wa.me/595994442400?text=${whatsappText()}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setTimeout(clearCart, 500)}
+                onClick={() => { medirPedido(items, total); setTimeout(clearCart, 500) }}
                 className="btn-arena w-full flex items-center justify-center gap-2 text-sm"
               >
                 <MessageCircle size={18} />
