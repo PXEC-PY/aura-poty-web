@@ -18,6 +18,7 @@ export default function Catalog() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const products = useProductsStore(s => s.products)
+  const agotados = useProductsStore(s => s.agotados)
   const status = useProductsStore(s => s.status)
   const loading = status === 'loading'
   const q = searchParams.get('q')
@@ -29,7 +30,7 @@ export default function Catalog() {
   const activeCategory = categoriaDe(categoria) || BASE_CATEGORIES.find(c => c === searchParams.get('cat')) || 'Todos'
   const zona = [categoria, searchParams.get('zona')].find(z => Object.hasOwn(ZONAS, z ?? '')) ?? null
   const meta = TEXTOS.zonas[zona] || CATEGORY_META[activeCategory] || TEXTOS.catalogo
-  const abierto = producto && products.find(p => p.url === `/producto/${producto}`)
+  const abierto = producto && [...products, ...agotados].find(p => p.url === `/producto/${producto}`)
   useTitulo(abierto ? `${abierto.name}${abierto.brand && !sinTildes(abierto.name).includes(sinTildes(abierto.brand)) ? ` ${abierto.brand}` : ''} en Paraguay | Aura Poty` : producto ? null : meta.titulo)
   const activeGender = searchParams.get('gender') || 'Todos'
 
@@ -57,8 +58,7 @@ export default function Catalog() {
     return matchCat && matchGender && matchSearch && (search || !zona || zonaDe(p) === zona)
   })
   if (palabras.length) filtered.sort((x, y) => enNombre(y) - enNombre(x))
-  // Lo agotado queda siempre al final.
-  if (orden) filtered.sort((x, y) => (y.stock > 0) - (x.stock > 0) || (orden === 'menor' ? x.price - y.price : y.price - x.price))
+  if (orden) filtered.sort((x, y) => orden === 'menor' ? x.price - y.price : y.price - x.price)
 
   return (
     <div className="min-h-screen pt-24 pb-16">

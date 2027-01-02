@@ -7,7 +7,7 @@ import toast from 'react-hot-toast'
 import ProductDetailModal from './ProductDetailModal'
 
 export default function RecentlyViewedPanel({ onClose }) {
-  const products = useRecentlyViewedStore(s => s.products)
+  const products = useRecentlyViewedStore(s => s.products).filter(p => p.stock > 0)
   const clear = useRecentlyViewedStore(s => s.clear)
   const toggleFavorite = useFavoritesStore(s => s.toggleFavorite)
   const addItem = useCartStore(s => s.addItem)

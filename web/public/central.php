@@ -22,6 +22,12 @@ function negocio_de_la_web(): string
     return $n[0];
 }
 
+/** Lo agotado no aparece en las listas ni en el buscador. Su página sigue abriendo, para quien tiene el enlace, y vuelve solo con stock. */
+function con_stock(array $productos): array
+{
+    return array_filter($productos, fn ($p) => $p['stock'] > 0);
+}
+
 /** Productos activos, por id. Nunca salen costos, ventas ni el stock exacto. */
 function productos_de_la_web(string $n): array
 {

@@ -10,10 +10,11 @@ $h = fn ($t) => htmlspecialchars((string) $t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
 $gs = fn (int $n) => 'Gs. ' . number_format($n, 0, ',', '.');
 $html = (string) file_get_contents(__DIR__ . '/index.html');
 $textos = json_decode((string) file_get_contents(__DIR__ . '/textos.json'), true) ?: ['categorias' => [], 'preguntas' => [], 'inicio' => ['titulo' => 'Aura Poty', 'h1' => 'Aura Poty', 'descripcion' => '', 'intro' => '']];
-$productos = [];
+$productos = $visibles = [];
 $falla = false;
 try {
     $productos = productos_de_la_web(negocio_de_la_web());
+    $visibles = con_stock($productos);
 } catch (Throwable $e) {
     $falla = true; // La web abre igual y ofrece probar de nuevo.
     error_log('Aura Poty, página: ' . $e);
@@ -42,12 +43,12 @@ $t = null;
 
 if ($ruta === '/') {
     $t = $textos['inicio'];
-    $lista = array_slice(array_filter($productos, fn ($p) => $p['stock'] > 0), 0, 12);
+    $lista = array_slice($visibles, 0, 12);
     $grafo[] = ['@type' => 'WebSite', 'name' => 'Aura Poty', 'alternateName' => ['AuraPoty', 'aurapoty', 'aurapoty.com'], 'url' => SITIO . '/', 'inLanguage' => 'es-PY', 'publisher' => ['@id' => SITIO . '/#tienda']];
     foreach ($textos['preguntas'] as [$p, $r]) $cuerpo .= '<h2 class="text-white font-medium mt-6">' . $h($p) . '</h2><p class="text-white/70">' . $h($r) . '</p>';
 } elseif (in_array($ruta, ['/catalogo', '/ofertas', '/combo'], true)) {
     $t = $textos[substr($ruta, 1)] ?? $textos['inicio'];
-    if ($ruta === '/catalogo') $lista = $productos;
+    if ($ruta === '/catalogo') $lista = $visibles;
 } elseif ($ruta === '/envios' && isset($textos['envios'])) {
     $t = $textos['envios'];
     foreach ($t['secciones'] as [$p, $r]) $cuerpo .= '<h2 class="text-white font-medium mt-6">' . $h($p) . '</h2><p class="text-white/70">' . $h($r) . '</p>';
@@ -57,12 +58,12 @@ if ($ruta === '/') {
 } elseif (preg_match('#^/catalogo/([a-z-]{1,40})$#D', $ruta, $m)) {
     if (isset($zonas[$m[1]])) {
         $t = $zonas[$m[1]] + ['descripcion' => $zonas[$m[1]]['intro']];
-        $lista = array_filter($productos, fn ($p) => zona_de($p, $zonas) === $m[1]);
+        $lista = array_filter($visibles, fn ($p) => zona_de($p, $zonas) === $m[1]);
         $indexar = (bool) $lista;
     }
     foreach ($textos['categorias'] as $nombre => $c) if ($c['slug'] === $m[1]) {
         $t = $c + ['descripcion' => $c['intro']];
-        $lista = array_filter($productos, fn ($p) => $p['category'] === $nombre);
+        $lista = array_filter($visibles, fn ($p) => $p['category'] === $nombre);
         $indexar = (bool) $lista;
     }
 } elseif (preg_match('#^/producto/[a-z0-9-]*?([0-9a-f]{12})$#D', $ruta, $m)) {
@@ -93,7 +94,7 @@ if ($ruta === '/') {
             if (count($lineas) > 1) $cuerpo .= '<h2 class="text-white font-medium mt-6">' . $h(array_shift($lineas)) . '</h2>';
             foreach ($lineas as $l) $cuerpo .= '<p class="text-white/70">' . $h($l) . '</p>';
         }
-        $lista = array_slice(array_filter($productos, fn ($x) => $x['category'] === $p['category'] && $x['id'] !== $p['id']), 0, 8);
+        $lista = array_slice(array_filter($visibles, fn ($x) => $x['category'] === $p['category'] && $x['id'] !== $p['id']), 0, 8);
         break;
     }
 }

@@ -6,7 +6,7 @@ import toast from 'react-hot-toast'
 import ProductDetailModal from './ProductDetailModal'
 
 export default function FavoritesPanel({ onClose }) {
-  const favorites = useFavoritesStore(s => s.favorites)
+  const favorites = useFavoritesStore(s => s.favorites).filter(p => p.stock > 0)
   const toggleFavorite = useFavoritesStore(s => s.toggleFavorite)
   const addItem = useCartStore(s => s.addItem)
   const [selected, setSelected] = useState(null)
