@@ -1,0 +1,714 @@
+[
+{
+"clave": "panuelos-agladecor",
+"id": "55390024-238d-513c-a7fa-d72e07c51359",
+"orden": 9,
+"nombre": "Pañuelos descartables de bolsillo Agladecor floreados",
+"marca": "Agladecor",
+"categoria": "Cuidado personal",
+"precio": 20000,
+"descripcion": "Pañuelos descartables Agladecor en paquetitos floreados, para llevar en la cartera, la mochila o el auto. Según la etiqueta, cada paquetito trae 10 hojas de 3 capas. Hay con flores sobre azul y con rosas sobre blanco.\n\nCómo se usa\nAbrí el paquetito por la solapa y sacá un pañuelo por vez.\n\nComponentes\nPapel tisú de 3 capas, según la etiqueta.\n\nPara quién es\nPara tener siempre a mano, y para souvenirs o mesas de cumpleaños por lo lindo del envase.\n\nPreguntas frecuentes\n¿Puedo elegir el diseño? Sí, mientras haya: flores sobre azul o rosas sobre blanco.",
+"genero": "unisex",
+"imagen": "fotos/b19e78b3-c715-54c8-a026-203a2ac6681b.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "547a8a50-1b6f-559f-a47d-18b90bf756dd",
+"nombre": "Flores azul",
+"tipo": "Diseño",
+"imagen": "fotos/4bd3c4e5-c919-5ad9-a10f-0f3ff1cb8fdb.webp",
+"hex": "#25307a"
+},
+{
+"id": "53be21f0-a2a4-5ea8-a0e0-181ff0a65ef9",
+"nombre": "Rosas",
+"tipo": "Diseño",
+"imagen": "fotos/10d8c041-a68e-577c-a341-45899d3a9c56.webp",
+"hex": "#e7a6ab"
+}
+]
+},
+{
+"clave": "neceser-fucsia",
+"id": "433b5659-3e6f-532e-a95b-08bdb32be5ed",
+"orden": 10,
+"nombre": "Neceser para maquillaje fucsia con lentejuelas y peluche",
+"marca": null,
+"categoria": "Neceser",
+"precio": 25000,
+"descripcion": "Neceser para maquillaje fucsia, con lentejuelas tornasoladas arriba y peluche suave abajo. Cierra con cremallera.\n\nCómo se usa\nGuardá labiales, pinceles y cremas chicas. Para limpiarlo, pasale un paño apenas húmedo.\n\nComponentes\nLentejuelas y peluche sintético.\n\nPara quién es\nPara quien ama el brillo, y para regalar.\n\nPreguntas frecuentes\n¿Cuántos hay? Es uno solo. Cuando se vende, no queda otro igual.",
+"genero": "femenino",
+"imagen": "fotos/81a5bc67-5d1f-511d-a9df-49dd46e1f4ce.webp",
+"activo": 1
+},
+{
+"clave": "neceser-negro-lent",
+"id": "44565fc7-c7dc-53b7-a8bf-338c2de9dc1a",
+"orden": 11,
+"nombre": "Neceser para maquillaje negro con lentejuelas",
+"marca": null,
+"categoria": "Neceser",
+"precio": 25000,
+"descripcion": "Neceser para maquillaje negro, con textura de flecos finos y lentejuelas negras. Tiene cierre de cremallera y base amplia.\n\nCómo se usa\nGuardá adentro el maquillaje y los pinceles del día. Limpialo con un paño apenas húmedo.\n\nComponentes\nTela con lentejuelas y flecos.\n\nPara quién es\nPara quien quiere un neceser que combine con todo, también de noche.\n\nPreguntas frecuentes\n¿Cuántos hay? Es uno solo. Cuando se vende, no queda otro igual.",
+"genero": "femenino",
+"imagen": "fotos/f97d3ca9-cdb1-5b97-a226-f19a400ee1a6.webp",
+"activo": 1
+},
+{
+"clave": "hisopos-mingtai",
+"id": "76ed1cce-66d9-59b1-a4f2-b4c63722f5a2",
+"orden": 12,
+"nombre": "Hisopos de algodón Mingtai Cotton Swabs en pote",
+"marca": "Mingtai",
+"categoria": "Cuidado personal",
+"precio": 5000,
+"descripcion": "Hisopos de algodón Mingtai Cotton Swabs (cotonetes) en pote con tapa, con punta de color. Hay en verde, amarillo, celeste y rosa.\n\nCómo se usa\nUsalos para corregir el delineado, aplicar producto en zonas chicas, limpiar los bordes de las uñas o retocar el labial. No los metas dentro del oído.\n\nComponentes\nAlgodón y palito de madera.\n\nPara quién es\nPara el tocador, el neceser o el gabinete de belleza.\n\nPreguntas frecuentes\n¿Sirven para corregir el maquillaje? Sí. Mojá la punta con agua micelar y pasala por el borde que querés limpiar.\n¿Se reutilizan? No, son de un solo uso.",
+"genero": "unisex",
+"imagen": "fotos/be9f3eaf-2051-5417-ae97-b8d0d9f38f7f.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "0e0ed709-3a8a-5257-a1c5-59258c3bfdb0",
+"nombre": "Verde",
+"tipo": "Color",
+"imagen": "fotos/25a7123a-b67f-5aea-a61b-28a723edfaaa.webp",
+"hex": "#4fb795"
+},
+{
+"id": "a4b93d20-6e5e-5f04-af46-015b26c3b468",
+"nombre": "Amarillo",
+"tipo": "Color",
+"imagen": "fotos/a9440af3-149f-5223-a88b-c7152be78c7c.webp",
+"hex": "#efe39a"
+},
+{
+"id": "a15e4d2d-6966-5233-aa93-5d53c6fd395d",
+"nombre": "Celeste",
+"tipo": "Color",
+"imagen": "fotos/d50886e2-ff50-5e6e-a047-d95ebd5f5f5a.webp",
+"hex": "#4f9fe0"
+},
+{
+"id": "699e4606-8abc-5c8d-a6aa-9c1c45ac2509",
+"nombre": "Rosa",
+"tipo": "Color",
+"imagen": "fotos/4f568659-7e70-592c-ab7a-05ed6f6b4fb3.webp",
+"hex": "#cf6bc4"
+}
+]
+},
+{
+"clave": "dh-balsamo-color",
+"id": "fbd7e973-914b-5d98-ae6e-015461958327",
+"orden": 5,
+"nombre": "Bálsamo labial con color D'Hermosa en barra",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 5000,
+"descripcion": "Bálsamo labial con color D'Hermosa en barra, un lip balm que hidrata y deja un tono suave en los labios. Hay en rojo, rosa, fucsia y coral.\n\nCómo se usa\nPasalo por los labios limpios cada vez que los sientas secos, y también antes del labial para que quede más parejo.\n\nPara quién es\nPara quien quiere un toque de color sin usar labial, todos los días.\n\nPreguntas frecuentes\n¿Es lo mismo que un labial? No. Es un bálsamo: el color es suave y se retoca cuando quieras.\n¿Hay uno sin color? Sí, el amarillo de la misma marca.",
+"genero": "femenino",
+"imagen": "fotos/46e907ba-530e-541f-aa32-5dba9915d428.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "e945c031-3e19-5210-a407-e87219ec34cc",
+"nombre": "Rojo",
+"tipo": "Color",
+"imagen": "fotos/2ca44029-a4fc-53d7-aae7-41c136e5cb70.webp",
+"hex": "#d32323"
+},
+{
+"id": "e808ee37-c331-5e79-a75c-4aa506eec425",
+"nombre": "Rosa",
+"tipo": "Color",
+"imagen": "fotos/ef454aa6-6037-557c-a586-a158f65e4e56.webp",
+"hex": "#e69acb"
+},
+{
+"id": "d1ebb916-386f-50b5-ab22-3702dc58674f",
+"nombre": "Fucsia",
+"tipo": "Color",
+"imagen": "fotos/c5cf8101-963e-51d2-aa50-eec01037a49d.webp",
+"hex": "#c0195c"
+},
+{
+"id": "a3a3b29d-e2c9-506c-ae28-58044105a89b",
+"nombre": "Coral",
+"tipo": "Color",
+"imagen": "fotos/8cb8fed4-0c6f-5cde-a23f-890e559f95ee.webp",
+"hex": "#e65a38"
+}
+]
+},
+{
+"clave": "dh-balsamo-mango",
+"id": "02cc8566-24cf-5a55-ab5b-48112a9f13c6",
+"orden": 13,
+"nombre": "Bálsamo labial sin color D'Hermosa mango en barra",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 5000,
+"descripcion": "Bálsamo labial sin color D'Hermosa en barra, el del envase amarillo. Queda transparente y tiene aroma a mango.\n\nCómo se usa\nPasalo por los labios limpios cada vez que los sientas secos, y también antes del labial para que quede más parejo.\n\nPara quién es\nPara quien quiere hidratar los labios sin que se note, grandes y chicos.\n\nPreguntas frecuentes\n¿Deja color? No, queda transparente. Si querés color, mirá los otros bálsamos de la misma marca.",
+"genero": "femenino",
+"imagen": "fotos/fcf3a193-0cf6-5aea-ab65-ffdf8614d085.webp",
+"activo": 1
+},
+{
+"clave": "tag-balsamo",
+"id": "35d7e2fb-4c85-5e73-af0e-bb69082eb6ba",
+"orden": 14,
+"nombre": "Bálsamo labial reparador humectante Tango T&G girasol",
+"marca": "Tango T&G",
+"categoria": "Maquillaje",
+"precio": 5000,
+"descripcion": "Bálsamo labial Tango T&G Lip Balm en barra, el verde con el girasol. Según la etiqueta, es reparador y humectante. No tiene color.\n\nCómo se usa\nPasalo por los labios limpios cada vez que los sientas secos, y también antes del labial para que quede más parejo.\n\nPara quién es\nPara labios secos o partidos por el frío, el viento o el sol.\n\nPreguntas frecuentes\n¿Deja color? No, es sin color.\n¿Tiene protector solar? La etiqueta que vemos no lo indica, así que no cuentes con eso.",
+"genero": "femenino",
+"imagen": "fotos/50dcb017-7c63-50f1-a036-b89c028c54fb.webp",
+"activo": 1
+},
+{
+"clave": "karite-magico",
+"id": "9e9a099c-872d-5b70-a8e7-8258b5ee7187",
+"orden": 15,
+"nombre": "Labial mágico Karité Shine",
+"marca": "Karité",
+"categoria": "Maquillaje",
+"precio": 5000,
+"descripcion": "Labial mágico Karité Shine, un bálsamo que cambia de tono con los labios.\n\nCómo se usa\nPasalo por los labios limpios cada vez que los sientas secos, y también antes del labial para que quede más parejo.",
+"genero": "femenino",
+"imagen": "fotos/a2b495df-aeda-5977-a50b-559a68f6c0c9.webp",
+"activo": 0
+},
+{
+"clave": "labial-hare",
+"id": "8fa60589-dba0-5bef-ac4c-347d91df8635",
+"orden": 4,
+"nombre": "Labial mágico marroquí con mariposas doradas",
+"marca": null,
+"categoria": "Maquillaje",
+"precio": 5000,
+"descripcion": "Labial mágico, también llamado labial chino o marroquí, en tubo de color con mariposas doradas. Es de los que cambian de tono al tocar los labios, por eso el color que ves en el tubo no es el que queda. Hay en lila, azul y naranja.\n\nCómo se usa\nPasá una capa finita, esperá unos segundos a que aparezca el color y sumá otra si querés más intensidad.\n\nPara quién es\nPara quien quiere un color propio que dure, sin retocar a cada rato.\n\nPreguntas frecuentes\n¿Qué color deja? Depende de cada labio. En general son tonos rosados o rojizos.\n¿Cómo lo saco? Con desmaquillante en aceite o bifásico. Los labiales mágicos suelen dejar tinte.",
+"genero": "femenino",
+"imagen": "fotos/254d84b3-eab7-5a1e-ab87-96052cd06e94.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "68b0ea5f-fa11-55d4-a339-26dd4548095b",
+"nombre": "Naranja",
+"tipo": "Color",
+"imagen": "fotos/d17ffeac-4d98-50f5-af80-25e8e356e92a.webp",
+"hex": "#f4701f"
+},
+{
+"id": "6b8721b8-9fbd-5d6d-ac7c-c7a752af1299",
+"nombre": "Azul",
+"tipo": "Color",
+"imagen": "fotos/e09dbb84-d798-56a5-a07b-5194ee5b8454.webp",
+"hex": "#1a74dc"
+},
+{
+"id": "04f09cf1-d27c-59dc-ac06-a213096660e1",
+"nombre": "Lila",
+"tipo": "Color",
+"imagen": "fotos/0ec2b56f-26bd-589d-a184-acdaef7a54b2.webp",
+"hex": "#7a4ab5"
+}
+]
+},
+{
+"clave": "bosuya-lipmask",
+"id": "d260de54-2ddc-5eca-a99a-c0d761b2307a",
+"orden": 16,
+"nombre": "Bálsamo para labios Bosuya Lip Mask 7 g",
+"marca": "Bosuya",
+"categoria": "Maquillaje",
+"precio": 5000,
+"descripcion": "Bálsamo para labios Bosuya Moisten Lip Mask en potecito de 7 g, para hidratar de día o dejar como mascarilla labial a la noche. Hay con tapa roja y con tapa blanca y contenido verde.\n\nCómo se usa\nDe día, una capa fina con el dedo limpio. A la noche, una capa más generosa y dejala actuar mientras dormís.\n\nPara quién es\nPara labios muy secos o partidos.\n\nPreguntas frecuentes\n¿Se enjuaga? No hace falta. A la mañana sacá el resto con un algodón húmedo.",
+"genero": "femenino",
+"imagen": "fotos/6951cf33-8cb5-517c-a5b8-2380d0531fb7.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "81dccba8-f64e-57b6-a5fa-e7d24795cefd",
+"nombre": "Verde",
+"tipo": "Color",
+"imagen": "fotos/54879be4-65f9-51e1-a5b0-ccf1e2f78be1.webp",
+"hex": "#bfe3a5"
+},
+{
+"id": "c8a9fcb2-4ea6-5fbd-ac31-397219057750",
+"nombre": "Rojo",
+"tipo": "Color",
+"imagen": "fotos/4466e1e3-a0c6-5f1e-afc5-59df600cc732.webp",
+"hex": "#ef8f8b"
+}
+]
+},
+{
+"clave": "bioaqua-capsula",
+"id": "6b657afc-5b89-5128-ad9f-5570947e1d9f",
+"orden": 17,
+"nombre": "Bálsamo labial Bioaqua en cápsula lila",
+"marca": "Bioaqua",
+"categoria": "Maquillaje",
+"precio": 16000,
+"descripcion": "Bálsamo labial Bioaqua en estuche con forma de cápsula, color lila. Chiquito y liviano, entra en cualquier cartera.\n\nCómo se usa\nPasalo por los labios limpios cada vez que los sientas secos, y también antes del labial para que quede más parejo.\n\nPara quién es\nPara quien quiere un bálsamo lindo para llevar encima o para regalar.\n\nPreguntas frecuentes\n¿Cuántos hay? Es uno solo.",
+"genero": "femenino",
+"imagen": "fotos/2bde25e5-d6a1-5281-a3bb-4dbc425d8b47.webp",
+"activo": 1
+},
+{
+"clave": "tijera-pinza-besi",
+"id": "992025e0-2f7d-5570-a90a-e09eb868be94",
+"orden": 18,
+"nombre": "Tijerita y pinza para cejas Besi Aoyasiyue Classic",
+"marca": "Besi Aoyasiyue",
+"categoria": "Cuidado personal",
+"precio": 10000,
+"descripcion": "Set Besi Aoyasiyue Classic con tijerita y pinza de punta fina, en metal. Sirve para cejas y cutículas.\n\nCómo se usa\nCon las cejas peinadas hacia arriba, recortá solo las puntas que sobresalen y sacá con la pinza los pelitos sueltos. Limpialas con alcohol antes y después.\n\nComponentes\nMetal. La tijera dice Stainless (acero inoxidable).\n\nPara quién es\nPara tener las cejas prolijas en casa, o para el neceser de viaje.\n\nPreguntas frecuentes\n¿Cómo la cuido? Secala bien después de limpiarla y guardala lejos de la humedad.",
+"genero": "unisex",
+"imagen": "fotos/d20b3a88-d817-544d-a865-309815be9f03.webp",
+"activo": 1
+},
+{
+"clave": "pinzas-besi-3",
+"id": "ccef97b1-02f5-5668-a675-af34ca3a029b",
+"orden": 19,
+"nombre": "Set x3 pinzas para cejas Besi Aoyasiyue Classic",
+"marca": "Besi Aoyasiyue",
+"categoria": "Cuidado personal",
+"precio": 15000,
+"descripcion": "Set de tres pinzas para cejas Besi Aoyasiyue Classic, en metal y con distintas puntas, para sacar tanto el pelito fino como el más grueso.\n\nCómo se usa\nEstirá la piel con un dedo y sacá el pelito en el sentido en que crece, de a uno. Limpialas con alcohol antes y después.\n\nComponentes\nMetal.\n\nPara quién es\nPara depilar y dar forma a las cejas en casa.\n\nPreguntas frecuentes\n¿Cuándo conviene depilarse? Después de la ducha: la piel está más blanda y molesta menos.",
+"genero": "unisex",
+"imagen": "fotos/3b6c9228-a031-5d5f-ae5a-aca6dc3de1bd.webp",
+"activo": 1
+},
+{
+"clave": "dh-paleta-ilove",
+"id": "78fb33f5-c4e1-5245-a066-1bd0201fadab",
+"orden": 8,
+"nombre": "Paleta de sombras D'Hermosa I Love Makeup Palette",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Paleta de maquillaje I Love D'Hermosa Makeup Palette, con sombras mate y con brillo, dos tonos grandes en el centro y aplicador de doble punta. Hay en tres combinaciones de tonos.\n\nCómo se usa\nCon la sombra clara cubrí todo el párpado, con la media marcá el pliegue y dejá el brillo para el centro. Los tonos grandes del centro se pueden usar también como rubor.\n\nPara quién es\nPara quien quiere ojos y mejillas con una sola paleta, y para quien recién empieza.\n\nPreguntas frecuentes\n¿Trae espejo? No lo vemos en el envase. Trae aplicador.\n¿Cómo hago para que dure más? Poné antes un poquito de corrector o primer en el párpado.",
+"genero": "femenino",
+"imagen": "fotos/3e3c16ff-982f-5386-a5e8-2aae57fd9153.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "3cb5d211-b15d-5fed-a4cf-19527c123978",
+"nombre": "Tono 1",
+"tipo": "Tono",
+"imagen": "fotos/d49f7f7c-e3a1-5938-a57a-fb6444ab4294.webp",
+"hex": "#a4434a"
+},
+{
+"id": "2d4f9f9d-cd62-5768-a1b7-54418054c767",
+"nombre": "Tono 2",
+"tipo": "Tono",
+"imagen": "fotos/e4bb8e7c-24ae-5ea0-a4b5-62dc43f6d9e0.webp",
+"hex": "#dd6a5c"
+},
+{
+"id": "831562df-b8cd-5a98-a975-17256d6fe3c8",
+"nombre": "Tono 3",
+"tipo": "Tono",
+"imagen": "fotos/63ba5b7d-baba-5c11-ae29-98a555789412.webp",
+"hex": "#c9566a"
+}
+]
+},
+{
+"clave": "melu-gel-cejas",
+"id": "b44212d1-2caa-5f7b-abeb-8917aa6c3642",
+"orden": 3,
+"nombre": "Gel modelador para cejas Melu by Ruby Rose",
+"marca": "Ruby Rose",
+"categoria": "Maquillaje",
+"precio": 24000,
+"descripcion": "Gel modelador para cejas Melu by Ruby Rose, en formato compacto con cepillito. Peina, levanta y fija las cejas para ese efecto laminado que se ve natural.\n\nCómo se usa\nHumedecé apenas el cepillo, cargá poco gel y peiná las cejas hacia arriba. Acomodá la forma y dejá secar.\n\nPara quién es\nPara cejas rebeldes, finas o que se bajan durante el día.\n\nPreguntas frecuentes\n¿Tiene color? No, es para peinar y fijar. Si querés rellenar, usá primero un lápiz o una sombra.\n¿Cómo se saca? Con tu desmaquillante o jabón facial de siempre.",
+"genero": "femenino",
+"imagen": "fotos/1b36e188-0600-5b74-a990-417b0b3a2cb8.webp",
+"activo": 1
+},
+{
+"clave": "dh-mascara-2en1",
+"id": "f107a1f9-9d89-5b7b-a2e7-1cce6ada828a",
+"orden": 20,
+"nombre": "Máscara de pestañas 2 en 1 D'Hermosa 10 ml",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Máscara de pestañas D'Hermosa 2 en 1, de 10 ml. Según la caja, trae dos cepillos distintos en un mismo producto: uno en cada punta.\n\nCómo se usa\nEmpezá por la raíz y subí en zigzag hasta la punta. Usá un cepillo para dar cuerpo y el otro para separar y llegar a las pestañas chicas.\n\nPara quién es\nPara quien quiere volumen y definición sin comprar dos máscaras.\n\nPreguntas frecuentes\n¿Cuánto dura abierta una máscara? Como orientación, unos tres meses. Si se seca o cambia de olor, es hora de otra.\n¿Qué hago si me entra en el ojo? Enjuagá con abundante agua. Si sigue la molestia, consultá con un profesional.",
+"genero": "femenino",
+"imagen": "fotos/36f2ecd3-5f7c-5c7d-ae15-337ace9c5d2a.webp",
+"activo": 1
+},
+{
+"clave": "dafu-cepillo",
+"id": "fa7afcf4-3ef8-5df0-aa51-ccab5fc834dd",
+"orden": 21,
+"nombre": "Pincel cepillito para cejas y pestañas Dafu",
+"marca": "Dafu",
+"categoria": "Maquillaje",
+"precio": 16000,
+"descripcion": "Pincel para cejas Dafu con cepillito en espiral, para peinar cejas y separar pestañas. Viene en su estuche, en rosa y lila.\n\nCómo se usa\nPeiná la ceja hacia arriba antes de pintarla y difuminá el lápiz al final. En pestañas, pasalo para sacar grumos de máscara.\n\nComponentes\nSegún la etiqueta: no suelta pelos fácilmente.\n\nPara quién es\nPara el maquillaje de todos los días y para cejas con gel.\n\nPreguntas frecuentes\n¿Cómo se limpia? Con agua tibia y jabón suave. Dejalo secar acostado.",
+"genero": "femenino",
+"imagen": "fotos/78486d83-5bd1-50f5-a78e-33e59f42d324.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "dd37a6b8-a4ff-5905-add1-844ed7300b23",
+"nombre": "Rosa",
+"tipo": "Color",
+"imagen": "fotos/26375ea9-c5a2-57d3-a5bd-8da0444091d3.webp",
+"hex": "#eda9b4"
+},
+{
+"id": "df28a5be-624b-5035-aff8-110ad1296e69",
+"nombre": "Lila",
+"tipo": "Color",
+"imagen": "fotos/673218b3-f690-522c-ad92-3b9493fab156.webp",
+"hex": "#8f7fc4"
+}
+]
+},
+{
+"clave": "rmay-lip-tint",
+"id": "e1770960-169a-562e-a466-020572bc8ac5",
+"orden": 2,
+"nombre": "Tinta labial Romantic May Water Lip Tint",
+"marca": "Romantic May",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Tinta labial Romantic May Water Lip Tint, líquida y liviana. Según la etiqueta, es de larga duración. Hay en seis tonos.\n\nCómo se usa\nAplicá de adentro hacia afuera del labio y difuminá rápido con el dedo, porque se fija enseguida. Sumá capas para más color.\n\nPara quién es\nPara quien quiere los labios con color y sin sensación pesada. También se usa como rubor, con poquito y difuminando al toque.\n\nPreguntas frecuentes\n¿Mancha el vaso? Una vez seca, mancha mucho menos que un labial común.\n¿Qué tono elijo? Mirá el color de la tapa y preguntanos por WhatsApp: te mostramos el que te guste.",
+"genero": "femenino",
+"imagen": "fotos/6d0a6fb4-baef-5bea-a39f-0b3b5c0bd915.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "8b62ef84-636c-5845-a8d7-6796a85be6d7",
+"nombre": "Tono 1",
+"tipo": "Tono",
+"imagen": "fotos/31bdce09-fd7f-5e85-a66b-dc31ea0d296a.webp",
+"hex": "#d0708c"
+},
+{
+"id": "5be30b16-54c4-5e23-a778-5a2337ecda60",
+"nombre": "Tono 2",
+"tipo": "Tono",
+"imagen": "fotos/cdd850bc-9c14-5cc9-a301-8b53bba49a46.webp",
+"hex": "#dc3244"
+},
+{
+"id": "cde4f176-a677-5463-aec0-311bf28f2473",
+"nombre": "Tono 3",
+"tipo": "Tono",
+"imagen": "fotos/7ba058ad-8573-565c-a5a9-6c0dbfe674d0.webp",
+"hex": "#bf1f35"
+},
+{
+"id": "52676117-d246-5d66-add4-c0616896cf65",
+"nombre": "Tono 4",
+"tipo": "Tono",
+"imagen": "fotos/37b150c4-59cb-5872-a078-bb0c87dad2f1.webp",
+"hex": "#dd6a35"
+},
+{
+"id": "015b3e6b-9b3f-53a2-af9e-43df5689470c",
+"nombre": "Tono 5",
+"tipo": "Tono",
+"imagen": "fotos/3e79dc6e-aead-57fe-ae3f-906006539359.webp",
+"hex": "#d9477f"
+},
+{
+"id": "c0e3608c-7816-5981-af1a-44ce250d660f",
+"nombre": "Tono 6",
+"tipo": "Tono",
+"imagen": "fotos/4589908e-8148-5e12-a9eb-2e26ad31d97b.webp",
+"hex": "#ec7f9c"
+}
+]
+},
+{
+"clave": "dh-lipoil",
+"id": "271fd610-46ab-5dee-afde-1d7d9f4035ef",
+"orden": 6,
+"nombre": "Aceite labial voluminizador D'Hermosa Plumping Lip Oil",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 10000,
+"descripcion": "Aceite labial D'Hermosa Plumping Lip Oil, un lip oil que deja los labios con brillo y efecto de más volumen. Hay en seis tonos.\n\nCómo se usa\nPasá una capa sobre los labios limpios o arriba del labial. Es normal sentir un leve cosquilleo por el efecto voluminizador.\n\nPara quién es\nPara quien busca brillo jugoso sin sensación pegajosa.\n\nPreguntas frecuentes\n¿Pica? Los productos plumping suelen dar un cosquilleo leve que pasa rápido. Si arde o molesta, retiralo.\n¿Se puede usar solo? Sí, solo o arriba de cualquier labial.",
+"genero": "femenino",
+"imagen": "fotos/87638782-7e81-5f96-a06f-65c9836a4619.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "4b252296-9749-51a1-aa81-0ad13afff059",
+"nombre": "Tono 1",
+"tipo": "Tono",
+"imagen": "fotos/919dc5e1-7814-5724-a0ae-4df7b3751429.webp",
+"hex": "#e0408a"
+},
+{
+"id": "5757ea6c-9dbc-5886-a998-50ff13537901",
+"nombre": "Tono 2",
+"tipo": "Tono",
+"imagen": "fotos/ff500ab1-5a4b-54f3-a513-b4ed0b4e5d30.webp",
+"hex": "#f09aa8"
+},
+{
+"id": "54d6f09e-7b87-5620-a5bb-cd56b7b274cb",
+"nombre": "Tono 3",
+"tipo": "Tono",
+"imagen": "fotos/b4d4cc52-2541-5430-a7a0-650c63401031.webp",
+"hex": "#b18fe0"
+},
+{
+"id": "9055a2c1-d8d4-5578-a833-35daaa3d84f3",
+"nombre": "Tono 4",
+"tipo": "Tono",
+"imagen": "fotos/088ba5a4-23ba-577b-aec5-4829e5330cc1.webp",
+"hex": "#e0605f"
+},
+{
+"id": "e665fa61-2275-5296-a9ee-6fcbff384c70",
+"nombre": "Tono 5",
+"tipo": "Tono",
+"imagen": "fotos/149b5c3c-e8cf-5569-aa61-5582d81999df.webp",
+"hex": "#f0837a"
+},
+{
+"id": "c6938400-f0fa-5f34-afa5-419164cd88b8",
+"nombre": "Tono 6",
+"tipo": "Tono",
+"imagen": "fotos/0edc152f-a15b-5164-a941-24d540b2a3e4.webp",
+"hex": "#f2cf4b"
+}
+]
+},
+{
+"clave": "dh-blush-contour",
+"id": "63296636-0dea-5594-a172-481e7d3a076c",
+"orden": 7,
+"nombre": "Paleta 3 en 1 D'Hermosa rubor, iluminador y contorno",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Paleta 3 en 1 D'Hermosa Blush, Highlight & Contour: rubor, iluminador y contorno en polvo en un solo estuche. Hay en tres combinaciones de tonos.\n\nCómo se usa\nContorno debajo del pómulo y a los costados de la frente, rubor en la parte alta de la mejilla e iluminador arriba del pómulo. Difuminá bien cada paso.\n\nPara quién es\nPara quien quiere esculpir el rostro rápido y llevar menos cosas.\n\nPreguntas frecuentes\n¿Qué tono me conviene? El 1 y el 2 tienen contorno más claro. El 3 es más oscuro, para pieles medias a morenas.",
+"genero": "femenino",
+"imagen": "fotos/32ed08a5-0d09-57e1-a533-0356e162c7cd.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "f733c1a1-680d-540d-a359-e20cc2477470",
+"nombre": "Tono 1",
+"tipo": "Tono",
+"imagen": "fotos/80f7cc2b-8991-5584-a9fa-15305fc26fa8.webp",
+"hex": "#9c4750"
+},
+{
+"id": "aaee394e-453f-555a-af8e-2ba85d04a7dc",
+"nombre": "Tono 2",
+"tipo": "Tono",
+"imagen": "fotos/694dd791-b938-59fb-a74d-eed310fc11b9.webp",
+"hex": "#9a4a47"
+},
+{
+"id": "5415a7e8-2e62-5c8a-a388-ee973e295a56",
+"nombre": "Tono 3",
+"tipo": "Tono",
+"imagen": "fotos/3b3c572b-3d3a-5c67-a44f-4b1bcb371b84.webp",
+"hex": "#7a2f3e"
+}
+]
+},
+{
+"clave": "dh-bw-mascara",
+"id": "c2566362-b3d3-5fc0-a74e-ecec89e833e4",
+"orden": 22,
+"nombre": "Máscara de pestañas D'Hermosa x Bruna Wan",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Máscara de pestañas D'Hermosa x Bruna Wan, la del envase fucsia. Hay en negro y en marrón.\n\nCómo se usa\nApoyá el cepillo en la raíz, subí en zigzag y repetí antes de que se seque. Dos capas alcanzan para el día.\n\nPara quién es\nEn negro, para una mirada marcada. En marrón, para un acabado más natural.\n\nPreguntas frecuentes\n¿Cuándo conviene la marrón? Queda muy bien en pelo claro, piel clara o maquillaje de día.\n¿Cuánto dura abierta una máscara? Como orientación, unos tres meses. Si se seca o cambia de olor, es hora de otra.",
+"genero": "femenino",
+"imagen": "fotos/1d49acc0-b143-5c34-a3f8-2bb843f65ae5.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "4bae65d8-5b08-5031-ae25-1fb923f6000e",
+"nombre": "Negro",
+"tipo": "Color",
+"imagen": "fotos/1d49acc0-b143-5c34-a3f8-2bb843f65ae5.webp",
+"hex": "#17130f"
+},
+{
+"id": "35712ebb-da4d-59d1-a2c8-15c12095100a",
+"nombre": "Marrón",
+"tipo": "Color",
+"imagen": "fotos/1d49acc0-b143-5c34-a3f8-2bb843f65ae5.webp",
+"hex": "#5a3423"
+}
+]
+},
+{
+"clave": "dh-bw-base",
+"id": "1e7f4c8f-bd55-5798-a43c-7e9845c5eaa0",
+"orden": 0,
+"nombre": "Base líquida D'Hermosa x Bruna Wan 30 ml",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Base líquida D'Hermosa x Bruna Wan Liquid Foundation, frasco de 30 ml. Hay en los tonos 110, 112, 113, 114 y 115, del más claro al más oscuro.\n\nCómo se usa\nAgitá, poné unos puntitos en la cara y difuminá con esponja o brocha del centro hacia afuera.\n\nPara quién es\nPara emparejar el tono todos los días o antes de un evento.\n\nPreguntas frecuentes\n¿Cómo elijo mi tono? Probalo en la mandíbula con luz natural: el que desaparece es el tuyo. Si dudás, mandanos una foto por WhatsApp.",
+"genero": "femenino",
+"imagen": "fotos/cacf2a9c-ac89-5401-a11b-1426192b86f1.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "d210b9fe-3e27-56c7-a72a-219caf13b59b",
+"nombre": "110",
+"tipo": "Tono",
+"imagen": "fotos/cacf2a9c-ac89-5401-a11b-1426192b86f1.webp",
+"hex": "#e6c3a1"
+},
+{
+"id": "ae6b52e5-64e9-5e37-aafc-6af5bd887079",
+"nombre": "112",
+"tipo": "Tono",
+"imagen": "fotos/cacf2a9c-ac89-5401-a11b-1426192b86f1.webp",
+"hex": "#dcae84"
+},
+{
+"id": "64689e4b-9d8d-593e-a262-3db71b48446e",
+"nombre": "113",
+"tipo": "Tono",
+"imagen": "fotos/cacf2a9c-ac89-5401-a11b-1426192b86f1.webp",
+"hex": "#d0a077"
+},
+{
+"id": "6d101c14-bd17-5c3e-a410-6d5f318afa05",
+"nombre": "114",
+"tipo": "Tono",
+"imagen": "fotos/1a49e2b9-15e0-5dd3-a712-6bbc24478854.webp",
+"hex": "#c08c5f"
+},
+{
+"id": "4a1a342f-67f9-57a2-a004-36a275b47e8a",
+"nombre": "115",
+"tipo": "Tono",
+"imagen": "fotos/cacf2a9c-ac89-5401-a11b-1426192b86f1.webp",
+"hex": "#a8713f"
+}
+]
+},
+{
+"clave": "dh-bw-corrector",
+"id": "45d20127-295a-5127-a6ef-8cd4ec251d0e",
+"orden": 23,
+"nombre": "Corrector líquido D'Hermosa x Bruna Wan 15 ml",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Corrector líquido D'Hermosa x Bruna Wan Liquid Concealer, frasco de 15 ml. Hay en los tonos 1, 4, 5 y 6.\n\nCómo se usa\nPoné puntitos en las ojeras y en las manchitas, y difuminá con toquecitos de esponja o del dedo. Sellá con polvo.\n\nPara quién es\nPara tapar ojeras, granitos y manchas.\n\nPreguntas frecuentes\n¿Va antes o después de la base? Después: así usás menos producto y queda más parejo.",
+"genero": "femenino",
+"imagen": "fotos/878426a5-75ff-551b-acbc-774cac6889e8.webp",
+"activo": 1,
+"opciones": [
+{
+"id": "f35f9fbf-10df-5a5f-ab39-1b7be157dd4c",
+"nombre": "Tono 1",
+"tipo": "Tono",
+"imagen": "fotos/878426a5-75ff-551b-acbc-774cac6889e8.webp",
+"hex": "#ecd0b1"
+},
+{
+"id": "99156e97-ec03-5338-a7a6-ac1711ef49f9",
+"nombre": "Tono 4",
+"tipo": "Tono",
+"imagen": "fotos/878426a5-75ff-551b-acbc-774cac6889e8.webp",
+"hex": "#d3a77d"
+},
+{
+"id": "f18028bd-ad39-55b3-a621-f95f1197295e",
+"nombre": "Tono 5",
+"tipo": "Tono",
+"imagen": "fotos/878426a5-75ff-551b-acbc-774cac6889e8.webp",
+"hex": "#bf8d61"
+},
+{
+"id": "8d3b3d79-937a-529d-ae37-e04bb00a83cf",
+"nombre": "Tono 6",
+"tipo": "Tono",
+"imagen": "fotos/878426a5-75ff-551b-acbc-774cac6889e8.webp",
+"hex": "#a6744a"
+}
+]
+},
+{
+"clave": "dh-colossal",
+"id": "16e33caf-6243-5cd7-a988-d53b69e5cbf5",
+"orden": 1,
+"nombre": "Máscara de pestañas D'Hermosa Colossal Big Shot a prueba de agua",
+"marca": "D'Hermosa",
+"categoria": "Maquillaje",
+"precio": 15000,
+"descripcion": "Máscara de pestañas D'Hermosa Colossal Big Shot, la del envase amarillo, con cepillo grande para dar volumen. Según la etiqueta, es a prueba de agua (waterproof).\n\nCómo se usa\nCargá el cepillo sin bombear, apoyalo en la raíz y subí en zigzag. Repetí antes de que se seque.\n\nPara quién es\nPara pestañas finas o cortas, y para días de calor, pileta o emoción.\n\nPreguntas frecuentes\n¿Cómo la saco? Con desmaquillante bifásico o en aceite, dejándolo unos segundos sobre el ojo cerrado.\n¿Cuánto dura abierta una máscara? Como orientación, unos tres meses. Si se seca o cambia de olor, es hora de otra.",
+"genero": "femenino",
+"imagen": "fotos/79808a50-2006-5981-a83a-15f9d4a149c2.webp",
+"activo": 1
+},
+{
+"clave": "eyebrow-razor",
+"id": "ad2fb5cf-2b4a-5302-ab79-1c36016efbe4",
+"orden": 24,
+"nombre": "Set x3 perfiladores para cejas y rostro Eyebrow Razor",
+"marca": "Eyebrow Razor",
+"categoria": "Cuidado personal",
+"precio": 12000,
+"descripcion": "Set de tres perfiladores Eyebrow Razor (navajitas para cejas), con protector en el filo. Sirven para dar forma a las cejas y sacar el vello finito de la cara.\n\nCómo se usa\nCon la piel limpia y seca, estirá con un dedo y pasalo inclinado, con movimientos cortos y sin apretar. Después hidratá.\n\nComponentes\nMango de plástico y hoja de metal.\n\nPara quién es\nPara prolijar cejas, bozo y patillas en casa.\n\nPreguntas frecuentes\n¿El vello crece más grueso? No. Al cortarlo la punta queda recta y se siente distinta, pero no crece más grueso.\n¿Lo puedo compartir? No, por higiene es de uso personal.",
+"genero": "unisex",
+"imagen": "fotos/2892aa15-ff2d-51a3-af8d-98265fa2b168.webp",
+"activo": 1
+},
+{
+"clave": "eabee244",
+"existente": "eabee244",
+"nombre": "Bálsamo labial Miss Halet",
+"precio": 5000,
+"deja": [
+"Rojo",
+"Amarillo"
+],
+"imagen": "fotos/8812e66e-1313-53e4-a2a9-4fbd4f8aa921.webp",
+"cambia": [
+[
+"Elegís el color del envase: rojo, fucsia, rosa, naranja o amarillo.",
+"Elegís el color del envase: rojo o amarillo."
+]
+]
+},
+{
+"clave": "0cf73410",
+"existente": "0cf73410",
+"nombre": "Iluminador en polvo",
+"precio": 25000,
+"cambia": [
+[
+"En la foto se ven tres tonos: dorado claro, rosado y bronce.",
+"En la foto se ven tres tonos; hoy tenemos dorado claro y bronce."
+],
+[
+"El claro y el rosado, en pieles claras; el bronce, en pieles más oscuras. Preguntanos cuál queda en stock.",
+"El dorado claro, en pieles claras; el bronce, en pieles más oscuras."
+]
+]
+},
+{
+"clave": "eb8a6610",
+"existente": "eb8a6610",
+"nombre": "Rímel transparente para cejas y pestañas",
+"precio": 15000
+}
+]
