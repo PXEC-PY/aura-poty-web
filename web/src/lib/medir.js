@@ -1,7 +1,7 @@
 // Google Analytics: cuenta visitas, productos vistos, agregados al carrito y pedidos por WhatsApp.
 // Las páginas vistas las cuenta Google solo ("Medición mejorada", incluye los cambios de página sin recargar).
 // Si Google no carga o está bloqueado, la web sigue igual.
-const ID = '' // ID de medición (G-...). Es público. Vacío: no mide.
+const ID = 'G-Y7ZLQ6SDYL' // ID de medición de la cuenta Aura Poty. Es público. Vacío: no mide.
 const activo = /^G-[A-Z0-9]+$/.test(ID) && location.hostname === 'aurapoty.com'
 
 function gtag() { window.dataLayer.push(arguments) } // Google pide "arguments", no un array.
