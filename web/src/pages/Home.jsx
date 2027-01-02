@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, MessageCircle, Package, Search, ShoppingBag, Sparkles, Truck, Zap } from 'lucide-react'
+import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown, MessageCircle, Package, ShoppingBag, Sparkles, Truck, Zap } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
+import BuscadorRapido from '../components/ui/BuscadorRapido'
 import Cuenta from '../components/ui/Cuenta'
 import LoadError from '../components/ui/LoadError'
 import { CATEGORIES, rutaCategoria, TEXTOS, WHATSAPP } from '../lib/constants'
@@ -39,8 +40,6 @@ const FOTOS = { labios: '50% 40%', ojos: '50% 45%', rostro: '50% 40%', piel: '50
 
 export default function Home() {
   const { products, offers, envio, status } = useProductsStore()
-  const navigate = useNavigate()
-  const [buscar, setBuscar] = useState('')
   const fila = useAsoma(), relampago = useAsoma(), secciones = useAsoma(), combo = useAsoma()
   useTitulo(TEXTOS.inicio.titulo, '/')
 
@@ -53,7 +52,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden min-h-[100svh] lg:h-[100svh] lg:min-h-[600px] lg:flex lg:items-center">
+      <section className="relative overflow-x-clip min-h-[100svh] lg:h-[100svh] lg:min-h-[600px] lg:flex lg:items-center">
         {/* La foto se funde con el fondo: a la izquierda en la computadora, abajo en el teléfono. */}
         <div className="relative lg:absolute lg:inset-y-0 lg:right-0 h-[calc(100svh-215px)] min-h-[380px] lg:h-auto lg:w-[60%] [mask-image:linear-gradient(#000_55%,transparent)] lg:[mask-image:linear-gradient(90deg,transparent,#000_38%)]">
           <img src="/portada/brochas-1400.webp" srcSet="/portada/brochas-800.webp 800w, /portada/brochas-1400.webp 1400w" sizes="(min-width: 1024px) 60vw, 100vw" alt="Mujer de pelo rojizo con brochas de maquillaje en la mano" fetchPriority="high" className="w-full h-full object-cover object-[50%_22%] lg:object-[50%_30%]" />
@@ -64,12 +63,7 @@ export default function Home() {
           <div className="text-center lg:text-left lg:max-w-[560px]">
             <h1 className="font-display font-light text-white text-[1.75rem] sm:text-4xl xl:text-5xl leading-[1.18] text-balance mb-5">{TEXTOS.inicio.h1.replace(' en Paraguay', '')} <span className="text-gradient">en Paraguay</span></h1>
             <p className="text-white/75 text-base md:text-lg max-w-lg mx-auto lg:mx-0 mb-5 md:mb-7 leading-relaxed">{TEXTOS.inicio.intro}</p>
-            <form className="relative max-w-lg mx-auto lg:mx-0" onSubmit={(e) => { e.preventDefault(); navigate(`/catalogo${buscar.trim() ? `?q=${encodeURIComponent(buscar.trim())}` : ''}`) }}>
-              <Search size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-white/60" />
-              <input type="search" aria-label="Buscar productos o marcas" placeholder="Gloss, crema, rubor…" value={buscar} onChange={(e) => setBuscar(e.target.value)}
-                className="w-full rounded-full bg-white/[0.07] border border-white/20 pl-12 pr-32 py-3.5 md:py-4 text-white placeholder:text-white/60 focus:outline-none focus:border-arena [&::-webkit-search-cancel-button]:hidden" />
-              <button type="submit" className="btn-arena absolute right-1.5 top-1.5 bottom-1.5 !py-0">Buscar</button>
-            </form>
+            <BuscadorRapido products={products} />
             <div className="flex gap-1.5 sm:gap-2 mt-4 justify-center lg:justify-start">
               {Object.entries(ZONAS).map(([z, { nombre }]) => <Link key={z} to={`/catalogo/${z}`} className="rounded-full border border-white/15 px-3.5 sm:px-4 py-2.5 text-sm text-white/85 hover:border-arena hover:text-arena transition-colors">{nombre}</Link>)}
               <Link to="/catalogo" className="hidden sm:inline-flex rounded-full px-4 py-2.5 text-sm text-arena hover:text-arena-light font-medium items-center gap-1.5">Ver todo <ArrowRight size={15} /></Link>

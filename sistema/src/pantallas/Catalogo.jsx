@@ -9,7 +9,7 @@ import { useApp } from '../estado.js'
 import { gs } from '../formato.js'
 import { publico } from '../modo.js'
 import { Campo, Foto, Vacio } from '../piezas/basicas.jsx'
-import { Buscador, Categorias, filtrar } from '../piezas/Caja.jsx'
+import { Buscador, Categorias, filtrar, Parecidos } from '../piezas/Caja.jsx'
 import { armarPdf } from '../piezas/pdf.js'
 
 const SITIO = 'aurapoty.com'
@@ -89,6 +89,7 @@ export default function Catalogo() {
             </> : <div>
               <Buscador valor={texto} alCambiar={setTexto} />
               <Categorias valor={grupo} alCambiar={setGrupo} />
+              <Parecidos lista={visibles} texto={texto} />
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <p className="font-medium" role="status">{lista.length} {lista.length === 1 ? 'elegido' : 'elegidos'}</p>
                 <span>

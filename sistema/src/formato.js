@@ -14,5 +14,4 @@ export function periodoMes(anio, mes) {
 }
 export const PERIODO_TODO = { desde: '1970', hasta: '9999', fechaDesde: '1970-01-01', fechaHasta: '9999-12-31' }
 
-export const sinAcentos = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const NOMBRE_GASTO = { combustible: 'Combustible', comida: 'Comida', stand: 'Stand o mesa', otros: 'Otros' }

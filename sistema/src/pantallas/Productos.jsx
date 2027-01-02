@@ -9,7 +9,7 @@ import { useApp, usePuedeCargar } from '../estado.js'
 import { fechaHora, gs, miles } from '../formato.js'
 import { ES_WEB } from '../modo.js'
 import { Campo, Foto, Monto, Vacio, Ventana } from '../piezas/basicas.jsx'
-import { Buscador, Categorias, filtrar } from '../piezas/Caja.jsx'
+import { Buscador, Categorias, filtrar, Parecidos } from '../piezas/Caja.jsx'
 
 const ORDEN = {
   nombre: ['Nombre', (a, b) => a.nombre.localeCompare(b.nombre, 'es')],
@@ -27,7 +27,7 @@ export default function Productos({ nuevo, ver }) {
   const [orden, setOrden] = useState('nombre')
   const [editar, setEditar] = useState(nuevo ? {} : null)
   const [stockDe, setStockDe] = useState(ver || null)
-  const lista = useMemo(() => filtrar(productos, texto, categoria).sort(ORDEN[orden][1]), [productos, texto, categoria, orden])
+  const lista = useMemo(() => { const l = filtrar(productos, texto, categoria); return texto.trim() && orden === 'nombre' ? l : l.sort(ORDEN[orden][1]) }, [productos, texto, categoria, orden])
   const elegido = productos.find((p) => p.id === stockDe)
 
   return (
@@ -41,6 +41,7 @@ export default function Productos({ nuevo, ver }) {
       <label className="flex items-center gap-2 mb-3 text-sm font-medium">Ordenar por
         <select className="campo w-auto" value={orden} onChange={(e) => setOrden(e.target.value)}>{Object.entries(ORDEN).map(([k, [t]]) => <option key={k} value={k}>{t}</option>)}</select>
       </label>
+      <Parecidos lista={lista} texto={texto} />
       <div className="tarjeta relative overflow-x-auto">
         <table className="w-full text-right tabular-nums">
           <thead className="text-sm text-tinta-media"><tr>

@@ -1,9 +1,10 @@
 import { Minus, Plus, Search, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
+import { buscar } from '../buscar.js'
 import { CATEGORIAS } from '../datos/nucleo.js'
 import { useApp, useVenta } from '../estado.js'
-import { gs, sinAcentos } from '../formato.js'
+import { gs } from '../formato.js'
 import { Foto, Monto, Vacio } from './basicas.jsx'
 
 export function Buscador({ valor, alCambiar, entrada }) {
@@ -28,15 +29,13 @@ export function Categorias({ valor, alCambiar, enFila = false }) {
   )
 }
 
+/** Al buscar se mira todo el catálogo, igual que en la web, y primero va lo que mejor coincide. */
 export function filtrar(productos, texto, categoria) {
-  const palabras = sinAcentos(texto).split(/\s+/).filter(Boolean)
-  return productos.filter((p) => {
-    // Al buscar se mira todo el catálogo, igual que en la web.
-    if (!palabras.length) return categoria === 'Todos' || p.categoria === categoria
-    const donde = sinAcentos(`${p.nombre} ${p.marca || ''} ${p.categoria}`)
-    return palabras.every((x) => donde.includes(x))
-  })
+  return texto.trim() ? buscar(productos, texto) : productos.filter((p) => categoria === 'Todos' || p.categoria === categoria)
 }
+
+/** Si nada coincide con todo lo escrito, se avisa que lo de abajo es lo más parecido. */
+export const Parecidos = ({ lista, texto }) => lista.aproximada && lista.length > 0 && <p role="status" className="text-sm text-tinta-media my-2">No hay “{texto.trim()}”. Esto es lo más parecido:</p>
 
 // La caja: se usa igual en Vender y en el modo feria.
 export default function Caja({ lugar, feriaId = null, alVender, logo }) {
@@ -80,6 +79,7 @@ export default function Caja({ lugar, feriaId = null, alVender, logo }) {
           <div className="flex items-center gap-3">{logo}<div className="flex-1 min-w-0"><Buscador valor={texto} alCambiar={setTexto} entrada={entrada} /></div></div>
           <Categorias enFila valor={categoria} alCambiar={setCategoria} />
         </div>
+        <Parecidos lista={lista} texto={texto} />
         {lista.length === 0 && <Vacio>{todos.length ? 'No hay productos con stock en esta búsqueda. Si lo tenés, corregí su stock en Productos.' : 'Todavía no hay productos. Cargalos en Productos.'}</Vacio>}
         <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))]">
           {lista.map((p) => {
