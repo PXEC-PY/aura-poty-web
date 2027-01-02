@@ -35,10 +35,10 @@
     ]
   },
   "zonas": {
-    "labios": { "patron": "glo+s|\\blip\\b|labial|balsamo|jelly", "titulo": "Labiales, gloss y bálsamos en Paraguay | Aura Poty", "h1": "Labios", "intro": "Gloss, brillos, labiales mate, aceites y bálsamos labiales, con precio en guaraníes y envíos a todo el Paraguay." },
+    "labios": { "patron": "glo+s|\\blip\\b|labial|balsamo|jelly|labios", "titulo": "Labiales, gloss y bálsamos en Paraguay | Aura Poty", "h1": "Labios", "intro": "Gloss, brillos, labiales mate, aceites y bálsamos labiales, con precio en guaraníes y envíos a todo el Paraguay." },
     "ojos": { "patron": "sombra|rimel|mascara de pesta|pestan|delineador", "titulo": "Sombras, rímel y pestañas en Paraguay | Aura Poty", "h1": "Ojos", "intro": "Paletas de sombras, rímel y arqueadores de pestañas, con precio en guaraníes y envíos a todo el Paraguay." },
-    "rostro": { "patron": "rubor|blush|polvo|\\bbase\\b|primer|iluminador|corrector|esponja", "titulo": "Bases, rubor, polvo e iluminador en Paraguay | Aura Poty", "h1": "Rostro", "intro": "Bases, primer, correctores, polvos compactos, rubor e iluminadores, con precio en guaraníes y envíos a todo el Paraguay." },
-    "piel": { "patron": "crema|facial|protector|jabon|mascar+il+a|exfoliante|serum|locion", "titulo": "Cremas, protector solar y exfoliantes en Paraguay | Aura Poty", "h1": "Piel", "intro": "Cremas para la cara y el cuerpo, limpieza facial, exfoliantes y protector solar, con envíos a todo el Paraguay." }
+    "rostro": { "patron": "rubor|blush|polvo|\\bbase\\b(?! acuosa)|cushion|primer|iluminador|corrector|esponjas para maquillaje", "titulo": "Bases, rubor, polvo e iluminador en Paraguay | Aura Poty", "h1": "Rostro", "intro": "Bases, primer, correctores, polvos compactos, rubor e iluminadores, con precio en guaraníes y envíos a todo el Paraguay." },
+    "piel": { "patron": "crema|facial|protector|jabon|mascar+il+a|exfoliante|serum|locion|parches para|tonico|limpieza|micelar|contorno|peeling", "titulo": "Cremas, protector solar y exfoliantes en Paraguay | Aura Poty", "h1": "Piel", "intro": "Cremas para la cara y el cuerpo, limpieza facial, exfoliantes y protector solar, con envíos a todo el Paraguay." }
   },
   "categorias": {
     "Perfumes": { "slug": "perfumes", "emoji": "🌸", "desc": "Fragancias árabes y occidentales", "titulo": "Perfumes árabes en Paraguay, precios y stock | Aura Poty", "h1": "Perfumes árabes y occidentales", "intro": "Perfumes para mujer, hombre y unisex, con precio en guaraníes. Pedís por WhatsApp y te lo enviamos a todo el Paraguay." },

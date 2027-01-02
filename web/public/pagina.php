@@ -23,7 +23,7 @@ try {
 function zona_de(array $p, array $zonas): ?string
 {
     $n = strtr(mb_strtolower($p['name']), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
-    if (!in_array($p['category'], ['Maquillaje', 'Skincare', 'Cuidado personal'], true) || preg_match('/toallita|cabello|bincha|vincha/', $n)) return null;
+    if (!in_array($p['category'], ['Maquillaje', 'Skincare', 'Cuidado personal'], true) || preg_match('/toallita|cabello|bincha|vincha|calor/', $n)) return null;
     foreach ($zonas as $z => $c) if (preg_match("/{$c['patron']}/", $n)) return $z;
     return null;
 }

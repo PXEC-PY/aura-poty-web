@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import { condiciones } from '../../lib/envio'
 import { avisame, WHATSAPP } from '../../lib/constants'
+import { parecidos } from '../../lib/parecidos'
 import { useCartStore } from '../../store/useCartStore'
 import { useFavoritesStore } from '../../store/useFavoritesStore'
 import { useProductsStore } from '../../store/useProductsStore'
@@ -12,11 +13,6 @@ import Cuenta from './Cuenta'
 
 const gs = (n) => `Gs. ${Number(n).toLocaleString('es-PY')}`
 const GENERO = { femenino: 'Para ella', masculino: 'Para él', unisex: 'Unisex' }
-
-function parecidos(p, todos, max = 8) {
-  const otros = todos.filter(x => x.id !== p.id && x.stock > 0)
-  return [...otros.filter(x => x.category === p.category), ...otros.filter(x => x.category !== p.category && x.gender === p.gender)].slice(0, max)
-}
 
 function Tira({ titulo, productos, alElegir }) {
   if (!productos.length) return null
