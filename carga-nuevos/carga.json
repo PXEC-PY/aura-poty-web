@@ -3,30 +3,14 @@
 "clave": "panuelos-agladecor",
 "id": "55390024-238d-513c-a7fa-d72e07c51359",
 "orden": 9,
-"nombre": "Pañuelos descartables de bolsillo Agladecor floreados",
+"nombre": "Pack x8 pañuelos descartables Agladecor floreados",
 "marca": "Agladecor",
 "categoria": "Cuidado personal",
 "precio": 20000,
-"descripcion": "Pañuelos descartables Agladecor en paquetitos floreados, para llevar en la cartera, la mochila o el auto. Según la etiqueta, cada paquetito trae 10 hojas de 3 capas. Hay con flores sobre azul y con rosas sobre blanco.\n\nCómo se usa\nAbrí el paquetito por la solapa y sacá un pañuelo por vez.\n\nComponentes\nPapel tisú de 3 capas, según la etiqueta.\n\nPara quién es\nPara tener siempre a mano, y para souvenirs o mesas de cumpleaños por lo lindo del envase.\n\nPreguntas frecuentes\n¿Puedo elegir el diseño? Sí, mientras haya: flores sobre azul o rosas sobre blanco.",
+"descripcion": "Pack de 8 paquetitos de pañuelos descartables Agladecor con diseños floreados surtidos, para llevar en la cartera, la mochila o el auto. Según la etiqueta, cada paquetito trae 10 hojas de 3 capas.\n\nCómo se usa\nAbrí el paquetito por la solapa y sacá un pañuelo por vez.\n\nComponentes\nPapel tisú de 3 capas, según la etiqueta.\n\nPara quién es\nPara tener en casa y repartir en cada cartera, y para souvenirs o mesas de cumpleaños por lo lindo del envase.\n\nPreguntas frecuentes\n¿También se venden sueltos? Sí, el paquetito suelto está publicado aparte. En pack conviene más.",
 "genero": "unisex",
 "imagen": "fotos/b19e78b3-c715-54c8-a026-203a2ac6681b.webp",
-"activo": 1,
-"opciones": [
-{
-"id": "547a8a50-1b6f-559f-a47d-18b90bf756dd",
-"nombre": "Flores azul",
-"tipo": "Diseño",
-"imagen": "fotos/4bd3c4e5-c919-5ad9-a10f-0f3ff1cb8fdb.webp",
-"hex": "#25307a"
-},
-{
-"id": "53be21f0-a2a4-5ea8-a0e0-181ff0a65ef9",
-"nombre": "Rosas",
-"tipo": "Diseño",
-"imagen": "fotos/10d8c041-a68e-577c-a341-45899d3a9c56.webp",
-"hex": "#e7a6ab"
-}
-]
+"activo": 1
 },
 {
 "clave": "neceser-fucsia",
