@@ -2,6 +2,7 @@ import { useTitulo } from '../lib/useTitulo'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DndContext, useDraggable, useDroppable, DragOverlay } from '@dnd-kit/core'
+import { buscar } from '../lib/buscar'
 import { Sparkles, Trash2, ShoppingCart, X, Search } from 'lucide-react'
 import { useCartStore } from '../store/useCartStore'
 import { useProductsStore } from '../store/useProductsStore'
@@ -379,11 +380,7 @@ export default function ComboCreator() {
 
   const categories = ['Todos', ...CATEGORIES]
 
-  const filteredProducts = products.filter(p => {
-    const matchCat = search || activeCategory === 'Todos' || p.category === activeCategory
-    const matchSearch = !search || p.name?.toLowerCase().includes(search.toLowerCase()) || p.brand?.toLowerCase().includes(search.toLowerCase())
-    return matchCat && matchSearch
-  })
+  const filteredProducts = buscar(products, search).filter(p => search.trim() || activeCategory === 'Todos' || p.category === activeCategory)
 
   const productTotal = comboItems.reduce((sum, p) => sum + p.price, 0)
   const containerPrice = selectedContainer ? CONTAINERS.find(c => c.id === selectedContainer)?.price || 0 : 0

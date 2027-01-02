@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { MessageCircle, Search, SlidersHorizontal, X } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
 import LoadError from '../components/ui/LoadError'
 import ProductDetailModal from '../components/ui/ProductDetailModal'
-import { CATEGORIES as BASE_CATEGORIES, CATEGORY_META, categoriaDe, rutaCategoria, TEXTOS } from '../lib/constants'
+import { CATEGORIES as BASE_CATEGORIES, CATEGORY_META, categoriaDe, rutaCategoria, TEXTOS, WHATSAPP } from '../lib/constants'
+import { buscar } from '../lib/buscar'
 import { sinTildes, zonaDe, ZONAS } from '../lib/portada'
 import { useTitulo } from '../lib/useTitulo'
 import { useProductsStore } from '../store/useProductsStore'
@@ -44,20 +45,14 @@ export default function Catalog() {
 
   const cerrar = useCallback(() => navigate(rutaCategoria(abierto?.category), { replace: true }), [navigate, abierto?.category])
 
-  // La búsqueda también mira la descripción ("blush" encuentra el rubor), pero primero va lo que coincide en el nombre.
-  const palabras = sinTildes(search).split(/\s+/).filter(Boolean)
-  const nombreDe = p => sinTildes(`${p.name} ${p.brand || ''} ${p.category}`)
-  const enNombre = p => palabras.every(x => nombreDe(p).includes(x))
-  const enInicio = p => palabras.every(x => `${nombreDe(p)} ${sinTildes((p.description || '').split('\n\n')[0])}`.includes(x))
-  const alcanza = !palabras.length || products.some(enInicio) // El resto de la descripción solo se mira si no hay nada mejor.
-  const filtered = products.filter(p => {
-    const matchCat = search || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase()
-    const matchGender = activeGender === 'Todos' || p.gender?.toLowerCase() === activeGender.toLowerCase()
-    const texto = `${nombreDe(p)} ${sinTildes(p.description || '')}`
-    const matchSearch = alcanza ? enInicio(p) : palabras.every(x => texto.includes(x))
-    return matchCat && matchGender && matchSearch && (search || !zona || zonaDe(p) === zona)
-  })
-  if (palabras.length) filtered.sort((x, y) => enNombre(y) - enNombre(x))
+  // Al buscar se mira todo el catálogo, primero lo que mejor coincide.
+  const buscando = !!search.trim()
+  const encontrados = useMemo(() => buscar(products, search), [products, search])
+  const aproximada = buscando && encontrados.aproximada
+  const filtered = encontrados.filter(p =>
+    (buscando || activeCategory === 'Todos' || p.category?.toLowerCase() === activeCategory.toLowerCase())
+    && (activeGender === 'Todos' || p.gender?.toLowerCase() === activeGender.toLowerCase())
+    && (buscando || !zona || zonaDe(p) === zona))
   if (orden) filtered.sort((x, y) => orden === 'menor' ? x.price - y.price : y.price - x.price)
 
   return (
@@ -67,7 +62,7 @@ export default function Catalog() {
         <div className="mb-10">
           <h1 className="font-display text-4xl md:text-5xl text-white font-light tracking-wide">{meta.h1}</h1>
           <p className="text-white/65 mt-3 max-w-2xl">{meta.intro}</p>
-          <p className="text-white/60 mt-3 text-sm">{status === 'ready' ? `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
+          <p className="text-white/60 mt-3 text-sm">{status === 'ready' ? aproximada && filtered.length ? `No tenemos “${search.trim()}” ahora. Esto es lo más parecido:` : `${filtered.length} ${filtered.length === 1 ? 'producto encontrado' : 'productos encontrados'}` : '\u00a0'}</p>
         </div>
 
         {/* Search + Filter toggle */}
@@ -90,7 +85,7 @@ export default function Catalog() {
             )}
           </div>
           <select aria-label="Ordenar" value={orden} onChange={e => setOrden(e.target.value)} className="hidden sm:block bg-dark-700 border border-white/15 rounded-full px-4 text-sm text-white/80 focus:outline-none focus:border-arena/50">
-            <option value="">Más nuevos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option>
+            <option value="">{buscando ? 'Mejor resultado' : 'Más nuevos'}</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option>
           </select>
           <button
             onClick={() => setShowFilters(!showFilters)}
@@ -171,7 +166,11 @@ export default function Catalog() {
         ) : (
           <div className="text-center py-20">
             <p className="text-4xl mb-4">🔍</p>
-            <p className="text-white/60">No encontramos productos con esos filtros.</p>
+            <p className="text-white/60">{buscando ? <>No tenemos “{search.trim()}” ahora.</> : 'No encontramos productos con esos filtros.'}</p>
+            {buscando && <div className="flex flex-wrap justify-center gap-3 mt-6">
+              <button onClick={() => setSearch('')} className="rounded-full border border-white/20 px-5 py-3 text-sm text-white hover:border-arena">Ver todo el catálogo</button>
+              <a href={`${WHATSAPP}?text=${encodeURIComponent(`Hola Aura Poty, estoy buscando ${search.trim()}. ¿Tienen?`)}`} target="_blank" rel="noopener noreferrer" className="btn-arena inline-flex items-center gap-2 text-sm"><MessageCircle size={17} /> Preguntar por WhatsApp</a>
+            </div>}
           </div>
         )}
       </div>
